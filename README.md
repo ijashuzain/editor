@@ -8,6 +8,8 @@ A PDF editor. Open a PDF, edit it, download it. Editing happens in the browser; 
 - **Add**: text boxes, images, signatures (draw, type or upload), highlights, freehand drawing, rectangles, ellipses, lines, arrows and white-out.
 - **Pages**: reorder by dragging thumbnails, rotate, duplicate, delete, insert blank pages or pages from another PDF.
 - **Workflow**: undo and redo, multi-select, copy and paste, keyboard shortcuts, a Cmd/Ctrl+K command palette, zoom from 25% to 400%, light, dark and system themes.
+- **Merge PDF**: combine several PDFs in any order, in the browser; or merge and keep editing.
+- **Compress PDF**: three levels (lossless, 150 dpi, 96 dpi images) on the server. Text stays selectable; the result is never larger than the original. Up to 30 MB and 100 pages, one compression at a time.
 - **Autosave**: work in progress is kept in IndexedDB in this browser and offered on the home screen as "Continue editing".
 
 ### Fonts
@@ -42,7 +44,7 @@ deploy/     install for the shared VPS: nginx site, systemd unit, certbot
 
 `POST /api/replace-text` (multipart): `file` is the PDF, `edits` is a JSON list of
 `{page, remove?: {x, y, w, h, base, size}, text, x, baseline, size, lineHeight, color, opacity, family, bold, italic, align, keepFont}`
-in points from the top-left of the CropBox, unrotated. It returns the PDF and an `X-Editor-Report` header naming the font used for each edit. `GET /api/health` returns the limits. `GET /api/fonts` lists Google Fonts families, `GET /api/fonts/match?name=…` maps PDF font names to families, and `GET /api/fonts/file?family=&weight=&italic=` serves a cached TrueType file.
+in points from the top-left of the CropBox, unrotated. It returns the PDF and an `X-Editor-Report` header naming the font used for each edit. `POST /api/compress` (multipart `file`, `level` = low | recommended | strong) returns the smaller PDF with sizes in an `X-Editor-Compress` header. `GET /api/health` returns the limits. `GET /api/fonts` lists Google Fonts families, `GET /api/fonts/match?name=…` maps PDF font names to families, and `GET /api/fonts/file?family=&weight=&italic=` serves a cached TrueType file.
 
 ## Develop
 

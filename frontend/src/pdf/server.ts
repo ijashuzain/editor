@@ -11,6 +11,8 @@ const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/,
 export interface ServerLimits {
   maxPages: number;
   maxBytes: number;
+  compressMaxPages: number;
+  compressMaxBytes: number;
 }
 
 export interface ServerEdit {
@@ -53,7 +55,13 @@ export async function checkServer(): Promise<ServerLimits | null> {
     const r = await fetch(`${API}/api/health`, { cache: 'no-store' });
     if (!r.ok) return null;
     const j = await r.json();
-    return typeof j.maxPages === 'number' && typeof j.maxBytes === 'number' ? { maxPages: j.maxPages, maxBytes: j.maxBytes } : null;
+    if (typeof j.maxPages !== 'number' || typeof j.maxBytes !== 'number') return null;
+    return {
+      maxPages: j.maxPages,
+      maxBytes: j.maxBytes,
+      compressMaxPages: j.compressMaxPages ?? 100,
+      compressMaxBytes: j.compressMaxBytes ?? 30 * 1024 * 1024,
+    };
   } catch {
     return null;
   }
@@ -128,4 +136,44 @@ export async function replaceOnServer(pdf: Uint8Array, edits: ServerEdit[]): Pro
     notes = [];
   }
   return { bytes: new Uint8Array(await r.arrayBuffer()), notes };
+}
+
+export type CompressLevel = 'low' | 'recommended' | 'strong';
+
+export interface CompressResult {
+  bytes: Uint8Array;
+  before: number;
+  after: number;
+  unchanged: boolean;
+}
+
+/** Compress on the server. Text stays selectable; images are downsampled. */
+export async function compressOnServer(file: Blob, level: CompressLevel): Promise<CompressResult> {
+  const body = new FormData();
+  body.append('file', file, 'document.pdf');
+  body.append('level', level);
+  let r: Response;
+  try {
+    r = await fetch(`${API}/api/compress`, { method: 'POST', body });
+  } catch {
+    throw new ServerError('The compression server could not be reached.', 0);
+  }
+  if (!r.ok) {
+    let message = r.status >= 500 && r.status !== 503 ? 'The compression server is not available right now.' : `Compression failed (${r.status}).`;
+    try {
+      const j = await r.json();
+      if (typeof j.error === 'string') message = j.error;
+    } catch {
+      // Not JSON, for example a proxy error page.
+    }
+    throw new ServerError(message, r.status);
+  }
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  let info = { before: file.size, after: bytes.byteLength, unchanged: false };
+  try {
+    info = { ...info, ...JSON.parse(r.headers.get('X-Editor-Compress') || '{}') };
+  } catch {
+    // Sizes from the bytes themselves are good enough.
+  }
+  return { bytes, before: info.before, after: info.after, unchanged: info.unchanged };
 }

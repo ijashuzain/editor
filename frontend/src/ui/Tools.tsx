@@ -1,0 +1,380 @@
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { ArrowDown, ArrowLeft, ArrowUp, CircleCheck, Download, FilePlus, Minimize2, PenLine, Plus, ShieldCheck, Upload, X } from 'lucide-react';
+import { PDFDocument } from 'pdf-lib';
+import { pickFile, saveBytes } from '../actions';
+import { uid } from '../model/geometry';
+import { closeDoc, getDoc, renderInto } from '../pdf/pdfjs';
+import { ServerError, compressOnServer } from '../pdf/server';
+import type { CompressLevel, CompressResult } from '../pdf/server';
+import { useEditor } from '../store';
+import { Logo } from './Home';
+import { Toasts } from './Toasts';
+
+export const goHome = () => {
+  location.hash = '';
+};
+
+const fmtSize = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
+const baseName = (n: string) => n.replace(/\.pdf$/i, '');
+const isPdfFile = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+
+interface PdfFile {
+  id: string;
+  file: File;
+  pages: number;
+  thumb: string | null;
+  error?: string;
+}
+
+/** Read a PDF's page count and a small picture of its first page. */
+async function inspect(file: File): Promise<PdfFile> {
+  const id = uid();
+  try {
+    const doc = await getDoc(id, new Uint8Array(await file.arrayBuffer()));
+    const page = await doc.getPage(1);
+    const canvas = document.createElement('canvas');
+    await renderInto(page, canvas, 120 / page.getViewport({ scale: 1 }).width).promise;
+    const result = { id, file, pages: doc.numPages, thumb: canvas.toDataURL('image/jpeg', 0.8) };
+    closeDoc(id);
+    return result;
+  } catch (e) {
+    closeDoc(id);
+    return { id, file, pages: 0, thumb: null, error: (e as Error).message };
+  }
+}
+
+function ToolShell({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
+  return (
+    <div className="home tool">
+      <header className="home-top">
+        <button className="btn" onClick={goHome}>
+          <ArrowLeft size={15} strokeWidth={1.5} /> All tools
+        </button>
+        <span className="spacer" />
+        <div className="brand">
+          <Logo />
+          editor
+        </div>
+        <span className="spacer" />
+        <span className="home-top-balance" />
+      </header>
+      <main className="tool-main">
+        <h1>{title}</h1>
+        <p className="lead">{lead}</p>
+        {children}
+      </main>
+      <Toasts />
+    </div>
+  );
+}
+
+function DropZone({ multiple, label, onFiles }: { multiple: boolean; label: string; onFiles: (f: File[]) => void }) {
+  const [over, setOver] = useState(false);
+  const choose = async () => {
+    const files = await pickFile('application/pdf,.pdf', multiple);
+    if (files.length) onFiles(files);
+  };
+  return (
+    <div
+      className={`drop${over ? ' over' : ''}`}
+      role="button"
+      tabIndex={0}
+      onClick={choose}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && choose()}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setOver(false);
+        if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]);
+      }}
+    >
+      <Upload className="drop-icon" size={32} strokeWidth={1.25} />
+      <strong>{label}</strong>
+      <p>or click to choose</p>
+    </div>
+  );
+}
+
+/* ---------- merge ---------- */
+
+export function MergeTool() {
+  const [files, setFiles] = useState<PdfFile[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const toast = useEditor((s) => s.toast);
+
+  const add = async (list: File[]) => {
+    const pdfs = list.filter(isPdfFile);
+    if (pdfs.length < list.length) toast('Only PDF files can be merged.', 'error');
+    if (!pdfs.length) return;
+    setBusy('Reading files…');
+    const read = await Promise.all(pdfs.map(inspect));
+    read.filter((f) => f.error).forEach((f) => toast(`${f.file.name}: ${f.error}`, 'error'));
+    setFiles((cur) => [...cur, ...read.filter((f) => !f.error)]);
+    setBusy(null);
+  };
+
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= files.length || from === to) return;
+    setFiles((cur) => {
+      const next = [...cur];
+      const [m] = next.splice(from, 1);
+      next.splice(to, 0, m);
+      return next;
+    });
+  };
+
+  const merge = async () => {
+    setBusy('Merging…');
+    try {
+      const out = await PDFDocument.create();
+      for (const f of files) {
+        const src = await PDFDocument.load(new Uint8Array(await f.file.arrayBuffer()));
+        const pages = await out.copyPages(src, src.getPageIndices());
+        pages.forEach((p) => out.addPage(p));
+      }
+      out.setProducer('editor');
+      saveBytes('merged.pdf', await out.save({ useObjectStreams: true }));
+      toast(`Merged ${files.length} files into merged.pdf (${out.getPageCount()} pages).`, 'ok');
+    } catch (e) {
+      toast(`Could not merge: ${(e as Error).message}`, 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const totalPages = files.reduce((n, f) => n + f.pages, 0);
+
+  return (
+    <ToolShell title="Merge PDF" lead="Combine PDFs into one file, in the order you choose. Files are merged in this browser and never uploaded.">
+      {!files.length ? (
+        <DropZone multiple label="Drop PDFs to merge" onFiles={add} />
+      ) : (
+        <>
+          <ol className="merge-list">
+            {files.map((f, i) => (
+              <li
+                key={f.id}
+                className={dragFrom === i ? 'dragging' : ''}
+                draggable
+                onDragStart={(e) => {
+                  setDragFrom(i);
+                  e.dataTransfer.effectAllowed = 'move';
+                }}
+                onDragOver={(e) => dragFrom !== null && e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (dragFrom !== null) move(dragFrom, i);
+                  setDragFrom(null);
+                }}
+                onDragEnd={() => setDragFrom(null)}
+              >
+                <span className="mono muted merge-n">{i + 1}</span>
+                <div className="merge-thumb">{f.thumb && <img src={f.thumb} alt="" />}</div>
+                <div className="merge-info">
+                  <b>{f.file.name}</b>
+                  <span className="muted mono">
+                    {f.pages} {f.pages === 1 ? 'page' : 'pages'} · {fmtSize(f.file.size)}
+                  </span>
+                </div>
+                <button className="btn icon" aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}>
+                  <ArrowUp size={15} strokeWidth={1.5} />
+                </button>
+                <button className="btn icon" aria-label="Move down" disabled={i === files.length - 1} onClick={() => move(i, i + 1)}>
+                  <ArrowDown size={15} strokeWidth={1.5} />
+                </button>
+                <button className="btn icon danger" aria-label={`Remove ${f.file.name}`} onClick={() => setFiles((cur) => cur.filter((x) => x.id !== f.id))}>
+                  <X size={15} strokeWidth={1.5} />
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="tool-actions">
+            <button className="btn outline" onClick={async () => add(await pickFile('application/pdf,.pdf', true))}>
+              <Plus size={15} strokeWidth={1.5} /> Add files
+            </button>
+            <span className="spacer" />
+            <span className="muted tool-count">
+              {files.length} {files.length === 1 ? 'file' : 'files'} · {totalPages} pages
+            </span>
+            <button
+              className="btn outline"
+              disabled={!!busy}
+              onClick={() => {
+                goHome();
+                useEditor.getState().open(files.map((f) => f.file));
+              }}
+            >
+              <PenLine size={15} strokeWidth={1.5} /> Merge and edit
+            </button>
+            <button className="btn primary" disabled={files.length < 2 || !!busy} onClick={merge}>
+              {busy ? <span className="spin" /> : <Download size={15} strokeWidth={1.75} />}
+              {busy ?? 'Merge and download'}
+            </button>
+          </div>
+          {files.length < 2 && <p className="note tool-note">Add at least one more PDF to merge.</p>}
+        </>
+      )}
+      {busy && !files.length && (
+        <p className="busy tool-note">
+          <span className="spin" /> {busy}
+        </p>
+      )}
+    </ToolShell>
+  );
+}
+
+/* ---------- compress ---------- */
+
+const LEVELS: { id: CompressLevel; title: string; body: string }[] = [
+  { id: 'low', title: 'Light', body: 'Lossless. Removes unused data and shrinks fonts. Images untouched.' },
+  { id: 'recommended', title: 'Recommended', body: 'Images at 150 dpi. Good for screens and printing.' },
+  { id: 'strong', title: 'Strong', body: 'Images at 96 dpi. Smallest file, fine for email and uploads.' },
+];
+
+export function CompressTool() {
+  const [file, setFile] = useState<PdfFile | null>(null);
+  const [level, setLevel] = useState<CompressLevel>('recommended');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<CompressResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const server = useEditor((s) => s.server);
+  const toast = useEditor((s) => s.toast);
+
+  useEffect(() => setResult(null), [level, file]);
+
+  const choose = async (list: File[]) => {
+    const f = list.find(isPdfFile);
+    if (!f) {
+      toast('Choose a PDF file to compress.', 'error');
+      return;
+    }
+    const read = await inspect(f);
+    if (read.error) {
+      toast(read.error, 'error');
+      return;
+    }
+    let problem: string | null = null;
+    if (server && f.size > server.compressMaxBytes) {
+      problem = `Compression works on PDFs up to ${Math.round(server.compressMaxBytes / 1048576)} MB. This one is ${fmtSize(f.size)}.`;
+    } else if (server && read.pages > server.compressMaxPages) {
+      problem = `Compression works on PDFs of up to ${server.compressMaxPages} pages. This one has ${read.pages}.`;
+    }
+    setError(problem);
+    setFile(read);
+  };
+
+  const run = async () => {
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setResult(await compressOnServer(file.file, level));
+    } catch (e) {
+      setError(e instanceof ServerError ? e.message : 'Compression failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saved = result ? Math.max(0, Math.round((1 - result.after / result.before) * 100)) : 0;
+
+  return (
+    <ToolShell title="Compress PDF" lead="Make a PDF smaller for email and upload limits. Text stays selectable and searchable.">
+      {!file ? (
+        <DropZone multiple={false} label="Drop a PDF to compress" onFiles={choose} />
+      ) : (
+        <>
+          <div className="compress-file">
+            <div className="merge-thumb">{file.thumb && <img src={file.thumb} alt="" />}</div>
+            <div className="merge-info">
+              <b>{file.file.name}</b>
+              <span className="muted mono">
+                {file.pages} {file.pages === 1 ? 'page' : 'pages'} · {fmtSize(file.file.size)}
+              </span>
+            </div>
+            <button
+              className="btn"
+              onClick={() => {
+                setFile(null);
+                setError(null);
+              }}
+            >
+              Change file
+            </button>
+          </div>
+
+          <div className="levels" role="radiogroup" aria-label="Compression level">
+            {LEVELS.map((l) => (
+              <button key={l.id} className="level" role="radio" aria-checked={level === l.id} onClick={() => setLevel(l.id)}>
+                <b>{l.title}</b>
+                <span>{l.body}</span>
+              </button>
+            ))}
+          </div>
+
+          {error && <p className="tool-error">{error}</p>}
+
+          {result ? (
+            <div className="result">
+              <CircleCheck size={20} strokeWidth={1.75} />
+              <div className="grow">
+                {result.unchanged ? (
+                  <b>This PDF is already well compressed.</b>
+                ) : (
+                  <b>
+                    {fmtSize(result.before)} → {fmtSize(result.after)} · {saved}% smaller
+                  </b>
+                )}
+                <span className="muted">{result.unchanged ? 'Try a stronger level, or keep the original.' : 'Text and links are kept.'}</span>
+              </div>
+              <button className="btn primary" onClick={() => saveBytes(`${baseName(file.file.name)}-compressed.pdf`, result.bytes)}>
+                <Download size={15} strokeWidth={1.75} /> Download
+              </button>
+            </div>
+          ) : (
+            <div className="tool-actions centered">
+              <button className="btn primary big" disabled={busy || !!error} onClick={run}>
+                {busy ? <span className="spin" /> : <Minimize2 size={15} strokeWidth={1.75} />}
+                {busy ? 'Compressing…' : 'Compress PDF'}
+              </button>
+            </div>
+          )}
+          <p className="privacy">
+            <ShieldCheck size={15} strokeWidth={1.5} />
+            Your file is sent to our server to be compressed, then deleted. Nothing is stored.
+          </p>
+        </>
+      )}
+    </ToolShell>
+  );
+}
+
+/* ---------- tool cards on the home screen ---------- */
+
+export function ToolCards() {
+  return (
+    <div className="tool-cards">
+      <a className="tool-card" href="#/merge">
+        <FilePlus size={18} strokeWidth={1.5} />
+        <div>
+          <b>Merge PDF</b>
+          <span>Combine several PDFs into one, in any order.</span>
+        </div>
+      </a>
+      <a className="tool-card" href="#/compress">
+        <Minimize2 size={18} strokeWidth={1.5} />
+        <div>
+          <b>Compress PDF</b>
+          <span>Shrink a PDF for email and upload limits.</span>
+        </div>
+      </a>
+    </div>
+  );
+}

@@ -37,8 +37,10 @@ USE_X_FORWARDED_HOST = False
 # Limits. Uploads stay in memory and are never written to disk.
 EDITOR_MAX_PAGES = int(os.environ.get("EDITOR_MAX_PAGES", "5"))
 EDITOR_MAX_BYTES = int(os.environ.get("EDITOR_MAX_BYTES", str(15 * 1024 * 1024)))
-DATA_UPLOAD_MAX_MEMORY_SIZE = EDITOR_MAX_BYTES + 1024 * 1024
-FILE_UPLOAD_MAX_MEMORY_SIZE = EDITOR_MAX_BYTES + 1024 * 1024
+EDITOR_COMPRESS_MAX_PAGES = int(os.environ.get("EDITOR_COMPRESS_MAX_PAGES", "100"))
+EDITOR_COMPRESS_MAX_BYTES = int(os.environ.get("EDITOR_COMPRESS_MAX_BYTES", str(30 * 1024 * 1024)))
+DATA_UPLOAD_MAX_MEMORY_SIZE = max(EDITOR_MAX_BYTES, EDITOR_COMPRESS_MAX_BYTES) + 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = DATA_UPLOAD_MAX_MEMORY_SIZE
 FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler"]
 
 # Google Fonts files and catalog are cached here. systemd's CacheDirectory= sets

@@ -4,6 +4,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { pickFile, useTheme } from '../actions';
 import { useEditor } from '../store';
 import { Toasts } from './Toasts';
+import { ToolCards } from './Tools';
 
 export function Logo({ size = 22 }: { size?: number }) {
   return (
@@ -159,6 +160,8 @@ export function Home() {
             <FileText size={15} strokeWidth={1.5} /> Try a sample
           </button>
         </div>
+
+        <ToolCards />
 
         <div className="features">
           {FEATURES.map((f) => (

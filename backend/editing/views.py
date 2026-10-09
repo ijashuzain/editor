@@ -7,6 +7,7 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from . import compress as compressor
 from . import engine, gfonts
 
 log = logging.getLogger(__name__)
@@ -18,7 +19,15 @@ def _error(message: str, status: int = 400) -> JsonResponse:
 
 @require_GET
 def health(request):
-    return JsonResponse({"ok": True, "maxPages": settings.EDITOR_MAX_PAGES, "maxBytes": settings.EDITOR_MAX_BYTES})
+    return JsonResponse(
+        {
+            "ok": True,
+            "maxPages": settings.EDITOR_MAX_PAGES,
+            "maxBytes": settings.EDITOR_MAX_BYTES,
+            "compressMaxPages": settings.EDITOR_COMPRESS_MAX_PAGES,
+            "compressMaxBytes": settings.EDITOR_COMPRESS_MAX_BYTES,
+        }
+    )
 
 
 # No cookies or sessions exist, so there is nothing for CSRF to protect.
@@ -98,3 +107,36 @@ def font_match(request):
         m = gfonts.match_name(name[:128])
         matches[name] = m.as_dict() if m else None
     return JsonResponse({"matches": matches})
+
+
+@csrf_exempt
+@require_POST
+def compress(request):
+    upload = request.FILES.get("file")
+    if upload is None:
+        return _error("Attach the PDF as 'file'.")
+    if upload.size > settings.EDITOR_COMPRESS_MAX_BYTES:
+        mb = settings.EDITOR_COMPRESS_MAX_BYTES // (1024 * 1024)
+        return _error(f"Compression works on PDFs up to {mb} MB.", 413)
+    level = request.POST.get("level", "recommended")
+    data = upload.read()
+    if b"%PDF-" not in data[:1024]:
+        return _error("This file is not a PDF.")
+
+    started = time.monotonic()
+    try:
+        with compressor.one_at_a_time():
+            result = compressor.compress(data, level)
+    except compressor.Busy:
+        return _error("The server is compressing another file. Try again in a moment.", 503)
+    except engine.EditError as exc:
+        return _error(str(exc), 422)
+    except Exception:  # noqa: BLE001
+        log.exception("compress failed (%d bytes, %s)", len(data), level)
+        return _error("The PDF could not be compressed.", 500)
+
+    log.info("compress ok: %s, %d -> %d bytes, %.0f ms", level, result.before, result.after, (time.monotonic() - started) * 1000)
+    resp = HttpResponse(result.data, content_type="application/pdf")
+    resp["X-Editor-Compress"] = json.dumps({"before": result.before, "after": result.after, "level": level, "unchanged": result.unchanged})
+    resp["Cache-Control"] = "no-store"
+    return resp

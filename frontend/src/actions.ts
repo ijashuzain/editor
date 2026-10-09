@@ -15,14 +15,7 @@ export async function download() {
   try {
     const { bytes, notes } = await buildPdf();
     const name = `${(s.fileName || 'document').trim() || 'document'}.pdf`;
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    saveBytes(name, bytes);
     notes.forEach((n) => s.toast(n, 'info'));
     s.toast(`Downloaded ${name}`, 'ok');
   } catch (e) {
@@ -31,6 +24,18 @@ export async function download() {
   } finally {
     s.setBusy(null);
   }
+}
+
+/** Hand a file to the browser's download. */
+export function saveBytes(name: string, bytes: Uint8Array | Blob, type = 'application/pdf') {
+  const url = URL.createObjectURL(bytes instanceof Blob ? bytes : new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 /**

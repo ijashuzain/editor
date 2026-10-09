@@ -12,7 +12,7 @@ EnvironmentFile=/etc/editor/backend.env
 ExecStart=/opt/editor/venv/bin/gunicorn config.wsgi \
     --bind 127.0.0.1:${EDITOR_PORT} \
     --workers 2 \
-    --timeout 60 \
+    --timeout 90 \
     --max-requests 200 --max-requests-jitter 20 \
     --access-logfile - --error-logfile -
 Restart=on-failure
