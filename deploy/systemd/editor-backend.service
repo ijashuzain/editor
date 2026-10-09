@@ -1,0 +1,40 @@
+# Text-replacement service for editor. Installed to /etc/systemd/system/ by deploy_editor.sh.
+[Unit]
+Description=editor text replacement service (Django + PyMuPDF)
+After=network.target
+
+[Service]
+Type=simple
+User=editor
+Group=editor
+WorkingDirectory=/opt/editor/app/backend
+EnvironmentFile=/etc/editor/backend.env
+ExecStart=/opt/editor/venv/bin/gunicorn config.wsgi \
+    --bind 127.0.0.1:${EDITOR_PORT} \
+    --workers 2 \
+    --timeout 60 \
+    --max-requests 200 --max-requests-jitter 20 \
+    --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=3
+
+# The VPS is shared: cap what one busy request can take from the other apps.
+MemoryHigh=500M
+MemoryMax=700M
+CPUQuota=80%
+TasksMax=64
+
+# Uploads are processed in memory; the service needs no writable paths.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

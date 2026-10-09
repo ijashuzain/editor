@@ -1,0 +1,20 @@
+# Local tooling: session transcripts and browser test output. Never commit.
+.token-optimizer/
+.playwright-mcp/
+.claude/
+
+# Dependencies and builds
+node_modules/
+frontend/dist/
+frontend/public/pdfjs/
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment
+.env
+.env.*
+*.local
+.DS_Store
+*.tsbuildinfo

@@ -1,0 +1,73 @@
+# editor
+
+A PDF editor. Open a PDF, edit it, download it. Editing happens in the browser; the file goes to the server only when edited text must be replaced, and the server keeps nothing.
+
+## What it does
+
+- **Edit text**: click a line of existing text and type over it. On download the server removes the original characters (a text-only redaction, so images and lines underneath stay) and draws the new text on the same baseline, in the original embedded font when it has every glyph needed, otherwise in a metric-compatible Liberation font. Malayalam, Hindi, Arabic and other scripts are shaped with HarfBuzz and Noto fonts.
+- **Add**: text boxes, images, signatures (draw, type or upload), highlights, freehand drawing, rectangles, ellipses, lines, arrows and white-out.
+- **Pages**: reorder by dragging thumbnails, rotate, duplicate, delete, insert blank pages or pages from another PDF.
+- **Workflow**: undo and redo, multi-select, copy and paste, keyboard shortcuts, a Cmd/Ctrl+K command palette, zoom from 25% to 400%, light, dark and system themes.
+- **Autosave**: work in progress is kept in IndexedDB in this browser and offered on the home screen as "Continue editing".
+
+### How the work is split
+
+Everything is drawn in the browser with pdf-lib, except edited lines of original text and text the built-in PDF fonts cannot draw. Those go to the server with the PDF the browser built; the server returns the finished file and keeps nothing.
+
+The server only handles PDFs of up to 5 pages and 15 MB, to protect the shared VPS. Above that, or when the server cannot be reached, edited lines stay covered by a white box instead (the old words remain in the file's text layer), and the app says so when you download.
+
+Password-protected PDFs cannot be opened.
+
+## Layout
+
+```
+frontend/   React 18 + TypeScript + Vite app
+  src/model/     document model and geometry (points, top-left origin, unrotated page space)
+  src/pdf/       pdf.js rendering and text extraction, pdf-lib export, server client
+  src/ui/        Home, Editor, PageView, Sidebar, Inspector, CommandPalette, SignatureDialog
+  src/store.ts   Zustand store: document, undo history, selection, session autosave
+backend/    Django + PyMuPDF text-replacement service (stateless, no database)
+  editing/engine.py   redaction, font reuse (rebuilds cmaps from ToUnicode), Liberation and Noto fallbacks
+  editing/fonts/      Liberation fonts (SIL OFL)
+deploy/     install for the shared VPS: nginx site, systemd unit, certbot
+```
+
+### API
+
+`POST /api/replace-text` (multipart): `file` is the PDF, `edits` is a JSON list of
+`{page, remove?: {x, y, w, h, base, size}, text, x, baseline, size, lineHeight, color, opacity, family, bold, italic, align, keepFont}`
+in points from the top-left of the CropBox, unrotated. It returns the PDF and an `X-Editor-Report` header naming the font used for each edit. `GET /api/health` returns the limits.
+
+## Develop
+
+```bash
+cd backend
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+DJANGO_SECRET_KEY=dev .venv/bin/gunicorn config.wsgi -b 127.0.0.1:8031 -w 2
+
+cd frontend
+npm install        # also copies pdf.js fonts and CMaps into public/pdfjs
+npm run dev        # proxies /api to 127.0.0.1:8031
+npm test
+npm run build
+```
+
+## Deploy
+
+`deploy/push.sh` runs both test suites, builds the frontend, copies the build, backend and deploy files to the VPS and runs `deploy/deploy_editor.sh`. That script:
+
+- publishes the static app to `/opt/editor/www`;
+- installs the backend into `/opt/editor/venv`, writes `/etc/editor/backend.env` with a generated secret on first run, and runs it as the `editor-backend` systemd service on `127.0.0.1:8031` (override with `EDITOR_PORT`), capped at 700 MB of memory and 80% of a CPU;
+- writes an nginx site for `editor.is-live.dev` (override with `EDITOR_HOST`) that proxies `/api/` with a per-client rate limit of 20 requests a minute;
+- requests a Let's Encrypt certificate and health-checks the page, the pdf.js worker and the API.
+
+```bash
+deploy/push.sh root@162.35.172.32
+```
+
+Point the domain's DNS at the VPS first, or certbot will fail and the site will serve HTTP only.
+
+## Licence note
+
+The backend uses PyMuPDF, which is AGPL-3.0. Running it as a public service requires either publishing this project's source under the AGPL or a commercial licence from Artifex.
