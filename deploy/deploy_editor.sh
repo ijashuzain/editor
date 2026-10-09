@@ -132,7 +132,13 @@ scheme=http
 port=80
 if [ -f "$CERT_DIR/fullchain.pem" ]; then scheme=https; port=443; fi
 resolve="--resolve $HOST:$port:127.0.0.1"
-code=$(curl -s -o /dev/null -w '%{http_code}' $resolve "$scheme://$HOST/" || true)
+# nginx finishes reloading in the background; give it a few seconds.
+code=000
+for _ in $(seq 1 15); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' $resolve "$scheme://$HOST/" || true)
+  [ "$code" = "200" ] && break
+  sleep 1
+done
 worker=$(ls "$WWW"/assets/ | grep -m1 '^pdf\.worker.*\.mjs$' || true)
 wtype=$(curl -s -o /dev/null -w '%{content_type}' $resolve "$scheme://$HOST/assets/$worker" || true)
 api=""
