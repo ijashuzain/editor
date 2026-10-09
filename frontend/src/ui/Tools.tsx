@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, CircleCheck, Download, FilePlus, Minimize2, PenLine, Plus, ShieldCheck, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, CircleCheck, Download, FilePlus, FileText, Minimize2, PenLine, Plus, ShieldCheck, Upload, X } from 'lucide-react';
 import { PDFDocument } from 'pdf-lib';
 import { pickFile, saveBytes } from '../actions';
 import { uid } from '../model/geometry';
@@ -8,12 +8,10 @@ import { closeDoc, getDoc, renderInto } from '../pdf/pdfjs';
 import { ServerError, compressOnServer } from '../pdf/server';
 import type { CompressLevel, CompressResult } from '../pdf/server';
 import { useEditor } from '../store';
-import { Logo } from './Home';
+import type { ToolPageData } from '../seo/pages';
+import { applyHead, contentHtml, footerHtml } from '../seo/render';
+import { Logo, samplePdf } from './Home';
 import { Toasts } from './Toasts';
-
-export const goHome = () => {
-  location.hash = '';
-};
 
 const fmtSize = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 const baseName = (n: string) => n.replace(/\.pdf$/i, '');
@@ -44,28 +42,50 @@ async function inspect(file: File): Promise<PdfFile> {
   }
 }
 
-function ToolShell({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
+/** A tool landing page: the tool first, then the how-to and FAQ that search engines index. */
+function ToolShell({ page, children }: { page: ToolPageData; children: ReactNode }) {
+  useEffect(() => applyHead(page), [page]);
   return (
     <div className="home tool">
       <header className="home-top">
-        <button className="btn" onClick={goHome}>
+        <a className="btn" href="/">
           <ArrowLeft size={15} strokeWidth={1.5} /> All tools
-        </button>
+        </a>
         <span className="spacer" />
-        <div className="brand">
+        <a className="brand" href="/">
           <Logo />
           editor
-        </div>
+        </a>
         <span className="spacer" />
         <span className="home-top-balance" />
       </header>
       <main className="tool-main">
-        <h1>{title}</h1>
-        <p className="lead">{lead}</p>
+        <h1>{page.h1}</h1>
+        <p className="lead">{page.intro}</p>
         {children}
+        <section className="seo" dangerouslySetInnerHTML={{ __html: contentHtml(page) }} />
       </main>
+      <div dangerouslySetInnerHTML={{ __html: footerHtml() }} />
       <Toasts />
     </div>
+  );
+}
+
+/** Editor landing pages: drop a PDF and the editor opens in this page's tool. */
+export function EditorTool({ page }: { page: ToolPageData }) {
+  const open = (files: File[]) => {
+    useEditor.setState({ startTool: page.tool ?? null });
+    useEditor.getState().open(files);
+  };
+  return (
+    <ToolShell page={page}>
+      <DropZone multiple={false} label="Drop a PDF here" onFiles={open} />
+      <div className="home-row">
+        <button className="btn outline" onClick={async () => open([await samplePdf()])}>
+          <FileText size={15} strokeWidth={1.5} /> Try it on a sample
+        </button>
+      </div>
+    </ToolShell>
   );
 }
 
@@ -103,7 +123,7 @@ function DropZone({ multiple, label, onFiles }: { multiple: boolean; label: stri
 
 /* ---------- merge ---------- */
 
-export function MergeTool() {
+export function MergeTool({ page }: { page: ToolPageData }) {
   const [files, setFiles] = useState<PdfFile[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
@@ -152,7 +172,7 @@ export function MergeTool() {
   const totalPages = files.reduce((n, f) => n + f.pages, 0);
 
   return (
-    <ToolShell title="Merge PDF" lead="Combine PDFs into one file, in the order you choose. Files are merged in this browser and never uploaded.">
+    <ToolShell page={page}>
       {!files.length ? (
         <DropZone multiple label="Drop PDFs to merge" onFiles={add} />
       ) : (
@@ -206,10 +226,7 @@ export function MergeTool() {
             <button
               className="btn outline"
               disabled={!!busy}
-              onClick={() => {
-                goHome();
-                useEditor.getState().open(files.map((f) => f.file));
-              }}
+              onClick={() => useEditor.getState().open(files.map((f) => f.file))}
             >
               <PenLine size={15} strokeWidth={1.5} /> Merge and edit
             </button>
@@ -238,7 +255,7 @@ const LEVELS: { id: CompressLevel; title: string; body: string }[] = [
   { id: 'strong', title: 'Strong', body: 'Images at 96 dpi. Smallest file, fine for email and uploads.' },
 ];
 
-export function CompressTool() {
+export function CompressTool({ page }: { page: ToolPageData }) {
   const [file, setFile] = useState<PdfFile | null>(null);
   const [level, setLevel] = useState<CompressLevel>('recommended');
   const [busy, setBusy] = useState(false);
@@ -286,7 +303,7 @@ export function CompressTool() {
   const saved = result ? Math.max(0, Math.round((1 - result.after / result.before) * 100)) : 0;
 
   return (
-    <ToolShell title="Compress PDF" lead="Make a PDF smaller for email and upload limits. Text stays selectable and searchable.">
+    <ToolShell page={page}>
       {!file ? (
         <DropZone multiple={false} label="Drop a PDF to compress" onFiles={choose} />
       ) : (
@@ -361,14 +378,14 @@ export function CompressTool() {
 export function ToolCards() {
   return (
     <div className="tool-cards">
-      <a className="tool-card" href="#/merge">
+      <a className="tool-card" href="/merge-pdf">
         <FilePlus size={18} strokeWidth={1.5} />
         <div>
           <b>Merge PDF</b>
           <span>Combine several PDFs into one, in any order.</span>
         </div>
       </a>
-      <a className="tool-card" href="#/compress">
+      <a className="tool-card" href="/compress-pdf">
         <Minimize2 size={18} strokeWidth={1.5} />
         <div>
           <b>Compress PDF</b>

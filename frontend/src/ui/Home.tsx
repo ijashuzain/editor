@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eraser, FilePlus, FileText, Highlighter, Monitor, Moon, ShieldCheck, Signature, Sun, TextCursorInput, Type, Upload } from 'lucide-react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { pickFile, useTheme } from '../actions';
 import { useEditor } from '../store';
 import { Toasts } from './Toasts';
 import { ToolCards } from './Tools';
+import { applyHead, footerHtml } from '../seo/render';
 
 export function Logo({ size = 22 }: { size?: number }) {
   return (
@@ -17,15 +18,15 @@ export function Logo({ size = 22 }: { size?: number }) {
 }
 
 const FEATURES = [
-  { icon: TextCursorInput, title: 'Edit text', body: 'Click a line in the PDF and type over it.' },
-  { icon: Type, title: 'Add text', body: 'Fill in forms and add notes anywhere.' },
-  { icon: Signature, title: 'Sign', body: 'Draw, type or upload your signature.' },
-  { icon: Highlighter, title: 'Mark up', body: 'Highlight, draw, add shapes and arrows.' },
-  { icon: Eraser, title: 'White-out', body: 'Cover anything you want hidden.' },
-  { icon: FileText, title: 'Pages', body: 'Reorder, rotate, delete or insert pages.' },
+  { icon: TextCursorInput, title: 'Edit text', body: 'Click a line in the PDF and type over it.', href: '/edit-pdf' },
+  { icon: Type, title: 'Add text', body: 'Fill in forms and add notes anywhere.', href: '/add-text-to-pdf' },
+  { icon: Signature, title: 'Sign', body: 'Draw, type or upload your signature.', href: '/sign-pdf' },
+  { icon: Highlighter, title: 'Mark up', body: 'Highlight, draw, add shapes and arrows.', href: '/draw-on-pdf' },
+  { icon: Eraser, title: 'White-out', body: 'Cover anything you want hidden.', href: '/draw-on-pdf' },
+  { icon: FileText, title: 'Images', body: 'Add logos, photos and stamps.', href: '/add-image-to-pdf' },
 ];
 
-async function samplePdf(): Promise<File> {
+export async function samplePdf(): Promise<File> {
   const d = await PDFDocument.create();
   const bold = await d.embedFont(StandardFonts.HelveticaBold);
   const reg = await d.embedFont(StandardFonts.Helvetica);
@@ -76,6 +77,8 @@ export function Home() {
   const [over, setOver] = useState(false);
   const [theme, setTheme] = useTheme();
   const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
+
+  useEffect(() => applyHead(null), []);
 
   const choose = async () => {
     const files = await pickFile('application/pdf,.pdf', true);
@@ -165,13 +168,13 @@ export function Home() {
 
         <div className="features">
           {FEATURES.map((f) => (
-            <div key={f.title} className="feature">
+            <a key={f.title} className="feature" href={f.href}>
               <f.icon size={16} strokeWidth={1.5} />
               <div>
                 <b>{f.title}</b>
                 {f.body}
               </div>
-            </div>
+            </a>
           ))}
         </div>
 
@@ -180,6 +183,7 @@ export function Home() {
           Your file is edited in this browser. When you change existing text, the file is sent to our server once to replace it, then deleted. Nothing is stored.
         </p>
       </main>
+      <div dangerouslySetInnerHTML={{ __html: footerHtml() }} />
       <Toasts />
     </div>
   );

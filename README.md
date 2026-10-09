@@ -26,6 +26,10 @@ The server only handles PDFs of up to 5 pages and 15 MB, to protect the shared V
 
 Password-protected PDFs cannot be opened.
 
+## SEO landing pages
+
+Each tool has its own page: `/edit-pdf`, `/sign-pdf`, `/add-text-to-pdf`, `/add-image-to-pdf`, `/draw-on-pdf`, `/merge-pdf` and `/compress-pdf`. The copy lives in `frontend/src/seo/pages.ts`. `npm run build` prerenders every page to `dist/<slug>/index.html` with its title, description, canonical URL, Open Graph tags, WebApplication, FAQPage and HowTo structured data, and the readable how-to and FAQ, and writes `sitemap.xml` and `robots.txt`. Set `VITE_SITE_URL` at build time if the domain changes. Editor pages open the editor in their own tool (for example `/sign-pdf` opens the signature dialog).
+
 ## Layout
 
 ```

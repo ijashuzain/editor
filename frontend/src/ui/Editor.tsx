@@ -159,6 +159,17 @@ export function Editor() {
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
+  // Landing pages open the editor in their own tool, e.g. /sign-pdf opens the signature dialog.
+  useEffect(() => {
+    const st = useEditor.getState();
+    const start = st.startTool;
+    if (!start) return;
+    useEditor.setState({ startTool: null });
+    if (start === 'signature') setSig(true);
+    else if (start === 'image') st.toast('Choose Image in the toolbar to add a picture.', 'info');
+    else st.setTool(start);
+  }, []);
+
   useKeyboard({ openPalette: () => setPalette(true), openSignature: () => setSig(true) });
 
   return (

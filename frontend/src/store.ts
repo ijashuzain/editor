@@ -5,6 +5,7 @@ import type { Align, DocState, EditObj, FontFamily, PageRef, Source, Tool } from
 import { closeDoc, getDoc, pageInfos } from './pdf/pdfjs';
 import { checkServer } from './pdf/server';
 import type { ServerLimits } from './pdf/server';
+import type { StartTool } from './seo/pages';
 
 export interface TextStyle {
   font: FontFamily;
@@ -60,6 +61,8 @@ interface EditorState {
   saved: Session | null;
   /** Limits of the text-replacement server, or null when it is not reachable. */
   server: ServerLimits | null;
+  /** Tool to start in when a landing page opens a document (sign-pdf opens the signature dialog). */
+  startTool: StartTool | null;
 
   open: (files: File[]) => Promise<void>;
   newBlank: () => void;
@@ -168,6 +171,7 @@ export const useEditor = create<EditorState>((setState, getState) => {
     busy: null,
     saved: null,
     server: null,
+    startTool: null,
 
     async open(files) {
       const pdfs = files.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
