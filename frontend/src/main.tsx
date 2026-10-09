@@ -26,6 +26,10 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    document.body.classList.toggle('editing', open);
+  }, [open]);
+
   return open ? <Editor /> : <Home />;
 }
 
