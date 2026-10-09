@@ -15,18 +15,25 @@ export const FONT_CSS: Record<FontFamily, string> = {
   courier: '"Courier New", Courier, "Liberation Mono", monospace',
 };
 
+/** CSS font-family for a text object: its Google family first, then the generic fallback. */
+export function cssFamily(t: { font: FontFamily; family?: string }): string {
+  return t.family ? `"${t.family}", ${FONT_CSS[t.font]}` : FONT_CSS[t.font];
+}
+
+export const cssWeight = (t: { bold: boolean; family?: string; weight?: number }) => (t.family && t.weight ? t.weight : t.bold ? 700 : 400);
+
 /** Average glyph width relative to font size, used when no canvas is available. */
 const AVG_CHAR: Record<FontFamily, number> = { helvetica: 0.5, times: 0.45, courier: 0.6 };
 
 let measureCtx: CanvasRenderingContext2D | null = null;
 
 /** Width of the widest line in points. Uses canvas metrics in the browser, an estimate elsewhere. */
-export function textWidth(t: Pick<TextObj, 'text' | 'font' | 'size' | 'bold' | 'italic'>): number {
+export function textWidth(t: Pick<TextObj, 'text' | 'font' | 'size' | 'bold' | 'italic' | 'family' | 'weight'>): number {
   const lines = t.text.split('\n');
   if (typeof document !== 'undefined') {
     measureCtx ||= document.createElement('canvas').getContext('2d');
     if (measureCtx) {
-      measureCtx.font = `${t.italic ? 'italic ' : ''}${t.bold ? '700 ' : '400 '}${t.size}px ${FONT_CSS[t.font]}`;
+      measureCtx.font = `${t.italic ? 'italic ' : ''}${cssWeight(t)} ${t.size}px ${cssFamily(t)}`;
       return Math.max(4, ...lines.map((l) => measureCtx!.measureText(l).width));
     }
   }

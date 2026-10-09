@@ -3,6 +3,7 @@
 // lines for real and draws the new text, keeping the original font when it can.
 
 import type { DocState, TextObj } from '../model/types';
+import { cssWeight } from '../model/geometry';
 import { firstBaseline } from './export';
 
 const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -27,6 +28,8 @@ export interface ServerEdit {
   italic: boolean;
   align: TextObj['align'];
   keepFont: boolean;
+  gfamily?: string;
+  weight?: number;
 }
 
 export interface FontNote {
@@ -85,8 +88,17 @@ export function toServerEdits(state: DocState, texts: TextObj[]): ServerEdit[] {
     bold: t.bold,
     italic: t.italic,
     align: t.align,
-    keepFont: !!t.source && t.source.font === t.font && t.source.bold === t.bold && t.source.italic === t.italic,
+    keepFont: !!t.source && sameFont(t),
+    gfamily: t.family,
+    weight: cssWeight(t),
   }));
+}
+
+/** True when the user kept the font the edit-text tool picked for the original line. */
+function sameFont(t: TextObj): boolean {
+  const s = t.source!;
+  if (s.family || t.family) return s.family === t.family && s.weight === t.weight && s.italic === t.italic;
+  return s.font === t.font && s.bold === t.bold && s.italic === t.italic;
 }
 
 export async function replaceOnServer(pdf: Uint8Array, edits: ServerEdit[]): Promise<{ bytes: Uint8Array; notes: FontNote[] }> {

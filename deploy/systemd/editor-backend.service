@@ -24,7 +24,9 @@ MemoryMax=700M
 CPUQuota=80%
 TasksMax=64
 
-# Uploads are processed in memory; the service needs no writable paths.
+# Uploads are processed in memory. The only writable path is the Google Fonts
+# cache, /var/cache/editor (systemd passes it as CACHE_DIRECTORY).
+CacheDirectory=editor
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

@@ -10,6 +10,12 @@ A PDF editor. Open a PDF, edit it, download it. Editing happens in the browser; 
 - **Workflow**: undo and redo, multi-select, copy and paste, keyboard shortcuts, a Cmd/Ctrl+K command palette, zoom from 25% to 400%, light, dark and system themes.
 - **Autosave**: work in progress is kept in IndexedDB in this browser and offered on the home screen as "Continue editing".
 
+### Fonts
+
+When you edit a line, the editor looks up the line's original font. If the PDF's embedded copy has every character you typed, that copy is reused. Otherwise it uses the same family from Google Fonts (Poppins, Roboto, Open Sans and the rest of the ~1,950 families), or a family with identical letter widths for common commercial fonts: Calibri → Carlito, Cambria → Caladea, Georgia → Gelasio, Arial → Arimo, Times New Roman → Tinos, Courier New → Cousine. Liberation fonts are the offline fallback. The on-screen preview loads the same family, and added text can use any Google font from the inspector's font picker.
+
+The server downloads each font file from Google once and caches it (`/var/cache/editor/fonts`).
+
 ### How the work is split
 
 Everything is drawn in the browser with pdf-lib, except edited lines of original text and text the built-in PDF fonts cannot draw. Those go to the server with the PDF the browser built; the server returns the finished file and keeps nothing.
@@ -36,7 +42,7 @@ deploy/     install for the shared VPS: nginx site, systemd unit, certbot
 
 `POST /api/replace-text` (multipart): `file` is the PDF, `edits` is a JSON list of
 `{page, remove?: {x, y, w, h, base, size}, text, x, baseline, size, lineHeight, color, opacity, family, bold, italic, align, keepFont}`
-in points from the top-left of the CropBox, unrotated. It returns the PDF and an `X-Editor-Report` header naming the font used for each edit. `GET /api/health` returns the limits.
+in points from the top-left of the CropBox, unrotated. It returns the PDF and an `X-Editor-Report` header naming the font used for each edit. `GET /api/health` returns the limits. `GET /api/fonts` lists Google Fonts families, `GET /api/fonts/match?name=…` maps PDF font names to families, and `GET /api/fonts/file?family=&weight=&italic=` serves a cached TrueType file.
 
 ## Develop
 

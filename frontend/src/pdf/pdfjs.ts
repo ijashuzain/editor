@@ -96,6 +96,8 @@ export interface TextLine {
   font: FontFamily;
   bold: boolean;
   italic: boolean;
+  /** The font's name in the PDF, such as "ABCDEF+Calibri-Bold", when pdf.js knows it. */
+  fontName: string;
 }
 
 /** Text lines on a page in unrotated page coordinates (points, top-left origin). Rotated text is skipped. */
@@ -140,7 +142,7 @@ export async function textLines(page: PDFPageProxy): Promise<TextLine[]> {
   return lines;
 }
 
-function fontMeta(page: PDFPageProxy, fontName: string, generic?: string): { font: FontFamily; bold: boolean; italic: boolean } {
+function fontMeta(page: PDFPageProxy, fontName: string, generic?: string): { font: FontFamily; bold: boolean; italic: boolean; fontName: string } {
   let name = '';
   let font: FontFamily = generic === 'serif' ? 'times' : generic === 'monospace' ? 'courier' : 'helvetica';
   try {
@@ -156,7 +158,7 @@ function fontMeta(page: PDFPageProxy, fontName: string, generic?: string): { fon
   const n = name.toLowerCase();
   if (/courier|mono|consol/.test(n)) font = 'courier';
   else if (/times|serif|georgia|garamond|cambria|book/.test(n) && !/sans/.test(n)) font = 'times';
-  return { font, bold: /bold|black|heavy|semibold/.test(n), italic: /italic|oblique/.test(n) };
+  return { font, bold: /bold|black|heavy|semibold/.test(n), italic: /italic|oblique/.test(n), fontName: name };
 }
 
 export { pdfjs };

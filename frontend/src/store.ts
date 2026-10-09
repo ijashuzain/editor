@@ -13,6 +13,9 @@ export interface TextStyle {
   bold: boolean;
   italic: boolean;
   align: Align;
+  /** Google Fonts family for new text, if one was picked. */
+  family?: string;
+  weight?: number;
 }
 
 export interface Style {

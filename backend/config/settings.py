@@ -41,6 +41,14 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = EDITOR_MAX_BYTES + 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = EDITOR_MAX_BYTES + 1024 * 1024
 FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler"]
 
+# Google Fonts files and catalog are cached here. systemd's CacheDirectory= sets
+# CACHE_DIRECTORY in production; development uses backend/.cache.
+EDITOR_FONT_CACHE = os.environ.get("EDITOR_FONT_CACHE") or (
+    str(Path(os.environ["CACHE_DIRECTORY"]) / "fonts") if os.environ.get("CACHE_DIRECTORY") else str(BASE_DIR / ".cache" / "fonts")
+)
+# Tests never touch the network.
+EDITOR_FONTS_OFFLINE = os.environ.get("EDITOR_FONTS_OFFLINE", "False").lower() == "true"
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

@@ -23,6 +23,8 @@ from pathlib import Path
 import pymupdf
 from fontTools.ttLib import TTFont
 
+from . import gfonts
+
 FONT_DIR = Path(__file__).resolve().parent / "fonts"
 
 LIBERATION = {
@@ -65,6 +67,9 @@ class Edit:
     italic: bool = False
     align: str = "left"
     keep_font: bool = True
+    # Google Fonts family chosen in the browser (or matched from the original font), and its weight.
+    gfamily: str | None = None
+    weight: int = 400
     # The original line to remove; None when the edit only adds text.
     remove_x: float | None = None
     remove_y: float = 0
@@ -136,6 +141,8 @@ def parse_edits(raw) -> list[Edit]:
                 italic=bool(e.get("italic", False)),
                 align=align,
                 keep_font=bool(e.get("keepFont", True)),
+                gfamily=e["gfamily"] if isinstance(e.get("gfamily"), str) and gfonts.is_known(e["gfamily"]) else None,
+                weight=int(_num(e.get("weight", 700 if e.get("bold") else 400), "weight", 100, 900)),
             )
         )
     return edits
@@ -172,6 +179,7 @@ class FontCache:
         # Code point to glyph id maps for reused original fonts, by font xref.
         self.rebuilt: dict[int, dict[int, int]] = {}
         self._files: dict[str, bytes] = {}
+        self._google: dict[str, tuple[bytes, set[int]] | None] = {}
         self._measure: dict[str, pymupdf.Font] = {}
 
     def original(self, xref: int) -> tuple[bytes, set[int] | None]:
@@ -202,6 +210,18 @@ class FontCache:
                 buf, cmap = b"", None
             self._extracted[xref] = (buf, cmap)
         return self._extracted[xref]
+
+    def google(self, family: str, weight: int, italic: bool) -> tuple[bytes, set[int]] | None:
+        """A Google Fonts file and its code points, or None when it cannot be had."""
+        key = f"g:{family}:{weight}:{italic}"
+        if key not in self._google:
+            try:
+                buf = gfonts.font_file(family, weight, italic)
+                cmap = TTFont(io.BytesIO(buf), lazy=True).getBestCmap() or {}
+                self._google[key] = (buf, set(cmap))
+            except Exception:  # noqa: BLE001 - offline or unknown family: fall back
+                self._google[key] = None
+        return self._google[key]
 
     def liberation(self, family: str, bold: bool, italic: bool) -> tuple[str, bytes]:
         name = LIBERATION[(family, bold, italic)]
@@ -464,9 +484,9 @@ def replace_text(pdf: bytes, edits: list[Edit], max_pages: int) -> tuple[bytes, 
                 report.fonts.append({"edit": i, "font": "Noto", "original": False, "note": None})
                 continue
 
+            glyphs = {ord(c) for c in e.text if not c.isspace()}
             if e.keep_font and xref:
                 buf, cmap = fonts.original(xref)
-                glyphs = {ord(c) for c in e.text if not c.isspace()}
                 if buf and cmap is not None and glyphs <= cmap:
                     alias = f"orig{xref}"
                     if alias not in registered:
@@ -475,6 +495,33 @@ def replace_text(pdf: bytes, edits: list[Edit], max_pages: int) -> tuple[bytes, 
                     _draw_simple(page, e, alias, fonts.measure(alias, buf))
                     report.fonts.append({"edit": i, "font": orig_name, "original": True, "note": None})
                     continue
+
+            # Next best: the same family from Google Fonts, or one with the same widths.
+            candidates: list[tuple[str, int, bool, str | None]] = []
+            if e.keep_font and orig_name:
+                m = gfonts.match_name(orig_name)
+                if m:
+                    note = None if m.exact else f"Using {m.family} (same widths as {orig_name}) in place of {orig_name}."
+                    candidates.append((m.family, m.weight, m.italic, note))
+            if e.gfamily:
+                note = f"Using {e.gfamily} in place of {orig_name}." if orig_name and e.keep_font else None
+                candidates.append((e.gfamily, e.weight, e.italic, note))
+            chosen = None
+            for family, weight, italic, note in candidates:
+                got = fonts.google(family, weight, italic)
+                if got and glyphs <= got[1]:
+                    chosen = (family, weight, italic, note, got[0])
+                    break
+            if chosen:
+                family, weight, italic, note, buf = chosen
+                alias = "g" + re.sub(r"[^A-Za-z0-9]", "", family) + str(weight) + ("i" if italic else "")
+                if alias not in registered:
+                    page.insert_font(fontname=alias, fontbuffer=buf)
+                    registered.add(alias)
+                _draw_simple(page, e, alias, fonts.measure(alias, buf))
+                label = f"{family} {weight}{' Italic' if italic else ''}"
+                report.fonts.append({"edit": i, "font": label, "original": False, "note": note})
+                continue
 
             name, buf = fonts.liberation(e.family, e.bold, e.italic)
             alias = name.replace("-", "").removesuffix(".ttf")

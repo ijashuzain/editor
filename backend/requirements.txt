@@ -2,3 +2,4 @@ Django>=5.2,<5.3
 PyMuPDF==1.28.2
 fonttools>=4.66,<5
 gunicorn>=23,<27
+certifi>=2024.2

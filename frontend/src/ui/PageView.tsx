@@ -2,7 +2,8 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as RPointerEvent, ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import {
-  FONT_CSS,
+  cssFamily,
+  cssWeight,
   arrowHead,
   bbox,
   displayDeltaToPage,
@@ -16,6 +17,7 @@ import {
 import type { Handle, Rect } from '../model/geometry';
 import type { BoxObj, EditObj, LineObj, PageRef, TextObj } from '../model/types';
 import { firstBaseline } from '../pdf/export';
+import { ensureFont, matchFor, matchNames, onFontLoaded, prepare } from '../pdf/fonts';
 import { getDoc, renderInto, textLines } from '../pdf/pdfjs';
 import type { TextLine } from '../pdf/pdfjs';
 import { useEditor } from '../store';
@@ -145,8 +147,8 @@ export function textStyle(o: TextObj): CSSProperties {
     top: o.y,
     fontSize: o.size,
     lineHeight: o.lineHeight,
-    fontFamily: FONT_CSS[o.font],
-    fontWeight: o.bold ? 700 : 400,
+    fontFamily: cssFamily(o),
+    fontWeight: cssWeight(o),
     fontStyle: o.italic ? 'italic' : 'normal',
     color: o.color,
     opacity: o.opacity,
@@ -156,6 +158,11 @@ export function textStyle(o: TextObj): CSSProperties {
 
 function TextView({ o, editing, onDown, onDouble }: { o: TextObj; editing: boolean; onDown?: (e: RPointerEvent) => void; onDouble?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
+
+  // Load the Google font for preview; until it arrives the generic fallback shows.
+  useEffect(() => {
+    if (o.family) ensureFont(o.family, cssWeight(o), o.italic);
+  }, [o.family, o.weight, o.bold, o.italic]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -323,6 +330,10 @@ export const PageView = memo(function PageView({ page, index }: { page: PageRef;
   const [visible, setVisible] = useState(index < 3);
   const [marquee, setMarquee] = useState<Rect | null>(null);
   const [lines, setLines] = useState<TextLine[] | null>(null);
+  const [, fontsLoaded] = useState(0);
+
+  // Text boxes measure their size from the font; re-measure when a font arrives.
+  useEffect(() => onFontLoaded(() => fontsLoaded((n) => n + 1)), []);
 
   const ds = displaySize(page);
   const W = page.width * zoom;
@@ -380,7 +391,20 @@ export const PageView = memo(function PageView({ page, index }: { page: PageRef;
     }
     lineCache
       .get(key)!
-      .then((l) => alive && setLines(l))
+      .then(async (l) => {
+        if (alive) setLines(l);
+        // Find the Google Fonts match for each original font and fetch it ahead of the click.
+        await matchNames(l.map((x) => x.fontName));
+        const seen = new Set<string>();
+        for (const x of l) {
+          const m = matchFor(x.fontName);
+          const k = m && `${m.family}|${m.weight}|${m.italic}`;
+          if (m && k && !seen.has(k)) {
+            seen.add(k);
+            prepare(m.family, m.weight, m.italic);
+          }
+        }
+      })
       .catch(() => alive && setLines([]));
     return () => {
       alive = false;
@@ -649,8 +673,11 @@ export const PageView = memo(function PageView({ page, index }: { page: PageRef;
   };
 
   /* ----- edit existing text: cover the original line and type over it ----- */
-  const replaceLine = (line: TextLine) => {
+  const replaceLine = async (line: TextLine) => {
     const s = useEditor.getState();
+    // Use the Google Fonts match for the original font when it can be loaded.
+    let match = matchFor(line.fontName) ?? null;
+    if (match && !(await prepare(match.family, match.weight, match.italic))) match = null;
     const pad = Math.max(0.6, line.size * 0.06);
     const coverH = line.base - line.y + line.size * 0.26;
     const colors = sampleColors(canvas.current, page, { x: line.x, y: line.y, w: line.w, h: coverH });
@@ -670,10 +697,24 @@ export const PageView = memo(function PageView({ page, index }: { page: PageRef;
       lineHeight: 1.2,
       opacity: 1,
       origin: lineKey(line),
+      ...(match ? { family: match.family, weight: match.weight, bold: match.weight >= 600, italic: match.italic } : {}),
     };
     t.y = line.base - firstBaseline(t);
     const coverId = uid();
-    t.source = { x: line.x, y: line.y, w: line.w, h: coverH, base: line.base, size: line.size, font: line.font, bold: line.bold, italic: line.italic, coverId };
+    t.source = {
+      x: line.x,
+      y: line.y,
+      w: line.w,
+      h: coverH,
+      base: line.base,
+      size: line.size,
+      font: line.font,
+      bold: t.bold,
+      italic: t.italic,
+      family: t.family,
+      weight: t.weight,
+      coverId,
+    };
     const cover: BoxObj = {
       id: coverId,
       pageId: page.id,

@@ -7,7 +7,7 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from . import engine
+from . import engine, gfonts
 
 log = logging.getLogger(__name__)
 
@@ -57,3 +57,44 @@ def replace_text(request):
     resp["X-Editor-Report"] = json.dumps({"removed": report.removed, "fonts": report.fonts}, ensure_ascii=True)
     resp["Cache-Control"] = "no-store"
     return resp
+
+
+@require_GET
+def fonts(request):
+    """The Google Fonts catalog: [name, category, upright weights, italic weights], most popular first."""
+    cat = gfonts.catalog()
+    rows = sorted(cat.items(), key=lambda kv: (kv[1].get("p", 9999), kv[0]))
+    resp = JsonResponse({"families": [[n, e.get("c", ""), e.get("w", []), e.get("i", [])] for n, e in rows]})
+    resp["Cache-Control"] = "public, max-age=86400"
+    return resp
+
+
+@require_GET
+def font_file(request):
+    family = request.GET.get("family", "")
+    try:
+        weight = int(request.GET.get("weight", "400"))
+    except ValueError:
+        return _error("weight must be a number.")
+    italic = request.GET.get("italic") in ("1", "true")
+    if not gfonts.is_known(family) or not 100 <= weight <= 900:
+        return _error("Unknown font.", 404)
+    try:
+        data = gfonts.font_file(family, weight, italic)
+    except Exception:  # noqa: BLE001
+        log.warning("font download failed: %s %s %s", family, weight, italic)
+        return _error("This font is not available right now.", 503)
+    resp = HttpResponse(data, content_type="font/ttf")
+    resp["Cache-Control"] = "public, max-age=2592000, immutable"
+    return resp
+
+
+@require_GET
+def font_match(request):
+    """Match PDF font names (repeat ?name=) to Google Fonts families."""
+    names = request.GET.getlist("name")[:50]
+    matches = {}
+    for name in names:
+        m = gfonts.match_name(name[:128])
+        matches[name] = m.as_dict() if m else None
+    return JsonResponse({"matches": matches})

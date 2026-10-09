@@ -39,6 +39,10 @@ export interface TextObj extends Base {
   italic: boolean;
   align: Align;
   lineHeight: number;
+  /** Google Fonts family. When set it is used instead of `font`, which stays as the generic fallback. */
+  family?: string;
+  /** Weight for `family`, 100 to 900. */
+  weight?: number;
   /** Key of the original text line this replaces, set by the edit-text tool. */
   origin?: string;
   /** The original line this replaces: its box and baseline in points, its font guess, and the white-out covering it. */
@@ -52,6 +56,9 @@ export interface TextObj extends Base {
     font: FontFamily;
     bold: boolean;
     italic: boolean;
+    /** The Google Fonts match for the original font, if any. */
+    family?: string;
+    weight?: number;
     coverId: string;
   };
 }

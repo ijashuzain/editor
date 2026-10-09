@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PDFDocument, StandardFonts, degrees } from 'pdf-lib';
+import { PDFDict, PDFDocument, PDFName, StandardFonts, degrees } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { exportPdf, firstBaseline } from './export';
 import type { DocState, Source, TextObj } from '../model/types';
@@ -110,5 +110,47 @@ describe('exportPdf', () => {
     const { bytes, warnings } = await exportPdf([s], { pages: [page1], objects: [text({ text: 'Hi മലയാളം' })] });
     expect(warnings.length).toBe(1);
     expect((await textItems(bytes, 1)).some((i) => i.str.startsWith('Hi ?'))).toBe(true);
+  });
+});
+
+describe('exportPdf with Google Fonts', () => {
+  it('embeds the family file and places the baseline with its metrics', async () => {
+    const { readFileSync } = await import('node:fs');
+    const ttf = readFileSync(new URL('../../../backend/editing/fonts/LiberationSerif-Bold.ttf', import.meta.url));
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async () => new Response(ttf)) as typeof fetch;
+    try {
+      const s = await source();
+      const t = text({ text: 'Gelasio text', family: 'Gelasio', weight: 700, bold: true });
+      const { bytes, warnings } = await exportPdf([s], { pages: [page1], objects: [t] });
+      expect(warnings).toEqual([]);
+      const doc = await getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
+      const page = await doc.getPage(1);
+      const item = (await page.getTextContent()).items.find((i) => 'str' in i && i.str === 'Gelasio text') as { transform: number[] };
+      expect(item).toBeTruthy();
+      // Metrics now come from the font file (Liberation Serif: ascent 0.891, descent 0.216).
+      expect(item.transform[5]).toBeCloseTo(800 - (100 + firstBaseline(t)), 1);
+      // The embedded font is the file that was served (a subset, named after it).
+      const out = await PDFDocument.load(bytes);
+      const baseFonts = out.context
+        .enumerateIndirectObjects()
+        .map(([, obj]) => (obj instanceof PDFDict ? obj.get(PDFName.of('BaseFont'))?.toString() : undefined))
+        .filter(Boolean);
+      expect(baseFonts.join(" ")).toContain("/LiberationSerif-Bold");
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('falls back to a standard font when the family cannot be loaded', async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async () => new Response('nope', { status: 503 })) as typeof fetch;
+    try {
+      const s = await source();
+      const { warnings } = await exportPdf([s], { pages: [page1], objects: [text({ text: 'Fallback', family: 'Unavailable Family', weight: 400 })] });
+      expect(warnings[0]).toMatch(/could not be loaded/);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   });
 });

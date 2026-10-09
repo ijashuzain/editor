@@ -375,3 +375,14 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
 /* Text being edited stays clickable whatever the active tool. */
 .page .obj.text.editing { pointer-events: auto; cursor: text; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Font picker */
+.font-picker { position: relative; flex: 1; min-width: 0; }
+.font-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; cursor: pointer; }
+.font-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.font-menu { top: 32px; left: 0; width: 240px; max-height: 340px; overflow-y: auto; }
+.font-menu .input { margin-bottom: 4px; position: sticky; top: 0; z-index: 1; }
+.font-menu .btn { width: 100%; justify-content: space-between; }
+.font-menu .btn[aria-selected='true'] { background: var(--accent-soft); color: var(--accent); }
+.menu-head { font-size: 11px; color: var(--muted); padding: 6px 10px 2px; }
+.menu-meta { font-size: 11px; }

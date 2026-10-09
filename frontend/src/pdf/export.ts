@@ -9,7 +9,8 @@ import {
   degrees,
   rgb,
 } from 'pdf-lib';
-import { arrowHead, inkPath } from '../model/geometry';
+import { arrowHead, cssWeight, inkPath } from '../model/geometry';
+import { covers, fontBytes, fontMetrics, fontkit } from './fonts';
 import type { DocState, EditObj, FontFamily, Source, TextObj } from '../model/types';
 
 export interface ExportResult {
@@ -39,8 +40,8 @@ export function hexToRgb(hex: string) {
 }
 
 /** Baseline offset of the first line from the top of a text box, as on screen. */
-export function firstBaseline(t: Pick<TextObj, 'font' | 'size' | 'lineHeight'>): number {
-  const m = METRICS[t.font];
+export function firstBaseline(t: Pick<TextObj, 'font' | 'size' | 'lineHeight' | 'family' | 'weight' | 'bold' | 'italic'>): number {
+  const m = (t.family && fontMetrics(t.family, cssWeight(t), t.italic)) || METRICS[t.font];
   return ((t.lineHeight - (m.a + m.d)) / 2 + m.a) * t.size;
 }
 
@@ -55,12 +56,27 @@ function dataUrlBytes(url: string): { bytes: Uint8Array; mime: string } {
 
 export async function exportPdf(sources: Source[], state: DocState, title?: string): Promise<ExportResult> {
   const out = await PDFDocument.create();
+  out.registerFontkit(fontkit);
   const warnings = new Set<string>();
   const loaded = new Map<string, PDFDocument>();
   const fonts = new Map<string, PDFFont>();
   const images = new Map<string, PDFImage>();
 
   const font = async (t: TextObj) => {
+    if (t.family) {
+      const w = cssWeight(t);
+      const gkey = `g:${t.family}:${w}:${t.italic ? 1 : 0}`;
+      if (!fonts.has(gkey)) {
+        try {
+          const bytes = await fontBytes(t.family, w, t.italic);
+          fonts.set(gkey, await out.embedFont(bytes, { subset: true }));
+        } catch {
+          warnings.add(`The font ${t.family} could not be loaded, so a standard font was used instead.`);
+        }
+      }
+      if (fonts.has(gkey) && covers(t.family, w, t.italic, t.text)) return fonts.get(gkey)!;
+      if (fonts.has(gkey)) warnings.add(`${t.family} has no glyphs for some characters, so a standard font was used for that text.`);
+    }
     const key = `${t.font}:${t.bold ? 1 : 0}${t.italic ? 1 : 0}`;
     if (!fonts.has(key)) {
       const idx = (t.bold ? 1 : 0) + (t.italic ? 2 : 0);

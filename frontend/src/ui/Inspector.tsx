@@ -1,9 +1,12 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Bold, BringToFront, Copy, Italic, SendToBack, TextAlignCenter, TextAlignEnd, TextAlignStart, Trash } from 'lucide-react';
+import { Bold, BringToFront, ChevronDown, Copy, Italic, SendToBack, TextAlignCenter, TextAlignEnd, TextAlignStart, Trash } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Align, EditObj, FontFamily, ObjType } from '../model/types';
 import { useEditor } from '../store';
-import type { Style } from '../store';
+import type { Style, TextStyle } from '../store';
+import { familyInfo, loadCatalog, snapWeight } from '../pdf/fonts';
+import type { Family } from '../pdf/fonts';
 
 const INK = ['#111111', '#787774', '#9F6B53', '#D9730D', '#CB912F', '#448361', '#2383E2', '#9065B0', '#C14C8A', '#E03E3E'];
 const MARK = ['#FFE066', '#B4F0A8', '#A8D8FF', '#FFC2D4', '#FFCF99', '#DCC6FF'];
@@ -21,6 +24,14 @@ const LABEL: Record<ObjType, string> = {
 };
 
 type Patch = Record<string, unknown>;
+
+// Text fields that may be absent on an object but can be set from the inspector.
+const OPTIONAL_TEXT = new Set(['family', 'weight']);
+
+const WEIGHT_NAMES: Record<number, string> = {
+  100: 'Thin', 200: 'Extra light', 300: 'Light', 400: 'Regular', 500: 'Medium',
+  600: 'Semibold', 700: 'Bold', 800: 'Extra bold', 900: 'Black',
+}; // prettier-ignore
 
 export function Inspector() {
   const selected = useEditor(useShallow((s) => s.doc.objects.filter((o) => s.selection.includes(o.id))));
@@ -45,7 +56,7 @@ export function Inspector() {
       selected.map((o) => o.id),
       (o) => {
         const next = { ...o } as Record<string, unknown>;
-        for (const [k, v] of Object.entries(patch)) if (k in o) next[k] = v;
+        for (const [k, v] of Object.entries(patch)) if (k in o || (o.type === 'text' && OPTIONAL_TEXT.has(k))) next[k] = v;
         return next as unknown as EditObj;
       },
     );
@@ -70,16 +81,13 @@ export function Inspector() {
         <>
           <Group label="Font">
             <div className="row">
-              <select
-                className="select"
-                aria-label="Font"
-                value={val<FontFamily>('font', style.text.font)}
-                onChange={(e) => apply({ font: e.target.value }, (st) => ({ ...st, text: { ...st.text, font: e.target.value as FontFamily } }))}
-              >
-                <option value="helvetica">Sans (Helvetica)</option>
-                <option value="times">Serif (Times)</option>
-                <option value="courier">Mono (Courier)</option>
-              </select>
+              <FontPicker
+                font={val<FontFamily>('font', style.text.font)}
+                family={val<string | undefined>('family', style.text.family)}
+                onPick={(p) => apply(p, (st) => ({ ...st, text: { ...st.text, ...p } as TextStyle }))}
+                weight={val<number | undefined>('weight', style.text.weight) ?? (val('bold', style.text.bold) ? 700 : 400)}
+                italic={val('italic', style.text.italic)}
+              />
               <input
                 className="input num mono"
                 type="number"
@@ -94,6 +102,14 @@ export function Inspector() {
                 }}
               />
             </div>
+            {val<string | undefined>('family', style.text.family) && (
+              <WeightSelect
+                family={val<string>('family', '')}
+                italic={val('italic', style.text.italic)}
+                weight={val<number | undefined>('weight', style.text.weight) ?? 400}
+                onPick={(w) => apply({ weight: w, bold: w >= 600 }, (st) => ({ ...st, text: { ...st.text, weight: w, bold: w >= 600 } }))}
+              />
+            )}
             <div className="row">
               <div className="seg">
                 <button
@@ -102,7 +118,9 @@ export function Inspector() {
                   aria-pressed={val('bold', style.text.bold)}
                   onClick={() => {
                     const v = !val('bold', style.text.bold);
-                    apply({ bold: v }, (st) => ({ ...st, text: { ...st.text, bold: v } }));
+                    const fam = val<string | undefined>('family', style.text.family);
+                    const p = fam ? { bold: v, weight: snapWeight(fam, v ? 700 : 400, val('italic', style.text.italic)) } : { bold: v };
+                    apply(p, (st) => ({ ...st, text: { ...st.text, ...p } }));
                   }}
                 >
                   <Bold size={14} strokeWidth={2} />
@@ -275,5 +293,125 @@ function Swatches({ colors, value, onPick, none }: { colors: string[]; value: st
         <input type="color" value={value ?? '#000000'} onChange={(e) => onPick(e.target.value)} aria-label="Custom colour" />
       </label>
     </div>
+  );
+}
+
+const STANDARD: { font: FontFamily; label: string }[] = [
+  { font: 'helvetica', label: 'Sans (Helvetica)' },
+  { font: 'times', label: 'Serif (Times)' },
+  { font: 'courier', label: 'Mono (Courier)' },
+];
+
+const genericFor = (category: string): FontFamily => (category === 'Serif' ? 'times' : category === 'Monospace' ? 'courier' : 'helvetica');
+
+/** Searchable font menu: the three standard PDF fonts, then Google Fonts. */
+function FontPicker({
+  font,
+  family,
+  weight,
+  italic,
+  onPick,
+}: {
+  font: FontFamily;
+  family?: string;
+  weight: number;
+  italic: boolean;
+  onPick: (p: Record<string, unknown>) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [families, setFamilies] = useState<Family[]>([]);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open) loadCatalog().then(setFamilies);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    window.addEventListener('pointerdown', close);
+    return () => window.removeEventListener('pointerdown', close);
+  }, [open]);
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q ? families.filter((f) => f.name.toLowerCase().includes(q)) : families;
+    return list.slice(0, q ? 80 : 40);
+  }, [families, query]);
+
+  const label = family ?? STANDARD.find((x) => x.font === font)?.label ?? 'Font';
+  const pickGoogle = (f: Family) => {
+    const w = snapWeight(f.name, weight, italic);
+    onPick({ family: f.name, weight: w, bold: w >= 600, font: genericFor(f.category) });
+    setOpen(false);
+    setQuery('');
+  };
+
+  return (
+    <div className="font-picker" ref={box}>
+      <button className="select font-btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span>{label}</span>
+        <ChevronDown size={14} strokeWidth={1.5} />
+      </button>
+      {open && (
+        <div className="menu font-menu" role="listbox">
+          <input
+            className="input"
+            autoFocus
+            placeholder="Search Google Fonts"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setOpen(false);
+              if (e.key === 'Enter' && shown[0]) pickGoogle(shown[0]);
+              e.stopPropagation();
+            }}
+          />
+          {!query && <div className="menu-head">Standard</div>}
+          {!query &&
+            STANDARD.map((x) => (
+              <button
+                key={x.font}
+                className="btn"
+                role="option"
+                aria-selected={!family && font === x.font}
+                onClick={() => {
+                  onPick({ font: x.font, family: undefined, weight: undefined });
+                  setOpen(false);
+                }}
+              >
+                {x.label}
+              </button>
+            ))}
+          <div className="menu-head">{query ? `${shown.length} matches` : 'Google Fonts'}</div>
+          {shown.map((f) => (
+            <button key={f.name} className="btn" role="option" aria-selected={family === f.name} onClick={() => pickGoogle(f)}>
+              {f.name}
+              <span className="muted menu-meta">{f.category}</span>
+            </button>
+          ))}
+          {!shown.length && <p className="note" style={{ padding: '6px 10px' }}>No fonts found.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WeightSelect({ family, weight, italic, onPick }: { family: string; weight: number; italic: boolean; onPick: (w: number) => void }) {
+  const [, ready] = useState(false);
+  useEffect(() => {
+    loadCatalog().then(() => ready(true));
+  }, []);
+  const info = familyInfo(family);
+  const options = (italic && info?.italics.length ? info.italics : info?.weights) ?? [400, 700];
+  return (
+    <select className="select" aria-label="Weight" value={weight} onChange={(e) => onPick(Number(e.target.value))}>
+      {(options.includes(weight) ? options : [...options, weight].sort()).map((w) => (
+        <option key={w} value={w}>
+          {WEIGHT_NAMES[w] ?? w} · {w}
+        </option>
+      ))}
+    </select>
   );
 }
