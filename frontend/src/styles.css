@@ -466,3 +466,12 @@ a.feature:hover { background: var(--hover); }
 .seo-related a:hover, .seo-footer a:hover { text-decoration: underline; }
 .seo-related li { margin: 0; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; }
 .seo-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; padding: 24px 16px 40px; border-top: 1px solid var(--border); font-size: 13px; }
+
+.seo-footer-wrap { border-top: 1px solid var(--border); padding: 20px 16px 40px; }
+.seo-footer-wrap .seo-footer { border-top: 0; padding: 4px 0; }
+.seo-footer.legal { color: var(--muted); font-size: 12px; }
+.legal-main { text-align: left; }
+.legal-main h1 { text-align: center; }
+.seo.legal { margin-top: 24px; border-top: 0; }
+.seo.legal p, .seo.legal li { line-height: 1.6; }
+.seo.legal a { color: var(--accent); }

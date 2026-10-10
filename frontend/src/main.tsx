@@ -6,6 +6,8 @@ import { Home } from './ui/Home';
 import { Editor } from './ui/Editor';
 import { CompressTool, EditorTool, MergeTool } from './ui/Tools';
 import { toolPages } from './seo/pages';
+import { legalPages } from './seo/legal';
+import { Legal } from './ui/Legal';
 
 /** Old #/merge and #/compress links move to their real pages. */
 const LEGACY: Record<string, string> = { '#/merge': '/merge-pdf', '#/compress': '/compress-pdf' };
@@ -39,6 +41,7 @@ function App() {
   }, [open]);
 
   if (open) return <Editor />;
+  if (slug === 'privacy' || slug === 'terms') return <Legal page={legalPages[slug]} />;
   const page = toolPages[slug];
   if (page?.kind === 'merge') return <MergeTool page={page} />;
   if (page?.kind === 'compress') return <CompressTool page={page} />;

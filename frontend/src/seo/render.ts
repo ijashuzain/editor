@@ -4,6 +4,7 @@
 
 import { BRAND, HOME, SITE_URL, pageList, toolPages } from './pages';
 import type { ToolPageData } from './pages';
+import type { LegalPage } from './legal';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -82,9 +83,30 @@ export function contentHtml(page: ToolPageData): string {
     .join('')}</ul>`;
 }
 
-/** Site-wide links to every tool page, for the footer. */
+/** Site-wide links to every tool page and the legal pages, for the footer. */
 export function footerHtml(): string {
-  return `<nav class="seo-footer" aria-label="PDF tools">${pageList.map((p) => `<a href="/${p.slug}">${esc(p.name)}</a>`).join('')}</nav>`;
+  const tools = pageList.map((p) => `<a href="/${p.slug}">${esc(p.name)}</a>`).join('');
+  return `<footer class="seo-footer-wrap"><nav class="seo-footer" aria-label="PDF tools">${tools}</nav><nav class="seo-footer legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Vexel Lab</span></nav></footer>`;
+}
+
+/* ---------- legal pages ---------- */
+
+export function legalHead(page: LegalPage): Head {
+  return { title: page.title, description: page.description, canonical: `${SITE_URL}/${page.slug}`, jsonLd: [] };
+}
+
+export function legalHeadExtraHtml(page: LegalPage): string {
+  const h = legalHead(page);
+  return [
+    `<link rel="canonical" href="${esc(h.canonical)}">`,
+    `<meta property="og:title" content="${esc(h.title)}">`,
+    `<meta property="og:description" content="${esc(h.description)}">`,
+    `<meta property="og:url" content="${esc(h.canonical)}">`,
+  ].join('\n    ');
+}
+
+export function legalBody(page: LegalPage): string {
+  return `<div class="home tool"><main class="tool-main legal-main"><h1>${esc(page.h1)}</h1><section class="seo legal">${page.html}</section></main>${footerHtml()}</div>`;
 }
 
 /** Static body for a prerendered page; the app replaces it when it starts. */
@@ -109,9 +131,9 @@ function setMeta(selector: string, attr: 'name' | 'property', key: string, value
 }
 
 /** Keep <head> in step with the page shown, for sharing and for crawlers that run scripts. */
-export function applyHead(page: ToolPageData | null) {
+export function applyHead(page: ToolPageData | null, override?: Head) {
   if (typeof document === 'undefined') return;
-  const h = head(page);
+  const h = override ?? head(page);
   document.title = h.title;
   setMeta('meta[name="description"]', 'name', 'description', h.description);
   setMeta('meta[property="og:title"]', 'property', 'og:title', h.title);
