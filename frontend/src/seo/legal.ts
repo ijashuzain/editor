@@ -4,7 +4,7 @@
 import { BRAND, SITE_URL } from './pages';
 
 export const LEGAL_UPDATED = '10 October 2026';
-const CONTACT = (import.meta.env?.VITE_CONTACT_EMAIL as string | undefined) ?? '';
+const CONTACT = (import.meta.env?.VITE_CONTACT_EMAIL as string | undefined) || 'hello@vexellab.com';
 
 export interface LegalPage {
   slug: 'privacy' | 'terms';
