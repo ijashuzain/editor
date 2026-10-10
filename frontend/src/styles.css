@@ -505,3 +505,69 @@ a.feature:hover { background: var(--hover); }
 .progress-steps li.active .progress-dot { border: 0; color: var(--accent); }
 .progress-steps .spin { width: 14px; height: 14px; }
 .tool-progress { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; text-align: left; }
+
+/* ---------- Mobile and touch ---------- */
+
+/* Full height that follows the browser's address bar. */
+.editor { height: 100%; height: 100dvh; }
+.home { height: 100%; height: 100dvh; }
+
+/* Scroll the pages with one finger; draw only with the drawing tools. Objects and
+   handles stay draggable. Two-finger pinch is handled by the editor (see Editor.tsx). */
+.canvas { touch-action: pan-x pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.page { touch-action: pan-x pan-y; }
+.page[data-tool='ink'], .page[data-tool='rect'], .page[data-tool='ellipse'], .page[data-tool='line'],
+.page[data-tool='arrow'], .page[data-tool='highlight'], .page[data-tool='whiteout'] { touch-action: none; }
+.page .obj, .page .handle, .page .hit { touch-action: none; }
+.thumb, .merge-list li { -webkit-touch-callout: none; }
+
+/* Done bar shown instead of the tools while typing on a phone. */
+.toolbar.typing { gap: 6px; padding: 4px 6px; }
+.toolbar.typing .btn { height: 34px; }
+
+/* Dialogs and the palette centre in the visible area, above the keyboard. */
+.dialog { top: calc(var(--vvt, 0px) + var(--vvh, 100vh) / 2); max-height: calc(var(--vvh, 100vh) - 24px); }
+.palette { top: calc(var(--vvt, 0px) + min(14vh, var(--vvh, 100vh) * 0.08)); }
+.palette [cmdk-list] { max-height: min(400px, calc(var(--vvh, 100vh) - 140px)); }
+.toasts { bottom: calc(100vh - var(--vvt, 0px) - var(--vvh, 100vh) + 20px); }
+
+@media (pointer: coarse) {
+  /* iOS zooms into any text field under 16px when it gets focus. */
+  input, select, textarea, .input, .select, .title-input, .palette [cmdk-input] { font-size: 16px; }
+  .btn.icon { width: 36px; height: 36px; }
+  .toolbar .btn.icon { width: 38px; height: 38px; }
+  .handle { min-width: 14px; min-height: 14px; }
+  [data-tip]:hover::after { display: none; }
+}
+
+@media (max-width: 760px) {
+  /* The editor follows the visible viewport, so bars pinned to its bottom sit above the keyboard. */
+  .editor { position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh); }
+  .topbar { padding: 0 4px; gap: 2px; padding-top: env(safe-area-inset-top, 0px); }
+  .editor { grid-template-rows: calc(45px + env(safe-area-inset-top, 0px)) minmax(0, 1fr); }
+  .title-input { flex: 1; max-width: none; min-width: 0; }
+  .toolbar-wrap { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .kb-open .toolbar-wrap { bottom: 8px; }
+  .pages { gap: 20px; padding: 16px 12px 140px; }
+  .page-label { display: none; }
+  .edit-hint { top: 8px; }
+  .edit-hint span { white-space: normal; max-width: calc(100vw - 32px); text-align: center; }
+
+  /* Settings become a compact bottom sheet that starts collapsed. */
+  .inspector {
+    top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: min(55%, 360px);
+    border-radius: 14px 14px 0 0; padding: 4px 14px calc(14px + env(safe-area-inset-bottom, 0px)); gap: 12px;
+  }
+  .inspector.collapsed { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
+  .inspector.collapsed > :not(.insp-head) { display: none; }
+  .has-sheet .toolbar-wrap { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+  .has-sheet-open .toolbar-wrap { display: none; }
+  .insp-head { cursor: pointer; min-height: 40px; }
+  .sheet-grip { width: 36px; height: 4px; border-radius: 4px; background: var(--border); margin: 6px auto 0; }
+
+  .dialog { width: calc(100% - 16px); padding: 14px; }
+  .sigpad { height: 180px; }
+  .sig-fonts { grid-template-columns: 1fr; }
+  .dialog-foot { flex-wrap: wrap; }
+  .menu { max-width: calc(100vw - 16px); }
+}

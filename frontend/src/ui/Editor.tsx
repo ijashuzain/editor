@@ -35,6 +35,7 @@ import { CommandPalette } from './CommandPalette';
 import { SignatureDialog } from './SignatureDialog';
 import { Toasts } from './Toasts';
 import { DownloadPanel } from './DownloadPanel';
+import { useNarrow } from '../mobile';
 
 export interface ToolDef {
   id: Tool | 'image' | 'signature';
@@ -171,12 +172,58 @@ export function Editor() {
     else st.setTool(start);
   }, []);
 
+  // Two-finger pinch zooms the pages around the fingers (pages handle one-finger touch themselves).
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    let pinch: { d0: number; z0: number; mx: number; my: number; sx: number; sy: number } | null = null;
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onStart = (e: TouchEvent) => {
+      if (e.touches.length !== 2) return;
+      // A second finger means a pinch: stop whatever the first finger started.
+      window.dispatchEvent(new PointerEvent('pointercancel'));
+      const r = el.getBoundingClientRect();
+      const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left;
+      const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+      pinch = { d0: dist(e.touches), z0: useEditor.getState().zoom, mx, my, sx: el.scrollLeft, sy: el.scrollTop };
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const s = useEditor.getState();
+      s.setZoom(pinch.z0 * (dist(e.touches) / pinch.d0));
+      const k = useEditor.getState().zoom / pinch.z0;
+      const p = pinch;
+      requestAnimationFrame(() => {
+        el.scrollLeft = (p.sx + p.mx) * k - p.mx;
+        el.scrollTop = (p.sy + p.my) * k - p.my;
+      });
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) pinch = null;
+    };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onEnd);
+    };
+  }, []);
+
   useKeyboard({ openPalette: () => setPalette(true), openSignature: () => setSig(true) });
+
+  const narrow = useNarrow();
+  const sheetOpen = useEditor((s) => s.sheetOpen);
+  const showInspector = hasSelection || STYLE_TOOLS.includes(tool);
 
   return (
     <div className="editor">
       <TopBar sidebar={sidebar} toggleSidebar={() => setSidebar((v) => !v)} openPalette={() => setPalette(true)} />
-      <div className="workspace">
+      <div className={`workspace${narrow && showInspector ? ` has-sheet${sheetOpen ? ' has-sheet-open' : ''}` : ''}`}>
         <Sidebar collapsed={!sidebar} onPick={() => window.innerWidth <= 760 && setSidebar(false)} />
         <div className="canvas" ref={canvasRef} tabIndex={-1}>
           <div className="toolbar-wrap">
@@ -197,7 +244,7 @@ export function Editor() {
           </div>
           <span className="sr-only">Zoom {Math.round(zoom * 100)}%</span>
         </div>
-        {(hasSelection || STYLE_TOOLS.includes(tool)) && <Inspector />}
+        {showInspector && <Inspector />}
       </div>
       {palette && <CommandPalette onClose={() => setPalette(false)} openSignature={() => setSig(true)} />}
       {sig && <SignatureDialog onClose={() => setSig(false)} />}
@@ -208,6 +255,24 @@ export function Editor() {
 }
 
 function Toolbar({ tool, openSignature, openPalette }: { tool: Tool; openSignature: () => void; openPalette: () => void }) {
+  const editing = useEditor((s) => s.editingId);
+  const sheetOpen = useEditor((s) => s.sheetOpen);
+  const narrow = useNarrow();
+
+  // While typing on a phone the keyboard takes half the screen: show only what's needed.
+  if (narrow && editing) {
+    return (
+      <div className="toolbar typing" role="toolbar" aria-label="Text editing">
+        <button className="btn" onPointerDown={(e) => e.preventDefault()} onClick={() => useEditor.setState({ sheetOpen: !sheetOpen })}>
+          <Type size={15} strokeWidth={1.5} /> Style
+        </button>
+        <button className="btn primary" onPointerDown={(e) => e.preventDefault()} onClick={() => useEditor.getState().setEditing(null)}>
+          <Check size={15} strokeWidth={2} /> Done
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="toolbar" role="toolbar" aria-label="Tools">
       {TOOLS.map((t, i) =>

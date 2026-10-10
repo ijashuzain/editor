@@ -1,0 +1,50 @@
+import { useSyncExternalStore } from 'react';
+
+// Mobile viewport handling.
+//
+// When the on-screen keyboard opens, iOS Safari shrinks only the *visual* viewport
+// and may scroll it, so anything fixed to the bottom of the layout ends up under
+// the keyboard. We mirror the visual viewport into CSS variables (--vvh height,
+// --vvt top offset) so the editor, its bottom bars and dialogs can size themselves
+// to what is actually visible. Android Chrome resizes the layout itself
+// (interactive-widget=resizes-content in index.html); the variables then simply
+// match the window.
+
+export const isTouch = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+export const isNarrow = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+
+export function installViewportVars() {
+  const root = document.documentElement;
+  const vv = window.visualViewport;
+  let frame = 0;
+  const update = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const height = vv ? vv.height : window.innerHeight;
+      const top = vv ? vv.offsetTop : 0;
+      root.style.setProperty('--vvh', `${Math.round(height)}px`);
+      root.style.setProperty('--vvt', `${Math.round(top)}px`);
+      // Treat a large drop in visible height as the keyboard being open.
+      root.classList.toggle('kb-open', window.innerHeight - height - top > 120);
+    });
+  };
+  vv?.addEventListener('resize', update);
+  vv?.addEventListener('scroll', update);
+  window.addEventListener('resize', update);
+  update();
+}
+
+/** Live match for a media query, e.g. useMedia('(max-width: 760px)'). */
+export function useMedia(query: string): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(query);
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
+export const useNarrow = () => useMedia('(max-width: 760px)');

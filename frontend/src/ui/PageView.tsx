@@ -21,6 +21,7 @@ import { ensureFont, matchFor, matchNames, onFontLoaded, prepare } from '../pdf/
 import { getDoc, renderInto, textLines } from '../pdf/pdfjs';
 import type { TextLine } from '../pdf/pdfjs';
 import { useEditor } from '../store';
+import { isTouch } from '../mobile';
 
 /* ---------- object rendering ---------- */
 
@@ -174,6 +175,7 @@ function TextView({ o, editing, onDown, onDouble }: { o: TextObj; editing: boole
     }
     el.textContent = o.text;
     el.focus({ preventScroll: true });
+    if (isTouch()) setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
     const range = document.createRange();
     range.selectNodeContents(el);
     range.collapse(false);
@@ -444,6 +446,16 @@ export const PageView = memo(function PageView({ page, index }: { page: PageRef;
 
     switch (tool) {
       case 'select': {
+        if (e.pointerType === 'touch') {
+          const sx = e.clientX;
+          const sy = e.clientY;
+          const onUp = (ev: PointerEvent) => {
+            window.removeEventListener('pointerup', onUp);
+            if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) useEditor.getState().select([]);
+          };
+          window.addEventListener('pointerup', onUp);
+          return;
+        }
         e.preventDefault();
         const prevSel = e.shiftKey ? s.selection : [];
         if (!e.shiftKey) s.select([]);
@@ -604,6 +616,18 @@ export const PageView = memo(function PageView({ page, index }: { page: PageRef;
     if (s.tool !== 'select') return;
     if (s.editingId === o.id) return; // caret placement inside the text being edited
     if (s.editingId) s.setEditing(null);
+    if (e.pointerType === 'touch' && o.type === 'text' && s.selection.length === 1 && s.selection[0] === o.id) {
+      const sx = e.clientX;
+      const sy = e.clientY;
+      const onUp = (ev: PointerEvent) => {
+        window.removeEventListener('pointerup', onUp);
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) {
+          useEditor.getState().checkpoint();
+          useEditor.getState().setEditing(o.id);
+        }
+      };
+      window.addEventListener('pointerup', onUp);
+    }
     e.preventDefault();
 
     let ids: string[];

@@ -1,6 +1,7 @@
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
+import { installViewportVars } from './mobile';
 import { loadServer, loadSession, useEditor } from './store';
 import { Home } from './ui/Home';
 import { Editor } from './ui/Editor';
@@ -48,6 +49,8 @@ function App() {
   if (page) return <EditorTool page={page} />;
   return <Home />;
 }
+
+installViewportVars();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

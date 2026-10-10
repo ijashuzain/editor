@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Bold, BringToFront, ChevronDown, Copy, Italic, SendToBack, TextAlignCenter, TextAlignEnd, TextAlignStart, Trash } from 'lucide-react';
+import { Bold, BringToFront, ChevronDown, ChevronUp, Copy, Italic, SendToBack, TextAlignCenter, TextAlignEnd, TextAlignStart, Trash } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Align, EditObj, FontFamily, ObjType } from '../model/types';
 import { useEditor } from '../store';
 import type { Style, TextStyle } from '../store';
 import { familyInfo, loadCatalog, snapWeight } from '../pdf/fonts';
+import { useNarrow } from '../mobile';
 import type { Family } from '../pdf/fonts';
 
 const INK = ['#111111', '#787774', '#9F6B53', '#D9730D', '#CB912F', '#448361', '#2383E2', '#9065B0', '#C14C8A', '#E03E3E'];
@@ -37,6 +38,9 @@ export function Inspector() {
   const selected = useEditor(useShallow((s) => s.doc.objects.filter((o) => s.selection.includes(o.id))));
   const tool = useEditor((s) => s.tool);
   const style = useEditor((s) => s.style);
+  const sheetOpen = useEditor((s) => s.sheetOpen);
+  const narrow = useNarrow();
+  const collapsed = narrow && !sheetOpen;
   const s = useEditor.getState();
 
   // Without a selection the inspector edits the defaults for the active tool.
@@ -66,15 +70,22 @@ export function Inspector() {
 
   return (
     <aside
-      className="inspector"
+      className={`inspector${collapsed ? ' collapsed' : ''}`}
       aria-label="Inspector"
       // Keep focus (and the caret) in the text being edited when clicking controls.
       onMouseDown={(e) => {
         if (!(e.target as HTMLElement).closest('input, select')) e.preventDefault();
       }}
     >
-      <div className="insp-head">
+      {narrow && <div className="sheet-grip" aria-hidden="true" />}
+      <div
+        className="insp-head"
+        onClick={narrow ? () => useEditor.setState({ sheetOpen: !sheetOpen }) : undefined}
+        role={narrow ? 'button' : undefined}
+        aria-expanded={narrow ? !collapsed : undefined}
+      >
         <h2>{selected.length ? title : `${title} defaults`}</h2>
+        {narrow && (collapsed ? <ChevronUp size={18} strokeWidth={1.75} /> : <ChevronDown size={18} strokeWidth={1.75} />)}
       </div>
 
       {kind === 'text' && (

@@ -80,6 +80,8 @@ interface EditorState {
   startTool: StartTool | null;
   /** The download panel: preparing (real steps) then ready (the file, offered again). */
   dl: DownloadState | null;
+  /** On phones the inspector is a bottom sheet; this says whether it is expanded. */
+  sheetOpen: boolean;
 
   open: (files: File[]) => Promise<void>;
   newBlank: () => void;
@@ -190,6 +192,7 @@ export const useEditor = create<EditorState>((setState, getState) => {
     server: null,
     startTool: null,
     dl: null,
+    sheetOpen: false,
 
     async open(files) {
       const pdfs = files.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
