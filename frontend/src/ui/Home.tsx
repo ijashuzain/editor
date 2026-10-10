@@ -36,12 +36,12 @@ export async function samplePdf(): Promise<File> {
 
   const p1 = d.addPage([595.28, 841.89]);
   p1.drawText('Service Agreement', { x: 56, y: 760, size: 26, font: bold, color: ink });
-  p1.drawText('Between Vexel Lab and Example Client - Reference SA-2026-014', { x: 56, y: 736, size: 11, font: reg, color: muted });
+  p1.drawText('Between Example Studio and Example Client - Reference SA-2026-014', { x: 56, y: 736, size: 11, font: reg, color: muted });
   const body = [
-    'This agreement sets out the services Vexel Lab will provide to the client,',
+    'This agreement sets out the services the studio will provide to the client,',
     'the fees for those services and the terms both parties agree to follow.',
     '',
-    '1. Scope. Vexel Lab will design and build a web application as described',
+    '1. Scope. The studio will design and build a web application as described',
     'in the attached proposal, including two rounds of revisions.',
     '',
     '2. Fees. The total fee is INR 1,20,000, payable in two equal instalments.',

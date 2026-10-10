@@ -35,7 +35,7 @@ import { CommandPalette } from './CommandPalette';
 import { SignatureDialog } from './SignatureDialog';
 import { Toasts } from './Toasts';
 import { DownloadPanel } from './DownloadPanel';
-import { useNarrow } from '../mobile';
+import { isTouch, lockPageZoom, useNarrow } from '../mobile';
 
 export interface ToolDef {
   id: Tool | 'image' | 'signature';
@@ -70,6 +70,14 @@ export function runTool(id: ToolDef['id'], openSignature: () => void) {
   else if (id === 'signature') openSignature();
   else useEditor.getState().setTool(id);
 }
+
+const TOUCH_HINTS: Partial<Record<Tool, string>> = {
+  'edit-text': 'Tap a line of text to edit it.',
+  text: 'Tap the page to add text.',
+  highlight: 'Drag across text to highlight it.',
+  ink: 'Draw with your finger. Tap the arrow tool to stop.',
+  whiteout: 'Drag to cover content.',
+};
 
 const HINTS: Partial<Record<Tool, string>> = {
   'edit-text': 'Click any line of text to edit it. Press Esc when done.',
@@ -217,23 +225,32 @@ export function Editor() {
   useKeyboard({ openPalette: () => setPalette(true), openSignature: () => setSig(true) });
 
   const narrow = useNarrow();
+  const touch = isTouch();
   const sheetOpen = useEditor((s) => s.sheetOpen);
+  const editingId = useEditor((s) => s.editingId);
   const showInspector = hasSelection || STYLE_TOOLS.includes(tool);
+
+  useEffect(() => {
+    lockPageZoom(true);
+    return () => lockPageZoom(false);
+  }, []);
 
   return (
     <div className="editor">
       <TopBar sidebar={sidebar} toggleSidebar={() => setSidebar((v) => !v)} openPalette={() => setPalette(true)} />
-      <div className={`workspace${narrow && showInspector ? ` has-sheet${sheetOpen ? ' has-sheet-open' : ''}` : ''}`}>
+      <div
+        className={`workspace${narrow && showInspector ? ` has-sheet${sheetOpen ? ' has-sheet-open' : ''}` : ''}${narrow && editingId ? ' typing' : ''}`}
+      >
         <Sidebar collapsed={!sidebar} onPick={() => window.innerWidth <= 760 && setSidebar(false)} />
         <div className="canvas" ref={canvasRef} tabIndex={-1}>
           <div className="toolbar-wrap">
             <Toolbar tool={tool} openSignature={() => setSig(true)} openPalette={() => setPalette(true)} />
           </div>
-          {HINTS[tool] && (
+          {(touch ? TOUCH_HINTS : HINTS)[tool] && !editingId && (
             <div className="edit-hint">
               <span>
-                {HINTS[tool]}
-                {tool === 'edit-text' && (server ? ' The original text is replaced on download.' : ' Offline: edits cover the original text.')}
+                {(touch ? TOUCH_HINTS : HINTS)[tool]}
+                {tool === 'edit-text' && !touch && (server ? ' The original text is replaced on download.' : ' Offline: edits cover the original text.')}
               </span>
             </div>
           )}
@@ -264,8 +281,9 @@ function Toolbar({ tool, openSignature, openPalette }: { tool: Tool; openSignatu
     return (
       <div className="toolbar typing" role="toolbar" aria-label="Text editing">
         <button className="btn" onPointerDown={(e) => e.preventDefault()} onClick={() => useEditor.setState({ sheetOpen: !sheetOpen })}>
-          <Type size={15} strokeWidth={1.5} /> Style
+          <Type size={15} strokeWidth={1.5} /> {sheetOpen ? 'Hide style' : 'Style'}
         </button>
+        <span className="spacer" />
         <button className="btn primary" onPointerDown={(e) => e.preventDefault()} onClick={() => useEditor.getState().setEditing(null)}>
           <Check size={15} strokeWidth={2} /> Done
         </button>

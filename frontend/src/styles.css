@@ -571,3 +571,33 @@ a.feature:hover { background: var(--hover); }
   .dialog-foot { flex-wrap: wrap; }
   .menu { max-width: calc(100vw - 16px); }
 }
+
+/* ---------- Phones: docked bottom bars ---------- */
+@media (max-width: 760px) {
+  /* The toolbar is a full-width bar docked at the bottom that scrolls sideways,
+     instead of a centred floating pill wider than the screen. */
+  .toolbar-wrap { left: 0; right: 0; bottom: 0; padding: 0; justify-content: stretch; }
+  .toolbar {
+    flex: 1; min-width: 0; max-width: none; border-radius: 0; justify-content: flex-start; overflow-x: auto;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -1px 0 var(--border); background: var(--bg);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+  .toolbar > * { flex: none; }
+  .toolbar.typing { -webkit-mask-image: none; mask-image: none; padding-right: 10px; }
+  .kb-open .toolbar { padding-bottom: 6px; }
+  .has-sheet .toolbar-wrap { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .has-sheet .toolbar { padding-bottom: 6px; }
+  .has-sheet-open .toolbar-wrap { display: none; }
+
+  /* While typing: just the Style / Done bar above the keyboard, unless Style opened the sheet. */
+  .typing .inspector.collapsed { display: none; }
+  .typing .toolbar-wrap { bottom: 0; display: flex; }
+  .typing.has-sheet-open .toolbar-wrap { display: none; }
+
+  .pages { padding-bottom: 180px; }
+  .kb-open .edit-hint { display: none; }
+  .edit-hint { top: 8px; }
+  .edit-hint span { font-size: 12.5px; padding: 6px 10px; max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
+}

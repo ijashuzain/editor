@@ -797,8 +797,19 @@ export const PageView = memo(function PageView({ page, index }: { page: PageRef;
                 style={{ left: l.x - 1, top: l.y - 1, width: l.w + 2, height: l.base - l.y + l.size * 0.26 + 2 }}
                 onPointerDown={(e) => {
                   e.stopPropagation();
-                  e.preventDefault();
-                  replaceLine(l);
+                  if (e.pointerType !== 'touch') {
+                    e.preventDefault();
+                    replaceLine(l);
+                    return;
+                  }
+                  // On touch, a finger that moves is scrolling: edit only on a tap.
+                  const sx = e.clientX;
+                  const sy = e.clientY;
+                  const onUp = (ev: PointerEvent) => {
+                    window.removeEventListener('pointerup', onUp);
+                    if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) replaceLine(l);
+                  };
+                  window.addEventListener('pointerup', onUp);
                 }}
               />
             ),

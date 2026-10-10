@@ -48,3 +48,21 @@ export function useMedia(query: string): boolean {
 }
 
 export const useNarrow = () => useMedia('(max-width: 760px)');
+
+/**
+ * While the editor is open, stop the browser zooming the whole page: iOS zooms into
+ * any focused text under 16px (PDF text usually is), and a native pinch would scale
+ * the toolbars too. The editor has its own pinch zoom for the pages.
+ */
+export function lockPageZoom(on: boolean) {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+  if (meta) {
+    const base = meta.content.replace(/,\s*maximum-scale=[^,]*/g, '');
+    meta.content = on ? `${base}, maximum-scale=1` : base;
+  }
+  if (on) document.addEventListener('gesturestart', stopGesture, { passive: false });
+  else document.removeEventListener('gesturestart', stopGesture);
+}
+
+// Safari-only gesture events: cancel the native pinch so the page itself never scales.
+const stopGesture = (e: Event) => e.preventDefault();
