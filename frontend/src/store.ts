@@ -63,6 +63,8 @@ interface EditorState {
   server: ServerLimits | null;
   /** Tool to start in when a landing page opens a document (sign-pdf opens the signature dialog). */
   startTool: StartTool | null;
+  /** The PDF just built for download, shown in the "ready" panel. */
+  ready: { name: string; bytes: Uint8Array; pages: number; notes: string[] } | null;
 
   open: (files: File[]) => Promise<void>;
   newBlank: () => void;
@@ -172,6 +174,7 @@ export const useEditor = create<EditorState>((setState, getState) => {
     saved: null,
     server: null,
     startTool: null,
+    ready: null,
 
     async open(files) {
       const pdfs = files.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));

@@ -11,6 +11,7 @@ import { useEditor } from '../store';
 import type { ToolPageData } from '../seo/pages';
 import { applyHead, contentHtml, footerHtml } from '../seo/render';
 import { Logo, samplePdf } from './Home';
+import { AD_SLOTS, AdSlot } from './AdSlot';
 import { Toasts } from './Toasts';
 
 const fmtSize = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
@@ -127,7 +128,10 @@ export function MergeTool({ page }: { page: ToolPageData }) {
   const [files, setFiles] = useState<PdfFile[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [merged, setMerged] = useState<{ bytes: Uint8Array; pages: number } | null>(null);
   const toast = useEditor((s) => s.toast);
+
+  useEffect(() => setMerged(null), [files]);
 
   const add = async (list: File[]) => {
     const pdfs = list.filter(isPdfFile);
@@ -160,8 +164,9 @@ export function MergeTool({ page }: { page: ToolPageData }) {
         pages.forEach((p) => out.addPage(p));
       }
       out.setProducer('editor');
-      saveBytes('merged.pdf', await out.save({ useObjectStreams: true }));
-      toast(`Merged ${files.length} files into merged.pdf (${out.getPageCount()} pages).`, 'ok');
+      const bytes = await out.save({ useObjectStreams: true });
+      saveBytes('merged.pdf', bytes);
+      setMerged({ bytes, pages: out.getPageCount() });
     } catch (e) {
       toast(`Could not merge: ${(e as Error).message}`, 'error');
     } finally {
@@ -236,6 +241,21 @@ export function MergeTool({ page }: { page: ToolPageData }) {
             </button>
           </div>
           {files.length < 2 && <p className="note tool-note">Add at least one more PDF to merge.</p>}
+          {merged && (
+            <>
+              <div className="result">
+                <CircleCheck size={20} strokeWidth={1.75} />
+                <div className="grow">
+                  <b>merged.pdf is ready · {merged.pages} pages · {fmtSize(merged.bytes.byteLength)}</b>
+                  <span className="muted">The download has started.</span>
+                </div>
+                <button className="btn primary" onClick={() => saveBytes('merged.pdf', merged.bytes)}>
+                  <Download size={15} strokeWidth={1.75} /> Download again
+                </button>
+              </div>
+              <AdSlot slot={AD_SLOTS.download} />
+            </>
+          )}
         </>
       )}
       {busy && !files.length && (
@@ -355,7 +375,9 @@ export function CompressTool({ page }: { page: ToolPageData }) {
                 <Download size={15} strokeWidth={1.75} /> Download
               </button>
             </div>
-          ) : (
+          ) : null}
+          {result && <AdSlot slot={AD_SLOTS.download} />}
+          {result ? null : (
             <div className="tool-actions centered">
               <button className="btn primary big" disabled={busy || !!error} onClick={run}>
                 {busy ? <span className="spin" /> : <Minimize2 size={15} strokeWidth={1.75} />}

@@ -15,9 +15,9 @@ export async function download() {
   try {
     const { bytes, notes } = await buildPdf();
     const name = `${(s.fileName || 'document').trim() || 'document'}.pdf`;
+    // Download straight away; the ready panel only confirms it and offers it again.
     saveBytes(name, bytes);
-    notes.forEach((n) => s.toast(n, 'info'));
-    s.toast(`Downloaded ${name}`, 'ok');
+    useEditor.setState({ ready: { name, bytes, pages: useEditor.getState().doc.pages.length, notes } });
   } catch (e) {
     console.error(e);
     s.toast(`Could not build the PDF. ${(e as Error).message}`, 'error');

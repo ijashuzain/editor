@@ -475,3 +475,16 @@ a.feature:hover { background: var(--hover); }
 .seo.legal { margin-top: 24px; border-top: 0; }
 .seo.legal p, .seo.legal li { line-height: 1.6; }
 .seo.legal a { color: var(--accent); }
+
+/* Download-ready panel and ad space */
+.ready-panel { width: min(560px, calc(100% - 32px)); }
+.ready-panel h2 { gap: 8px; }
+.ok-icon { color: var(--ok); }
+.ready-meta { margin: 0 0 4px; }
+.ready-meta b { color: var(--text); font-weight: 500; word-break: break-all; }
+.ready-notes { list-style: none; margin: 8px 0 0; padding: 8px 10px; background: var(--surface); border-radius: 6px; font-size: 13px; color: var(--muted); }
+.ready-notes li { display: flex; gap: 6px; align-items: flex-start; margin: 2px 0; }
+.ready-notes svg { flex: none; margin-top: 3px; }
+.ad-slot { margin-top: 16px; min-height: 120px; text-align: center; }
+.ad-label { display: block; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+.ad-slot:has(ins[data-ad-status='unfilled']) { display: none; }
