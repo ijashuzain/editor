@@ -69,6 +69,8 @@ systemctl restart editor-backend
 install -d -m 755 /etc/nginx/snippets "$ACME_ROOT"
 sed "s/EDITOR_PORT/$PORT/" "$APP_DIR/deploy/nginx/editor-app.conf" > "$SNIPPET"
 chmod 644 "$SNIPPET"
+# Real visitor addresses behind Cloudflare, for logs and rate limits (server-wide, safe without the proxy).
+install -m 644 "$APP_DIR/deploy/nginx/cloudflare-realip.conf" /etc/nginx/conf.d/cloudflare-realip.conf
 
 write_site() {
   {
