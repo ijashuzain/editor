@@ -48,7 +48,9 @@ deploy/     install for the shared VPS: nginx site, systemd unit, certbot
 
 `POST /api/replace-text` (multipart): `file` is the PDF, `edits` is a JSON list of
 `{page, remove?: {x, y, w, h, base, size}, text, x, baseline, size, lineHeight, color, opacity, family, bold, italic, align, keepFont}`
-in points from the top-left of the CropBox, unrotated. It returns the PDF and an `X-Editor-Report` header naming the font used for each edit. `POST /api/compress` (multipart `file`, `level` = low | recommended | strong) returns the smaller PDF with sizes in an `X-Editor-Compress` header. `GET /api/health` returns the limits. `GET /api/fonts` lists Google Fonts families, `GET /api/fonts/match?name=…` maps PDF font names to families, and `GET /api/fonts/file?family=&weight=&italic=` serves a cached TrueType file.
+in points from the top-left of the CropBox, unrotated. It returns the PDF and an `X-Editor-Report` header naming the font used for each edit. `POST /api/compress` (multipart `file`, `level` = low | recommended | strong) returns the smaller PDF with sizes in an `X-Editor-Compress` header. `POST /api/prepare` waits like a server download for downloads built in the browser. `GET /api/health` returns the limits.
+
+Every download holds for a random 5–10 seconds on the server (after any real work, outside the compression lock, in a cheap gunicorn thread) while the "Preparing your PDF" panel shows the ad space. Change the range with `EDITOR_DELAY_MIN` and `EDITOR_DELAY_MAX` in `/etc/editor/backend.env`; set both to 0 to turn it off. `GET /api/fonts` lists Google Fonts families, `GET /api/fonts/match?name=…` maps PDF font names to families, and `GET /api/fonts/file?family=&weight=&italic=` serves a cached TrueType file.
 
 ## Develop
 

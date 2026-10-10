@@ -9,10 +9,12 @@ User=editor
 Group=editor
 WorkingDirectory=/opt/editor/app/backend
 EnvironmentFile=/etc/editor/backend.env
+# Threaded workers: a request waiting out the download delay (EDITOR_DELAY_MIN/MAX)
+# holds one cheap thread, not a whole worker, so it never blocks other visitors.
 ExecStart=/opt/editor/venv/bin/gunicorn config.wsgi \
     --bind 127.0.0.1:${EDITOR_PORT} \
-    --workers 2 \
-    --timeout 90 \
+    --workers 2 --worker-class gthread --threads 8 \
+    --timeout 120 \
     --max-requests 200 --max-requests-jitter 20 \
     --access-logfile - --error-logfile -
 Restart=on-failure

@@ -1,5 +1,6 @@
 import json
 import logging
+import random
 import time
 
 from django.conf import settings
@@ -11,6 +12,20 @@ from . import compress as compressor
 from . import engine, gfonts
 
 log = logging.getLogger(__name__)
+
+
+def _hold() -> float:
+    """Wait a random time in the configured range before answering a download.
+
+    Runs after the real work and outside the compression lock, in its own
+    gunicorn thread (gthread workers), so it never delays anyone else.
+    """
+    lo, hi = settings.EDITOR_DELAY_MIN, settings.EDITOR_DELAY_MAX
+    if hi <= 0:
+        return 0.0
+    seconds = random.uniform(max(0.0, lo), max(lo, hi))
+    time.sleep(seconds)
+    return seconds
 
 
 def _error(message: str, status: int = 400) -> JsonResponse:
@@ -62,6 +77,7 @@ def replace_text(request):
         return _error("The PDF could not be edited on the server.", 500)
 
     log.info("replace-text ok: %d edits, %d bytes in, %d bytes out, %.0f ms", len(edits), len(data), len(pdf), (time.monotonic() - started) * 1000)
+    _hold()
     resp = HttpResponse(pdf, content_type="application/pdf")
     resp["X-Editor-Report"] = json.dumps({"removed": report.removed, "fonts": report.fonts}, ensure_ascii=True)
     resp["Cache-Control"] = "no-store"
@@ -136,7 +152,18 @@ def compress(request):
         return _error("The PDF could not be compressed.", 500)
 
     log.info("compress ok: %s, %d -> %d bytes, %.0f ms", level, result.before, result.after, (time.monotonic() - started) * 1000)
+    _hold()
     resp = HttpResponse(result.data, content_type="application/pdf")
     resp["X-Editor-Compress"] = json.dumps({"before": result.before, "after": result.after, "level": level, "unchanged": result.unchanged})
+    resp["Cache-Control"] = "no-store"
+    return resp
+
+
+@csrf_exempt
+@require_POST
+def prepare(request):
+    """For downloads built in the browser (no server work): applies the same wait as server downloads."""
+    waited = _hold()
+    resp = JsonResponse({"ok": True, "waited": round(waited, 1)})
     resp["Cache-Control"] = "no-store"
     return resp

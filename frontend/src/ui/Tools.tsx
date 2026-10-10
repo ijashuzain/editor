@@ -5,7 +5,7 @@ import { PDFDocument } from 'pdf-lib';
 import { pickFile, saveBytes } from '../actions';
 import { uid } from '../model/geometry';
 import { closeDoc, getDoc, renderInto } from '../pdf/pdfjs';
-import { ServerError, compressOnServer } from '../pdf/server';
+import { ServerError, compressOnServer, prepareOnServer } from '../pdf/server';
 import type { CompressLevel, CompressResult } from '../pdf/server';
 import { useEditor } from '../store';
 import type { ToolPageData } from '../seo/pages';
@@ -171,6 +171,7 @@ export function MergeTool({ page }: { page: ToolPageData }) {
       ['save', 'Saving merged.pdf'],
     ];
     setProgress(stepsAt(labels, 0));
+    const held = prepareOnServer();
     try {
       const out = await PDFDocument.create();
       const loaded = [];
@@ -183,6 +184,7 @@ export function MergeTool({ page }: { page: ToolPageData }) {
       setProgress(stepsAt(labels, 2));
       out.setProducer('editor');
       const bytes = await out.save({ useObjectStreams: true });
+      await held;
       saveBytes('merged.pdf', bytes);
       const wait = MIN_PANEL_MS - (performance.now() - started);
       if (wait > 0) await sleep(wait);

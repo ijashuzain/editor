@@ -48,6 +48,11 @@ FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.MemoryFileUploadHandler
 EDITOR_FONT_CACHE = os.environ.get("EDITOR_FONT_CACHE") or (
     str(Path(os.environ["CACHE_DIRECTORY"]) / "fonts") if os.environ.get("CACHE_DIRECTORY") else str(BASE_DIR / ".cache" / "fonts")
 )
+# Extra time added to every download the server prepares (seconds, picked at random in
+# this range) so the "Preparing your PDF" panel stays up. Set both to 0 to turn it off.
+EDITOR_DELAY_MIN = float(os.environ.get("EDITOR_DELAY_MIN", "5"))
+EDITOR_DELAY_MAX = float(os.environ.get("EDITOR_DELAY_MAX", "10"))
+
 # Tests never touch the network.
 EDITOR_FONTS_OFFLINE = os.environ.get("EDITOR_FONTS_OFFLINE", "False").lower() == "true"
 

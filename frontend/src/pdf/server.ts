@@ -184,3 +184,20 @@ export function compressOnServer(file: Blob, level: CompressLevel, onUpload?: (p
     xhr.send(body);
   });
 }
+
+/**
+ * For downloads built entirely in the browser: the server applies the same
+ * preparation time as server-side downloads. Never blocks the download for
+ * long: gives up after 15 seconds or on any error.
+ */
+export async function prepareOnServer(): Promise<void> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15_000);
+  try {
+    await fetch(`${API}/api/prepare`, { method: 'POST', signal: ctrl.signal });
+  } catch {
+    // Offline or slow: carry on with the download.
+  } finally {
+    clearTimeout(timer);
+  }
+}

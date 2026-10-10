@@ -46,3 +46,28 @@ def test_page_limit_is_a_clear_error():
 def test_size_limit():
     r = post(make_pdf(), [edit()])
     assert r.status_code == 413
+
+
+def test_prepare_waits_in_the_configured_range(settings, monkeypatch):
+    slept = []
+    monkeypatch.setattr("editing.views.time.sleep", lambda s: slept.append(s))
+    settings.EDITOR_DELAY_MIN, settings.EDITOR_DELAY_MAX = 5, 10
+    r = Client().post("/api/prepare")
+    assert r.status_code == 200 and r.json()["ok"] is True
+    assert len(slept) == 1 and 5 <= slept[0] <= 10
+
+
+def test_no_wait_when_turned_off(settings, monkeypatch):
+    slept = []
+    monkeypatch.setattr("editing.views.time.sleep", lambda s: slept.append(s))
+    settings.EDITOR_DELAY_MIN = settings.EDITOR_DELAY_MAX = 0
+    assert Client().post("/api/prepare").json()["waited"] == 0
+    assert slept == []
+
+
+def test_replace_text_waits_after_the_work(settings, monkeypatch):
+    slept = []
+    monkeypatch.setattr("editing.views.time.sleep", lambda s: slept.append(s))
+    settings.EDITOR_DELAY_MIN, settings.EDITOR_DELAY_MAX = 5, 10
+    assert post(make_pdf(), [edit()]).status_code == 200
+    assert len(slept) == 1 and 5 <= slept[0] <= 10

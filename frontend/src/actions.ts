@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { displaySize, moveBy, uid } from './model/geometry';
 import type { EditObj, ImageObj } from './model/types';
 import { exportPdf } from './pdf/export';
-import { ServerError, checkServer, replaceOnServer, serverTexts, toServerEdits } from './pdf/server';
+import { ServerError, checkServer, prepareOnServer, replaceOnServer, serverTexts, toServerEdits } from './pdf/server';
 import { useEditor } from './store';
 import type { ProgressStep } from './store';
 
@@ -37,13 +37,20 @@ export async function download() {
   const usesServer = serverTexts(s.doc).length > 0;
   const steps: ProgressStep[] = [
     { id: 'build', label: 'Building pages', state: 'active' },
-    ...(usesServer ? [{ id: 'server', label: 'Replacing edited text', state: 'todo' as const }] : []),
+    ...(usesServer
+      ? [{ id: 'server', label: 'Replacing edited text', state: 'todo' as const }]
+      : [{ id: 'finish', label: 'Finishing up', state: 'todo' as const }]),
     { id: 'save', label: 'Saving your PDF', state: 'todo' },
   ];
   useEditor.setState({ dl: { phase: 'preparing', steps, name, pages: s.doc.pages.length, notes: [] } });
   s.setBusy('Preparing PDF…');
   try {
-    const { bytes, notes } = await buildPdf((id) => run === downloadRun && advance(id));
+    // Browser-only downloads take the same server preparation time as server ones.
+    const held = usesServer ? Promise.resolve() : prepareOnServer();
+    const built = await buildPdf((id) => run === downloadRun && advance(id));
+    if (!usesServer && run === downloadRun) advance('finish');
+    await held;
+    const { bytes, notes } = built;
     if (run !== downloadRun) return; // closed while preparing
     advance('save');
     // The download starts now; the panel only finishes its short transition.
