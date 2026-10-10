@@ -200,6 +200,9 @@ body.editing #bmc-wbtn, body.editing #bmc-iframe { display: none !important; }
 .sidebar-foot .btn { justify-content: flex-start; color: var(--muted); }
 
 /* canvas */
+/* The floating toolbar and hint sit over the scrolling canvas, not inside it. */
+.canvas-area { position: relative; display: grid; min-width: 0; min-height: 0; }
+.canvas-area > .canvas { min-height: 0; }
 .canvas { position: relative; overflow: auto; background: var(--canvas); min-width: 0; outline: none; }
 .pages { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 72px 32px 120px; width: max-content; min-width: 100%; }
 .page { position: relative; background: #fff; box-shadow: var(--page-shadow); flex: none; touch-action: none; }
@@ -230,7 +233,7 @@ body.editing #bmc-wbtn, body.editing #bmc-iframe { display: none !important; }
 }
 .marquee { position: absolute; border: 1px solid var(--accent); background: var(--accent-soft); pointer-events: none; }
 .text-hit { position: absolute; border-radius: 1px; pointer-events: auto; cursor: text; }
-.text-hit:hover { background: rgba(35, 131, 226, 0.12); box-shadow: 0 0 0 1px rgba(35, 131, 226, 0.6); }
+@media (hover: hover) { .text-hit:hover { background: rgba(35, 131, 226, 0.12); box-shadow: 0 0 0 1px rgba(35, 131, 226, 0.6); } }
 .edit-hint {
   position: sticky; top: 64px; left: 0; z-index: 5; display: flex; justify-content: center; height: 0; pointer-events: none;
 }
@@ -585,6 +588,8 @@ a.feature:hover { background: var(--hover); }
             mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
   }
   .toolbar > * { flex: none; }
+  .toolbar.typing { justify-content: space-between; }
+  .toolbar.typing .spacer { display: none; }
   .toolbar.typing { -webkit-mask-image: none; mask-image: none; padding-right: 10px; }
   .kb-open .toolbar { padding-bottom: 6px; }
   .has-sheet .toolbar-wrap { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }

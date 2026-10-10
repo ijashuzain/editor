@@ -21,7 +21,9 @@ import { ensureFont, matchFor, matchNames, onFontLoaded, prepare } from '../pdf/
 import { getDoc, renderInto, textLines } from '../pdf/pdfjs';
 import type { TextLine } from '../pdf/pdfjs';
 import { useEditor } from '../store';
-import { isTouch } from '../mobile';
+
+/** Whether the last press on a text line came from a finger. */
+let touchDown = false;
 
 /* ---------- object rendering ---------- */
 
@@ -175,7 +177,6 @@ function TextView({ o, editing, onDown, onDouble }: { o: TextObj; editing: boole
     }
     el.textContent = o.text;
     el.focus({ preventScroll: true });
-    if (isTouch()) setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
     const range = document.createRange();
     range.selectNodeContents(el);
     range.collapse(false);
@@ -435,6 +436,30 @@ export const PageView = memo(function PageView({ page, index }: { page: PageRef;
     const pt = toPage(e);
     const base = { id: uid(), pageId: page.id, opacity: 1 };
     const st = s.style;
+
+    // While typing on a phone, a finger on the page may be scrolling or pinching: keep the
+    // text (and the keyboard) open, and finish editing only on a plain tap.
+    if (s.editingId && e.pointerType === 'touch') {
+      const sx = e.clientX;
+      const sy = e.clientY;
+      let pinched = false;
+      const onTouch = (ev: TouchEvent) => {
+        if (ev.touches.length > 1) pinched = true;
+      };
+      const onUp = (ev: PointerEvent) => {
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        window.removeEventListener('touchstart', onTouch);
+        if (pinched || ev.type === 'pointercancel' || Math.hypot(ev.clientX - sx, ev.clientY - sy) >= 8) return;
+        const now = useEditor.getState();
+        now.setEditing(null);
+        if (tool === 'select' || tool === 'edit-text') now.select([]);
+      };
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+      window.addEventListener('touchstart', onTouch);
+      return;
+    }
 
     if (s.editingId) {
       s.setEditing(null);
@@ -797,19 +822,16 @@ export const PageView = memo(function PageView({ page, index }: { page: PageRef;
                 style={{ left: l.x - 1, top: l.y - 1, width: l.w + 2, height: l.base - l.y + l.size * 0.26 + 2 }}
                 onPointerDown={(e) => {
                   e.stopPropagation();
-                  if (e.pointerType !== 'touch') {
-                    e.preventDefault();
-                    replaceLine(l);
-                    return;
-                  }
-                  // On touch, a finger that moves is scrolling: edit only on a tap.
-                  const sx = e.clientX;
-                  const sy = e.clientY;
-                  const onUp = (ev: PointerEvent) => {
-                    window.removeEventListener('pointerup', onUp);
-                    if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) replaceLine(l);
-                  };
-                  window.addEventListener('pointerup', onUp);
+                  touchDown = e.pointerType === 'touch';
+                  if (touchDown) return;
+                  e.preventDefault();
+                  replaceLine(l);
+                }}
+                // On touch, open the line on click: it fires only for a tap (not a scroll), and
+                // after iOS's emulated mousedown, which would otherwise steal focus from the new box.
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (touchDown) replaceLine(l);
                 }}
               />
             ),

@@ -28,9 +28,17 @@ export function installViewportVars() {
       root.classList.toggle('kb-open', window.innerHeight - height - top > 120);
     });
   };
-  vv?.addEventListener('resize', update);
+  // iOS sometimes reports the size mid-animation and sends no final event when the keyboard
+  // opens or closes, so measure again once it has settled.
+  const settle = () => {
+    update();
+    for (const ms of [120, 350, 700]) setTimeout(update, ms);
+  };
+  vv?.addEventListener('resize', settle);
   vv?.addEventListener('scroll', update);
-  window.addEventListener('resize', update);
+  window.addEventListener('resize', settle);
+  document.addEventListener('focusin', settle);
+  document.addEventListener('focusout', settle);
   update();
 }
 

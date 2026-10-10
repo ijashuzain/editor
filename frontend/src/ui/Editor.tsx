@@ -35,7 +35,7 @@ import { CommandPalette } from './CommandPalette';
 import { SignatureDialog } from './SignatureDialog';
 import { Toasts } from './Toasts';
 import { DownloadPanel } from './DownloadPanel';
-import { isTouch, lockPageZoom, useNarrow } from '../mobile';
+import { isNarrow, isTouch, lockPageZoom, useNarrow } from '../mobile';
 
 export interface ToolDef {
   id: Tool | 'image' | 'signature';
@@ -109,12 +109,16 @@ export function Editor() {
     });
   }, [sources]);
 
-  // Shrink to fit when the window becomes narrower than the pages.
+  // Shrink to fit when the window becomes narrower than the pages. Only width changes count:
+  // the on-screen keyboard changes the height, and must not undo the zoom used while typing.
   useEffect(() => {
+    let lastWidth = window.innerWidth;
     const onResize = () => {
       const el = canvasRef.current;
       const s = useEditor.getState();
-      if (!el || !s.doc.pages.length) return;
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      if (!el || !s.doc.pages.length || s.editingId) return;
       const widest = Math.max(...s.doc.pages.map((p) => (p.rotation % 180 ? p.height : p.width)));
       if (widest * s.zoom > el.clientWidth - 32) fitZoom('width');
     };
@@ -222,6 +226,60 @@ export function Editor() {
     };
   }, []);
 
+  // Phones show the page shrunk to the screen width, so PDF text is a few pixels tall. While
+  // editing, zoom in until the text reads at ~16px and keep the line in view above the keyboard;
+  // when editing ends, go back to the previous zoom unless the user pinched in the meantime.
+  useEffect(() => {
+    let restore: { zoom: number; auto: number } | null = null;
+    const reveal = (id: string, centre = false) => {
+      const el = canvasRef.current;
+      const box = document.querySelector<HTMLElement>(`[data-id="${id}"]`);
+      if (!el || !box) return;
+      const c = el.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      const left = b.left - c.left + el.scrollLeft;
+      const top = b.top - c.top + el.scrollTop;
+      // Text starts 16px from the left edge; the line sits in the upper third of what's visible.
+      if (centre) {
+        el.scrollTo({ left: Math.max(0, left + b.width / 2 - el.clientWidth / 2), top: Math.max(0, top - el.clientHeight / 2) });
+        return;
+      }
+      el.scrollTo({ left: Math.max(0, left - 16), top: Math.max(0, top - el.clientHeight / 3), behavior: 'smooth' });
+    };
+    return useEditor.subscribe((st, prev) => {
+      if (st.editingId === prev.editingId || !isNarrow()) return;
+      if (st.editingId) {
+        const o = st.doc.objects.find((x) => x.id === st.editingId);
+        const size = o && o.type === 'text' ? o.size : 12;
+        const want = Math.min(3, 16 / size);
+        if (st.zoom < want) {
+          restore = restore ?? { zoom: st.zoom, auto: want };
+          st.setZoom(want);
+          restore.auto = useEditor.getState().zoom;
+        }
+        const id = st.editingId;
+        // Wait for the zoomed pages to lay out and for the keyboard to finish opening.
+        requestAnimationFrame(() => reveal(id));
+        setTimeout(() => useEditor.getState().editingId === id && reveal(id), 450);
+      } else if (restore) {
+        const r = restore;
+        restore = null;
+        // Editing another line straight after keeps the zoom.
+        setTimeout(() => {
+          const now = useEditor.getState();
+          if (now.editingId || now.zoom !== r.auto) {
+            if (now.editingId) restore = r;
+            return;
+          }
+          now.setZoom(r.zoom);
+          const id = prev.editingId;
+          // Scroll only the canvas: scrollIntoView would also scroll the page behind the fixed editor on iOS.
+          if (id) requestAnimationFrame(() => reveal(id, true));
+        }, 0);
+      }
+    });
+  }, []);
+
   useKeyboard({ openPalette: () => setPalette(true), openSignature: () => setSig(true) });
 
   const narrow = useNarrow();
@@ -242,7 +300,7 @@ export function Editor() {
         className={`workspace${narrow && showInspector ? ` has-sheet${sheetOpen ? ' has-sheet-open' : ''}` : ''}${narrow && editingId ? ' typing' : ''}`}
       >
         <Sidebar collapsed={!sidebar} onPick={() => window.innerWidth <= 760 && setSidebar(false)} />
-        <div className="canvas" ref={canvasRef} tabIndex={-1}>
+        <div className="canvas-area">
           <div className="toolbar-wrap">
             <Toolbar tool={tool} openSignature={() => setSig(true)} openPalette={() => setPalette(true)} />
           </div>
@@ -250,16 +308,20 @@ export function Editor() {
             <div className="edit-hint">
               <span>
                 {(touch ? TOUCH_HINTS : HINTS)[tool]}
-                {tool === 'edit-text' && !touch && (server ? ' The original text is replaced on download.' : ' Offline: edits cover the original text.')}
+                {tool === 'edit-text' &&
+                  !touch &&
+                  (server ? ' The original text is replaced on download.' : ' Offline: edits cover the original text.')}
               </span>
             </div>
           )}
-          <div className="pages">
-            {pages.map((p, i) => (
-              <PageView key={p.id} page={p} index={i} />
-            ))}
+          <div className="canvas" ref={canvasRef} tabIndex={-1}>
+            <div className="pages">
+              {pages.map((p, i) => (
+                <PageView key={p.id} page={p} index={i} />
+              ))}
+            </div>
+            <span className="sr-only">Zoom {Math.round(zoom * 100)}%</span>
           </div>
-          <span className="sr-only">Zoom {Math.round(zoom * 100)}%</span>
         </div>
         {showInspector && <Inspector />}
       </div>
