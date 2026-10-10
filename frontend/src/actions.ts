@@ -4,22 +4,58 @@ import type { EditObj, ImageObj } from './model/types';
 import { exportPdf } from './pdf/export';
 import { ServerError, checkServer, replaceOnServer, serverTexts, toServerEdits } from './pdf/server';
 import { useEditor } from './store';
+import type { ProgressStep } from './store';
 
 /* ---------- download ---------- */
+
+/** The panel stays up at least this long so a fast download doesn't flash it. */
+const MIN_PANEL_MS = 1000;
+let downloadRun = 0;
+
+/** Mark one step active and every earlier step done. */
+function advance(id: string) {
+  const dl = useEditor.getState().dl;
+  if (!dl) return;
+  const at = dl.steps.findIndex((x) => x.id === id);
+  useEditor.setState({
+    dl: { ...dl, steps: dl.steps.map((x, i) => ({ ...x, state: i < at ? 'done' : i === at ? 'active' : x.state })) },
+  });
+}
+
+export function closeDownloadPanel() {
+  downloadRun++; // a download still being prepared is cancelled
+  useEditor.setState({ dl: null });
+}
 
 export async function download() {
   const s = useEditor.getState();
   if (!s.doc.pages.length || s.busy) return;
   s.setEditing(null);
+  const run = ++downloadRun;
+  const started = performance.now();
+  const name = `${(s.fileName || 'document').trim() || 'document'}.pdf`;
+  const usesServer = serverTexts(s.doc).length > 0;
+  const steps: ProgressStep[] = [
+    { id: 'build', label: 'Building pages', state: 'active' },
+    ...(usesServer ? [{ id: 'server', label: 'Replacing edited text', state: 'todo' as const }] : []),
+    { id: 'save', label: 'Saving your PDF', state: 'todo' },
+  ];
+  useEditor.setState({ dl: { phase: 'preparing', steps, name, pages: s.doc.pages.length, notes: [] } });
   s.setBusy('Preparing PDF…');
   try {
-    const { bytes, notes } = await buildPdf();
-    const name = `${(s.fileName || 'document').trim() || 'document'}.pdf`;
-    // Download straight away; the ready panel only confirms it and offers it again.
+    const { bytes, notes } = await buildPdf((id) => run === downloadRun && advance(id));
+    if (run !== downloadRun) return; // closed while preparing
+    advance('save');
+    // The download starts now; the panel only finishes its short transition.
     saveBytes(name, bytes);
-    useEditor.setState({ ready: { name, bytes, pages: useEditor.getState().doc.pages.length, notes } });
+    const wait = MIN_PANEL_MS - (performance.now() - started);
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    if (run !== downloadRun) return;
+    const dl = useEditor.getState().dl;
+    if (dl) useEditor.setState({ dl: { ...dl, phase: 'ready', bytes, notes, steps: dl.steps.map((x) => ({ ...x, state: 'done' })) } });
   } catch (e) {
     console.error(e);
+    useEditor.setState({ dl: null });
     s.toast(`Could not build the PDF. ${(e as Error).message}`, 'error');
   } finally {
     s.setBusy(null);
@@ -44,7 +80,7 @@ export function saveBytes(name: string, bytes: Uint8Array | Blob, type = 'applic
  * everything else is drawn in the browser. Without the server, edited lines
  * stay covered by their white-out instead.
  */
-async function buildPdf(): Promise<{ bytes: Uint8Array; notes: string[] }> {
+async function buildPdf(onStep: (id: 'server') => void = () => {}): Promise<{ bytes: Uint8Array; notes: string[] }> {
   const s = useEditor.getState();
   const texts = serverTexts(s.doc);
   const local = async (reason?: string) => {
@@ -67,7 +103,7 @@ async function buildPdf(): Promise<{ bytes: Uint8Array; notes: string[] }> {
     return local(`Edited text was covered rather than replaced: true replacement works on PDFs up to ${mb} MB.`);
   }
 
-  s.setBusy('Replacing text…');
+  onStep('server');
   try {
     const { bytes, notes } = await replaceOnServer(partial.bytes, toServerEdits(s.doc, texts));
     const fontNotes = [...new Set(notes.map((n) => n.note).filter((n): n is string => !!n && n !== 'Text removed.'))];

@@ -488,3 +488,20 @@ a.feature:hover { background: var(--hover); }
 .ad-slot { margin-top: 16px; min-height: 120px; text-align: center; }
 .ad-label { display: block; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
 .ad-slot:has(ins[data-ad-status='unfilled']) { display: none; }
+
+/* Progress steps */
+.progress { margin: 8px 0 4px; }
+.progress-bar { height: 4px; border-radius: 4px; background: var(--hover); overflow: hidden; position: relative; }
+.progress-bar span { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; transition: width 200ms var(--ease); }
+.progress-bar.busy span { width: 35%; animation: progress-slide 1.2s var(--ease) infinite; }
+.progress-bar.done span { width: 100%; background: var(--ok); }
+@keyframes progress-slide { from { left: -35%; } to { left: 100%; } }
+.progress-steps { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.progress-steps li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--faint); }
+.progress-steps li.active { color: var(--text); }
+.progress-steps li.done { color: var(--muted); }
+.progress-dot { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; flex: none; border: 1.5px solid var(--border); }
+.progress-steps li.done .progress-dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+.progress-steps li.active .progress-dot { border: 0; color: var(--accent); }
+.progress-steps .spin { width: 14px; height: 14px; }
+.tool-progress { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; text-align: left; }

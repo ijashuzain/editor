@@ -34,7 +34,7 @@ import { Inspector } from './Inspector';
 import { CommandPalette } from './CommandPalette';
 import { SignatureDialog } from './SignatureDialog';
 import { Toasts } from './Toasts';
-import { ReadyPanel } from './ReadyPanel';
+import { DownloadPanel } from './DownloadPanel';
 
 export interface ToolDef {
   id: Tool | 'image' | 'signature';
@@ -201,7 +201,7 @@ export function Editor() {
       </div>
       {palette && <CommandPalette onClose={() => setPalette(false)} openSignature={() => setSig(true)} />}
       {sig && <SignatureDialog onClose={() => setSig(false)} />}
-      <ReadyPanel />
+      <DownloadPanel />
       <Toasts />
     </div>
   );

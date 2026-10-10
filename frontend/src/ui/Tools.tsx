@@ -12,7 +12,14 @@ import type { ToolPageData } from '../seo/pages';
 import { applyHead, contentHtml, footerHtml } from '../seo/render';
 import { Logo, samplePdf } from './Home';
 import { AD_SLOTS, AdSlot } from './AdSlot';
+import { ProgressSteps } from './Progress';
+import type { ProgressStep } from '../store';
 import { Toasts } from './Toasts';
+
+const MIN_PANEL_MS = 1000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const stepsAt = (labels: [string, string][], active: number): ProgressStep[] =>
+  labels.map(([id, label], i) => ({ id, label, state: i < active ? 'done' : i === active ? 'active' : 'todo' }));
 
 const fmtSize = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 const baseName = (n: string) => n.replace(/\.pdf$/i, '');
@@ -129,6 +136,7 @@ export function MergeTool({ page }: { page: ToolPageData }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [merged, setMerged] = useState<{ bytes: Uint8Array; pages: number } | null>(null);
+  const [progress, setProgress] = useState<ProgressStep[] | null>(null);
   const toast = useEditor((s) => s.toast);
 
   useEffect(() => setMerged(null), [files]);
@@ -156,21 +164,34 @@ export function MergeTool({ page }: { page: ToolPageData }) {
 
   const merge = async () => {
     setBusy('Merging…');
+    const started = performance.now();
+    const labels: [string, string][] = [
+      ['read', `Reading ${files.length} files`],
+      ['combine', 'Combining pages'],
+      ['save', 'Saving merged.pdf'],
+    ];
+    setProgress(stepsAt(labels, 0));
     try {
       const out = await PDFDocument.create();
-      for (const f of files) {
-        const src = await PDFDocument.load(new Uint8Array(await f.file.arrayBuffer()));
+      const loaded = [];
+      for (const f of files) loaded.push(await PDFDocument.load(new Uint8Array(await f.file.arrayBuffer())));
+      setProgress(stepsAt(labels, 1));
+      for (const src of loaded) {
         const pages = await out.copyPages(src, src.getPageIndices());
         pages.forEach((p) => out.addPage(p));
       }
+      setProgress(stepsAt(labels, 2));
       out.setProducer('editor');
       const bytes = await out.save({ useObjectStreams: true });
       saveBytes('merged.pdf', bytes);
+      const wait = MIN_PANEL_MS - (performance.now() - started);
+      if (wait > 0) await sleep(wait);
       setMerged({ bytes, pages: out.getPageCount() });
     } catch (e) {
       toast(`Could not merge: ${(e as Error).message}`, 'error');
     } finally {
       setBusy(null);
+      setProgress(null);
     }
   };
 
@@ -241,7 +262,15 @@ export function MergeTool({ page }: { page: ToolPageData }) {
             </button>
           </div>
           {files.length < 2 && <p className="note tool-note">Add at least one more PDF to merge.</p>}
-          {merged && (
+          {progress && (
+            <>
+              <div className="tool-progress">
+                <ProgressSteps steps={progress} />
+              </div>
+              <AdSlot slot={AD_SLOTS.download} />
+            </>
+          )}
+          {merged && !progress && (
             <>
               <div className="result">
                 <CircleCheck size={20} strokeWidth={1.75} />
@@ -281,6 +310,7 @@ export function CompressTool({ page }: { page: ToolPageData }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<CompressResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [upload, setUpload] = useState(0);
   const server = useEditor((s) => s.server);
   const toast = useEditor((s) => s.toast);
 
@@ -311,8 +341,13 @@ export function CompressTool({ page }: { page: ToolPageData }) {
     if (!file) return;
     setBusy(true);
     setError(null);
+    setUpload(0);
+    const started = performance.now();
     try {
-      setResult(await compressOnServer(file.file, level));
+      const r = await compressOnServer(file.file, level, setUpload);
+      const wait = MIN_PANEL_MS - (performance.now() - started);
+      if (wait > 0) await sleep(wait);
+      setResult(r);
     } catch (e) {
       setError(e instanceof ServerError ? e.message : 'Compression failed.');
     } finally {
@@ -376,7 +411,22 @@ export function CompressTool({ page }: { page: ToolPageData }) {
               </button>
             </div>
           ) : null}
-          {result && <AdSlot slot={AD_SLOTS.download} />}
+          {busy && (
+            <div className="tool-progress">
+              <ProgressSteps
+                percent={upload < 100 ? upload : undefined}
+                steps={stepsAt(
+                  [
+                    ['upload', upload < 100 ? `Uploading · ${upload}%` : 'Uploaded'],
+                    ['compress', 'Compressing images and fonts'],
+                    ['done', 'Getting your smaller PDF'],
+                  ],
+                  upload < 100 ? 0 : 1,
+                )}
+              />
+            </div>
+          )}
+          {(busy || result) && <AdSlot slot={AD_SLOTS.download} />}
           {result ? null : (
             <div className="tool-actions centered">
               <button className="btn primary big" disabled={busy || !!error} onClick={run}>

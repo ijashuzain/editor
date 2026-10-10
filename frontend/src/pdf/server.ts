@@ -147,33 +147,40 @@ export interface CompressResult {
   unchanged: boolean;
 }
 
-/** Compress on the server. Text stays selectable; images are downsampled. */
-export async function compressOnServer(file: Blob, level: CompressLevel): Promise<CompressResult> {
-  const body = new FormData();
-  body.append('file', file, 'document.pdf');
-  body.append('level', level);
-  let r: Response;
-  try {
-    r = await fetch(`${API}/api/compress`, { method: 'POST', body });
-  } catch {
-    throw new ServerError('The compression server could not be reached.', 0);
-  }
-  if (!r.ok) {
-    let message = r.status >= 500 && r.status !== 503 ? 'The compression server is not available right now.' : `Compression failed (${r.status}).`;
-    try {
-      const j = await r.json();
-      if (typeof j.error === 'string') message = j.error;
-    } catch {
-      // Not JSON, for example a proxy error page.
-    }
-    throw new ServerError(message, r.status);
-  }
-  const bytes = new Uint8Array(await r.arrayBuffer());
-  let info = { before: file.size, after: bytes.byteLength, unchanged: false };
-  try {
-    info = { ...info, ...JSON.parse(r.headers.get('X-Editor-Compress') || '{}') };
-  } catch {
-    // Sizes from the bytes themselves are good enough.
-  }
-  return { bytes, before: info.before, after: info.after, unchanged: info.unchanged };
+/** Compress on the server. Text stays selectable; images are downsampled.
+ * `onUpload` reports real upload progress (0–100); after 100 the server is compressing. */
+export function compressOnServer(file: Blob, level: CompressLevel, onUpload?: (percent: number) => void): Promise<CompressResult> {
+  return new Promise((resolve, reject) => {
+    const body = new FormData();
+    body.append('file', file, 'document.pdf');
+    body.append('level', level);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API}/api/compress`);
+    xhr.responseType = 'arraybuffer';
+    xhr.upload.onprogress = (e) => e.lengthComputable && onUpload?.(Math.round((e.loaded / e.total) * 100));
+    xhr.upload.onload = () => onUpload?.(100);
+    xhr.onerror = () => reject(new ServerError('The compression server could not be reached.', 0));
+    xhr.onload = () => {
+      if (xhr.status < 200 || xhr.status >= 300) {
+        let message = xhr.status >= 500 && xhr.status !== 503 ? 'The compression server is not available right now.' : `Compression failed (${xhr.status}).`;
+        try {
+          const j = JSON.parse(new TextDecoder().decode(xhr.response as ArrayBuffer));
+          if (typeof j.error === 'string') message = j.error;
+        } catch {
+          // Not JSON, for example a proxy error page.
+        }
+        reject(new ServerError(message, xhr.status));
+        return;
+      }
+      const bytes = new Uint8Array(xhr.response as ArrayBuffer);
+      let info = { before: file.size, after: bytes.byteLength, unchanged: false };
+      try {
+        info = { ...info, ...JSON.parse(xhr.getResponseHeader('X-Editor-Compress') || '{}') };
+      } catch {
+        // Sizes from the bytes themselves are good enough.
+      }
+      resolve({ bytes, before: info.before, after: info.after, unchanged: info.unchanged });
+    };
+    xhr.send(body);
+  });
 }

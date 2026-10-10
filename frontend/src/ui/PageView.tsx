@@ -166,7 +166,12 @@ function TextView({ o, editing, onDown, onDouble }: { o: TextObj; editing: boole
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!editing || !el) return;
+    if (!el) return;
+    if (!editing) {
+      // Editing ended (Escape, a click elsewhere, undo): give the keyboard back to the editor.
+      if (document.activeElement === el) el.blur();
+      return;
+    }
     el.textContent = o.text;
     el.focus({ preventScroll: true });
     const range = document.createRange();
@@ -196,6 +201,8 @@ function TextView({ o, editing, onDown, onDouble }: { o: TextObj; editing: boole
         useEditor.getState().patchObjects([o.id], (x) => ({ ...x, text }) as TextObj, false);
       }}
       onKeyDown={(e) => {
+        // Only a box being edited handles keys; otherwise shortcuts must reach the editor.
+        if (!editing) return;
         if (e.key === 'Escape') {
           e.preventDefault();
           useEditor.getState().setEditing(null);

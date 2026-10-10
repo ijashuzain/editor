@@ -29,6 +29,21 @@ export interface Style {
   inkWidth: number;
 }
 
+export interface ProgressStep {
+  id: string;
+  label: string;
+  state: 'todo' | 'active' | 'done';
+}
+
+export interface DownloadState {
+  phase: 'preparing' | 'ready';
+  steps: ProgressStep[];
+  name: string;
+  pages: number;
+  bytes?: Uint8Array;
+  notes: string[];
+}
+
 export interface Toast {
   id: string;
   text: string;
@@ -63,8 +78,8 @@ interface EditorState {
   server: ServerLimits | null;
   /** Tool to start in when a landing page opens a document (sign-pdf opens the signature dialog). */
   startTool: StartTool | null;
-  /** The PDF just built for download, shown in the "ready" panel. */
-  ready: { name: string; bytes: Uint8Array; pages: number; notes: string[] } | null;
+  /** The download panel: preparing (real steps) then ready (the file, offered again). */
+  dl: DownloadState | null;
 
   open: (files: File[]) => Promise<void>;
   newBlank: () => void;
@@ -174,7 +189,7 @@ export const useEditor = create<EditorState>((setState, getState) => {
     saved: null,
     server: null,
     startTool: null,
-    ready: null,
+    dl: null,
 
     async open(files) {
       const pdfs = files.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
