@@ -29,6 +29,7 @@ export function renderBody(slug: string): string {
   return renderToStaticMarkup(<>{routeElement(slug, {
         image: () => loadingNote,
         whiteboard: () => loadingNote,
+        pdftool: () => loadingNote,
         feedback: (kind) => <FeedbackShell kind={kind} />,
       })}</>);
 }

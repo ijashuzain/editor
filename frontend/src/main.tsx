@@ -27,6 +27,8 @@ useEditor.subscribe((s, prev) => {
 const ImageToolView = lazy(() => import('./ui/image'));
 /** So does the whiteboard. */
 const WhiteboardView = lazy(() => import('./ui/whiteboard'));
+/** And the PDF page tools (split, rotate, page numbers …). */
+const PdfToolView = lazy(() => import('./ui/pdftools'));
 /** And the report / support / request form. */
 const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
@@ -78,6 +80,11 @@ function App() {
     image: (page) => (
       <Suspense fallback={loadingNote}>
         <ImageToolView page={page} />
+      </Suspense>
+    ),
+    pdftool: (page) => (
+      <Suspense fallback={loadingNote}>
+        <PdfToolView page={page} />
       </Suspense>
     ),
     whiteboard: () => (

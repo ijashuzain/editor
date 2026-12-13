@@ -7,6 +7,8 @@ export const BRAND = 'editor';
 
 import { imageToolPages } from './imagePages';
 import { drawToolPages } from './drawPages';
+import { pdfToolPages } from './pdfToolPages';
+import type { PdfToolId } from './pdfToolPages';
 import type { ImageToolId } from './imagePages';
 
 export type StartTool = 'edit-text' | 'text' | 'signature' | 'image' | 'ink';
@@ -14,10 +16,14 @@ export type StartTool = 'edit-text' | 'text' | 'signature' | 'image' | 'ink';
 export interface ToolPageData {
   slug: string;
   /** What the page hosts: the editor (opened in a given tool), or one of the file tools. */
-  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard';
+  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard' | 'pdftool';
   tool?: StartTool;
   /** For image pages: which image tool the page opens. */
   image?: ImageToolId;
+  /** For the PDF page tools (split, rotate, …): which one the page opens. */
+  pdfTool?: PdfToolId;
+  /** For PDF to image pages: the image format chosen when the page opens. */
+  imageFormat?: 'jpeg' | 'png';
   /** For the converter pages: the format chosen when the page opens. */
   convertTo?: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'ico';
   /** Which family the page belongs to, for its "More … tools" links. Defaults to pdf. */
@@ -297,6 +303,6 @@ export const toolPages: Record<string, ToolPageData> = {
   },
 };
 
-Object.assign(toolPages, imageToolPages, drawToolPages);
+Object.assign(toolPages, imageToolPages, drawToolPages, pdfToolPages);
 
 export const pageList = Object.values(toolPages);

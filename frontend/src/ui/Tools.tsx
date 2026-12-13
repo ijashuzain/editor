@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, CircleCheck, Download, FilePlus, FileText, Minimize2, PenLine, Plus, ShieldCheck, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, CircleCheck, Download, FileText, Minimize2, PenLine, Plus, ShieldCheck, Upload, X } from 'lucide-react';
 import { pickFile, saveBytes } from '../actions';
 import { track } from '../analytics';
 import { uid } from '../model/geometry';
@@ -16,6 +16,7 @@ import { AD_SLOTS, AdSlot } from './AdSlot';
 import { ProgressSteps } from './Progress';
 import type { ProgressStep } from '../store';
 import { Toasts } from './Toasts';
+import { TOOLS, isLive } from '../platform/tools';
 
 const MIN_PANEL_MS = 1000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -466,23 +467,19 @@ export function CompressTool({ page }: { page: ToolPageData }) {
 
 /* ---------- tool cards on the home screen ---------- */
 
+/** The other PDF tools, linked from the PDF editor's home page. */
 export function ToolCards() {
   return (
     <div className="tool-cards">
-      <a className="tool-card" href="/merge-pdf">
-        <FilePlus size={18} strokeWidth={1.5} />
-        <div>
-          <b>Merge PDF</b>
-          <span>Combine several PDFs into one, in any order.</span>
-        </div>
-      </a>
-      <a className="tool-card" href="/compress-pdf">
-        <Minimize2 size={18} strokeWidth={1.5} />
-        <div>
-          <b>Compress PDF</b>
-          <span>Shrink a PDF for email and upload limits.</span>
-        </div>
-      </a>
+      {TOOLS.filter((t) => t.category === 'pdf' && t.id !== 'pdf-editor' && isLive(t)).map((t) => (
+        <a key={t.id} className="tool-card" href={t.href}>
+          <t.icon size={18} strokeWidth={1.5} />
+          <div>
+            <b>{t.name}</b>
+            <span>{t.description}</span>
+          </div>
+        </a>
+      ))}
     </div>
   );
 }
