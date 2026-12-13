@@ -29,6 +29,11 @@
       "video-to-gif": "Video to GIF",
       "cut-audio": "Audio cutter",
       "whiteboard": "Whiteboard",
+      "word-counter": "Word counter",
+      "case-converter": "Case converter",
+      "text-compare": "Compare text",
+      "lorem-ipsum-generator": "Lorem ipsum",
+      "find-and-replace": "Find and replace",
       "other": "Something else"
     }
   },
