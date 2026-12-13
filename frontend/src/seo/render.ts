@@ -6,6 +6,7 @@ import { BRAND, HOME, PDF_HOME, SITE_URL, pageList, toolPages } from './pages';
 import { OG_IMAGES } from './og';
 import type { ToolPageData } from './pages';
 import type { LegalPage } from './legal';
+import type { FeedbackKind } from '../feedback/catalog';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -191,7 +192,7 @@ export function footerHtml(): string {
   const draw = pageList.filter((p) => p.group === 'draw').map(link).join('');
   return `<footer class="seo-footer-wrap"><nav class="seo-footer" aria-label="PDF tools">${pdf}</nav>${
     image ? `<nav class="seo-footer" aria-label="Image tools">${image}</nav>` : ''
-  }${draw ? `<nav class="seo-footer" aria-label="Drawing tools">${draw}</nav>` : ''}<nav class="seo-footer legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Vexel Lab</span></nav></footer>`;
+  }${draw ? `<nav class="seo-footer" aria-label="Drawing tools">${draw}</nav>` : ''}<nav class="seo-footer legal" aria-label="Help and legal"><a href="/support">Help</a><a href="/report">Report a problem</a><a href="/request">Request a feature</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Vexel Lab</span></nav></footer>`;
 }
 
 /* ---------- legal pages ---------- */
@@ -205,6 +206,19 @@ export function legalHead(page: LegalPage): Head {
     image: ogImage('home'),
     imageAlt: BRAND,
     jsonLd: [breadcrumbs([HOME_CRUMB, { name: page.h1, url }])],
+  };
+}
+
+/** The report / support / request / feedback form pages. */
+export function feedbackHead(kind: FeedbackKind): Head {
+  const url = `${SITE_URL}/${kind.slug}`;
+  return {
+    title: `${kind.h1} | ${BRAND}`,
+    description: kind.lead,
+    canonical: url,
+    image: ogImage('home'),
+    imageAlt: BRAND,
+    jsonLd: [breadcrumbs([HOME_CRUMB, { name: kind.h1, url }])],
   };
 }
 

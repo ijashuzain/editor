@@ -5,6 +5,8 @@ import { installViewportVars } from './mobile';
 import { loadServer, loadSession, useEditor } from './store';
 import { PDF_HOME, toolPages } from './seo/pages';
 import { loadingNote, routeElement, slugOf } from './ui/routes';
+import { FeedbackShell } from './ui/FeedbackShell';
+import { setTool, startAnalytics } from './analytics';
 
 /** Old #/merge and #/compress links move to their real pages. */
 const LEGACY: Record<string, string> = { '#/merge': '/merge-pdf', '#/compress': '/compress-pdf' };
@@ -25,8 +27,13 @@ useEditor.subscribe((s, prev) => {
 const ImageToolView = lazy(() => import('./ui/image'));
 /** So does the whiteboard. */
 const WhiteboardView = lazy(() => import('./ui/whiteboard'));
+/** And the report / support / request form. */
+const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
 const slug = slugOf(location.pathname);
+/** The tool this page opens, for usage counts. Empty on the home and legal pages. */
+const pageTool = toolPages[slug] || slug === PDF_HOME.slug ? slug : '';
+startAnalytics(pageTool);
 
 function App() {
   const open = useEditor((s) => s.doc.pages.length > 0);
@@ -51,6 +58,8 @@ function App() {
 
   useEffect(() => {
     document.body.classList.toggle('editing', open);
+    // A PDF dropped on the home page opens the PDF editor; count what follows there.
+    setTool(open && !pageTool ? PDF_HOME.slug : pageTool);
   }, [open]);
 
   if (open)
@@ -74,6 +83,12 @@ function App() {
     whiteboard: () => (
       <Suspense fallback={loadingNote}>
         <WhiteboardView />
+      </Suspense>
+    ),
+    // The form's page (header, heading, footer) shows at once; the form follows.
+    feedback: (kind) => (
+      <Suspense fallback={<FeedbackShell kind={kind} />}>
+        <FeedbackView initial={kind.id} />
       </Suspense>
     ),
   });

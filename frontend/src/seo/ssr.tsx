@@ -4,7 +4,9 @@
 
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadingNote, routeElement } from '../ui/routes';
-import { head, notFoundHead, pdfHomeHead, legalHead } from './render';
+import { FeedbackShell } from '../ui/FeedbackShell';
+import { KINDS } from '../feedback/catalog';
+import { feedbackHead, head, notFoundHead, pdfHomeHead, legalHead } from './render';
 import type { Head } from './render';
 import { PDF_HOME, pageList } from './pages';
 import { legalPages } from './legal';
@@ -24,7 +26,11 @@ const NOT_FOUND = '404';
 
 export function renderBody(slug: string): string {
   // The lazily loaded tools show their loading note, as the app does until their code arrives.
-  return renderToStaticMarkup(<>{routeElement(slug, { image: () => loadingNote, whiteboard: () => loadingNote })}</>);
+  return renderToStaticMarkup(<>{routeElement(slug, {
+        image: () => loadingNote,
+        whiteboard: () => loadingNote,
+        feedback: (kind) => <FeedbackShell kind={kind} />,
+      })}</>);
 }
 
 export function routes(): Route[] {
@@ -45,6 +51,7 @@ export function routes(): Route[] {
       og: { name: p.name, headline: p.h1, group: p.group ?? 'pdf' },
     })),
     ...Object.values(legalPages).map((p) => ({ slug: p.slug, head: legalHead(p), body: renderBody(p.slug), indexed: true })),
+    ...KINDS.map((k) => ({ slug: k.slug, head: feedbackHead(k), body: renderBody(k.slug), indexed: true })),
     { slug: NOT_FOUND, head: notFoundHead(), body: renderBody(NOT_FOUND), indexed: false },
   ];
 }

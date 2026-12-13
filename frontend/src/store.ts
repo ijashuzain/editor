@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { track } from './analytics';
 import { del, get, set } from 'idb-keyval';
 import { moveBy, uid } from './model/geometry';
 import type { Align, DocState, EditObj, FontFamily, PageRef, Source, Tool } from './model/types';
@@ -418,6 +419,7 @@ export const useEditor = create<EditorState>((setState, getState) => {
       setState({ busy: b });
     },
     toast(text, kind = 'info') {
+      if (kind === 'error') track('error');
       const id = uid();
       setState({ toasts: [...getState().toasts.slice(-2), { id, text, kind }] });
       setTimeout(() => getState().dismiss(id), kind === 'error' ? 6000 : 3500);

@@ -1,0 +1,60 @@
+{% extends "analytics/base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block body %}
+<main>
+  <header>
+    <a class="brand" href="/">editor<i>.</i></a>
+    <span class="muted">Analytics</span>
+    <span class="grow"></span>
+    {% for days, label in presets %}<a class="btn{% if preset == days %} on{% endif %}" href="?days={{ days }}">{{ label }}</a>{% endfor %}
+    <form class="inline" method="get">
+      <input type="date" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="From">
+      <input type="date" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="To">
+      <button class="btn" type="submit">Show</button>
+    </form>
+    <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">Sign out</button></form>
+  </header>
+
+  <p class="muted">{{ start|date:"M j, Y" }} to {{ end|date:"M j, Y" }} · {{ length }} day{{ length|pluralize }}, compared with the {{ length }} day{{ length|pluralize }} before{% if engagement is not None %} · {{ engagement }}% of visitors loaded a file or downloaded{% endif %}</p>
+
+  <div class="cards">
+    {% for c in cards %}
+    <div class="card{% if c.bad %} bad{% endif %}" title="{{ c.hint }}">
+      <span class="muted">{{ c.label }}</span>
+      <b>{{ c.value }}</b>
+      {% if c.change is None %}<small class="muted">no earlier data</small>{% elif c.change > 0 %}<small class="up">+{{ c.change }}%</small>{% elif c.change < 0 %}<small class="down">{{ c.change }}%</small>{% else %}<small class="muted">no change</small>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <section>
+    <h2>Every day</h2>
+    <div class="legend"><span><i style="background:var(--accent-soft)"></i>Page views</span><span><i style="background:var(--accent)"></i>Visitors</span><span class="grow"></span><span>Top: {{ chart.peak }}</span></div>
+    <svg viewBox="0 -2 {{ chart.width }} {{ chart.height|add:22 }}" role="img" aria-label="Page views and visitors per day">
+      {% for b in chart.bars %}<rect class="b" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="1.5"><title>{{ b.s.day|date:"D, M j" }}: {{ b.s.views }} views, {{ b.s.visitors }} visitors</title></rect>{% endfor %}
+      <polyline class="l" points="{{ chart.line }}"/>
+      {% for t in chart.labels %}<text x="{{ t.x }}" y="{{ chart.height|add:16 }}" text-anchor="middle">{{ t.text }}</text>{% endfor %}
+    </svg>
+  </section>
+
+  <section>
+    <h2>Tools</h2>
+    <table>
+      <tr><th>Tool</th><th class="n">Opens</th>{% for a, label in action_columns %}<th class="n">{{ label }}</th>{% endfor %}<th class="n" title="Downloads per open">Done %</th></tr>
+      {% for t in tools %}
+      <tr><td>{{ t.name }}</td><td class="n">{{ t.opens }}</td>{% for n in t.actions %}<td class="n">{{ n }}</td>{% endfor %}<td class="n muted">{% if t.rate is not None %}{{ t.rate }}{% endif %}</td></tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty">No tool use yet.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <div class="cols">
+    <section>{% include "analytics/_top.html" with title="Pages" unit="Views" rows=pages blank="(none)" %}</section>
+    <section>{% include "analytics/_top.html" with title="Came from" unit="Views" rows=referrers blank="Direct or unknown" %}</section>
+    <section>{% include "analytics/_top.html" with title="Devices" unit="Views" rows=devices blank="Unknown" %}</section>
+    <section>{% include "analytics/_top.html" with title="Countries" unit="Views" rows=countries blank="Unknown" %}</section>
+  </div>
+  <p class="muted" style="margin-top:18px;font-size:12px">No cookies, IP addresses or files are stored. Visitors with Do Not Track or Global Privacy Control on are not counted. Times are {{ tz }}.</p>
+</main>
+{% endblock %}

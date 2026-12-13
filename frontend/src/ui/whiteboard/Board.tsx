@@ -17,6 +17,7 @@ import { useBoard } from './state';
 import type { Tool } from './state';
 import { Toolbar, StylePanel } from './Toolbar';
 import { ExportMenu } from './ExportMenu';
+import { track } from '../../analytics';
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 8;
@@ -957,7 +958,11 @@ export function BoardView({ onClose }: { onClose: () => void }) {
     input.type = 'file';
     input.accept = 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml';
     input.multiple = true;
-    input.onchange = () => input.files && insertImages([...input.files]);
+    input.onchange = () => {
+      if (!input.files?.length) return;
+      track('file');
+      insertImages([...input.files]);
+    };
     input.click();
   };
 
