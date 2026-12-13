@@ -8,6 +8,8 @@ export const BRAND = 'editor';
 import { imageToolPages } from './imagePages';
 import { drawToolPages } from './drawPages';
 import { mediaToolPages } from './mediaPages';
+import { pdfToolPages } from './pdfToolPages';
+import type { PdfToolId } from './pdfToolPages';
 import type { ImageToolId } from './imagePages';
 import type { MediaToolId } from './mediaPages';
 import { textToolPages } from './textPages';
@@ -18,10 +20,14 @@ export type StartTool = 'edit-text' | 'text' | 'signature' | 'image' | 'ink';
 export interface ToolPageData {
   slug: string;
   /** What the page hosts: the editor (opened in a given tool), or one of the file tools. */
-  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard' | 'text' | 'media';
+  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard' | 'pdftool' | 'text' | 'media';
   tool?: StartTool;
   /** For image pages: which image tool the page opens. */
   image?: ImageToolId;
+  /** For the PDF page tools (split, rotate, …): which one the page opens. */
+  pdfTool?: PdfToolId;
+  /** For PDF to image pages: the image format chosen when the page opens. */
+  imageFormat?: 'jpeg' | 'png';
   /** For text pages: which text tool the page opens. */
   text?: TextToolId;
   /** For video and audio pages: which tool the page opens. */
@@ -305,6 +311,6 @@ export const toolPages: Record<string, ToolPageData> = {
   },
 };
 
-Object.assign(toolPages, imageToolPages, drawToolPages, textToolPages, mediaToolPages);
+Object.assign(toolPages, imageToolPages, drawToolPages, pdfToolPages, textToolPages, mediaToolPages);
 
 export const pageList = Object.values(toolPages);

@@ -16,6 +16,7 @@ describe('prerendered pages', () => {
       await act(async () => root.render(<>{routeElement(r.slug, {
               image: () => loadingNote,
               whiteboard: () => loadingNote,
+              pdftool: () => loadingNote,
               text: () => loadingNote,
               media: () => loadingNote,
               feedback: (kind) => <FeedbackShell kind={kind} />,
