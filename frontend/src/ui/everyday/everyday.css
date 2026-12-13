@@ -1,0 +1,105 @@
+/* Everyday tools: QR code, unit converter, pomodoro timer, password generator.
+   Loaded only on these pages, on top of styles.css. Form controls come from
+   image.css (loaded by the shared Shell controls). */
+
+.ev { text-align: left; max-width: 720px; margin: 0 auto; }
+
+/* ---------- tabs shared by the converter, timer and QR kinds ---------- */
+.uc-cats { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 18px; }
+.uc-cat {
+  border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; padding: 6px 11px; border-radius: 7px; cursor: pointer;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+.uc-cat:hover { background: var(--hover); color: var(--text); }
+.uc-cat[aria-selected='true'] { background: var(--hover); color: var(--text); font-weight: 500; }
+.uc-cat:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ---------- password ---------- */
+.pw-main {
+  display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 18px; border-radius: 10px; background: var(--surface);
+}
+.pw-value { flex: 1; min-width: 0; font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; user-select: all; }
+.pw-acts { display: flex; gap: 6px; flex: none; }
+.pw-meter { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 12px; }
+.pw-meter span { height: 4px; border-radius: 2px; background: var(--hover); }
+.pw-meter.l0 span.on { background: #e03e3e; }
+.pw-meter.l1 span.on { background: #d9730d; }
+.pw-meter.l2 span.on { background: #cb912f; }
+.pw-meter.l3 span.on, .pw-meter.l4 span.on { background: #0f7b6c; }
+.pw-strength { margin: 8px 0 0; font-size: 13.5px; }
+.pw-strength b { font-weight: 500; }
+.pw-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.pw-list li { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; border-radius: 6px; }
+.pw-list li:hover { background: var(--hover); }
+.pw-list li .mono { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+
+/* ---------- unit converter ---------- */
+.uc-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start; }
+.uc-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.uc-input {
+  font-size: 22px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);
+  width: 100%; min-width: 0; font-variant-numeric: tabular-nums;
+}
+.uc-select {
+  font: inherit; font-size: 13.5px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text);
+  width: 100%; min-width: 0;
+}
+.uc-input:focus, .uc-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.btn.uc-swap { margin-top: 12px; }
+.uc-sentence { margin: 16px 0 0; font-size: 15px; }
+.uc-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13.5px; }
+.uc-table td { padding: 5px 8px; border-top: 1px solid var(--border); vertical-align: middle; }
+.uc-table td:first-child { color: var(--muted); }
+.uc-table td.mono { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.uc-table td:last-child { width: 34px; text-align: right; }
+.uc-table tr:hover td { background: var(--hover); }
+@media (max-width: 560px) {
+  .uc-pair { grid-template-columns: 1fr; }
+  .btn.uc-swap { margin: 0 auto; transform: rotate(90deg); }
+}
+
+/* ---------- pomodoro ---------- */
+.ev.pomo { text-align: center; max-width: 520px; }
+.pomo-phases { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-bottom: 8px; }
+.uc-table caption { caption-side: top; text-align: left; color: var(--muted); font-size: 12.5px; padding-bottom: 6px; }
+.pomo-dial { position: relative; width: min(280px, 76vw); aspect-ratio: 1; margin: 6px auto 0; --phase: var(--accent); }
+.pomo-dial.focus { --phase: #e03e3e; }
+.pomo-dial.short { --phase: #0f7b6c; }
+.pomo-dial.long { --phase: #2383e2; }
+.pomo-dial svg { width: 100%; height: 100%; display: block; }
+.pomo-track { fill: none; stroke: var(--hover); stroke-width: 8; }
+.pomo-arc { fill: none; stroke: var(--phase); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 400ms linear; }
+.pomo-read { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.pomo-time { font-size: clamp(40px, 12vw, 56px); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.pomo-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.pomo-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--hover); box-shadow: inset 0 0 0 1px var(--border); }
+.pomo-dots span.on { background: var(--phase, #e03e3e); box-shadow: none; }
+.pomo .pomo-dots span.on { background: #e03e3e; }
+.pomo-acts { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
+.btn.pomo-side { width: 42px; height: 42px; border-radius: 50%; }
+.btn.pomo-go { height: 46px; min-width: 140px; padding: 0 22px; border-radius: 23px; font-size: 16px; justify-content: center; }
+.pomo-count { margin: 14px 0 0; font-size: 13px; }
+.pomo .img-options { text-align: left; }
+
+/* ---------- QR code ---------- */
+.qr-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.qr-form .img-options { margin-top: 0; }
+.qr-form .img-row { grid-template-columns: 110px 1fr; }
+.qr-area { width: 100%; max-width: none; resize: vertical; min-height: 90px; font: inherit; font-size: 13.5px; }
+.qr-side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.qr-preview {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 12px;
+}
+.qr-svg { width: 100%; height: 100%; display: grid; place-items: center; }
+.qr-svg svg { width: 100%; height: 100%; display: block; }
+.qr-empty { padding: 20px; text-align: center; font-size: 13px; color: #787774; }
+.qr-warn { color: #d9730d; margin: 0; }
+.qr-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.qr-acts .btn { flex: 1; justify-content: center; }
+.qr-side .note { margin: 0; }
+.qr-logo-thumb { width: 32px; height: 32px; object-fit: contain; border-radius: 4px; border: 1px solid var(--border); background: #fff; }
+@media (max-width: 720px) {
+  .qr-layout { grid-template-columns: 1fr; }
+  .qr-side { position: static; max-width: 320px; margin: 0 auto; width: 100%; }
+  .qr-form .img-row { grid-template-columns: 1fr; gap: 6px; }
+}

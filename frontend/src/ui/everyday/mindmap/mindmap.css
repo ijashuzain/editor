@@ -1,0 +1,103 @@
+/* Mind map: the maps list and the full-screen map. Uses the site's tokens. */
+
+/* ---------- maps list ---------- */
+.mm-start { margin: 0 auto; padding: 4px 0 8px; border-radius: 10px; }
+.mm-start.over { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+.btn.mm-big { height: 36px; padding: 0 16px; font-size: 15px; }
+.mm-start-note { color: var(--muted); font-size: 13px; margin: 14px auto 0; max-width: 50ch; }
+.mm-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin-top: 28px; text-align: left; }
+.mm-card { position: relative; }
+.mm-card-open {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px; border: 0; border-radius: 10px;
+  background: var(--surface); text-align: left; color: var(--text); font: inherit; cursor: pointer; transition: background 120ms var(--ease);
+}
+.mm-card-open:hover { background: var(--hover); }
+.mm-card-open b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 6px; }
+.mm-card-open .muted { font-size: 12px; }
+.mm-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border-radius: 6px; background: #fbfbfa; overflow: hidden; }
+.mm-thumb img { max-width: 88%; max-height: 88%; }
+.mm-card-del { position: absolute; top: 12px; right: 12px; opacity: 0; background: var(--bg); }
+.mm-card:hover .mm-card-del, .mm-card-del:focus-visible { opacity: 1; }
+@media (hover: none) { .mm-card-del { opacity: 1; } }
+
+/* ---------- the map ---------- */
+body.mm-open { overscroll-behavior: none; overflow: hidden; }
+.mm {
+  position: fixed; inset: 0; z-index: 100; background: var(--bg); overflow: hidden; outline: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
+  --mm-topic: var(--canvas); --mm-root: var(--text); --mm-root-ink: var(--bg);
+}
+.mm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: default; }
+.mm-edge { fill: none; stroke-linecap: round; }
+.mm-topic { cursor: pointer; }
+.mm-topic text { fill: var(--text); }
+.mm-topic.d0 rect:first-child { fill: var(--mm-root); }
+.mm-topic.d0 text { fill: var(--mm-root-ink); }
+.mm-topic.d1 rect:first-child { fill: currentColor; fill-opacity: 0.14; stroke: currentColor; stroke-width: 1.5; }
+.mm-topic.d2 rect:first-child { fill: var(--mm-topic); }
+.mm-sel { fill: none; stroke: var(--accent); stroke-width: 2; }
+.mm-drop { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+.mm-ghost { fill: currentColor; fill-opacity: 0.12; stroke: currentColor; stroke-dasharray: 4 3; pointer-events: none; }
+.ghosted { opacity: 0.35; }
+.mm-fold { cursor: pointer; }
+.mm-fold circle { fill: var(--bg); stroke: currentColor; stroke-width: 1.25; }
+.mm-fold text { fill: currentColor; font-weight: 600; }
+.mm-topic.d0 .mm-fold text { fill: currentColor; }
+
+.mm-edit {
+  position: absolute; z-index: 2; margin: 0; border: 0; border-radius: 8px; resize: none; overflow: hidden; text-align: center;
+  background: var(--bg); color: var(--text); box-shadow: 0 0 0 2px var(--accent), var(--float-shadow); outline: none;
+  field-sizing: content; max-width: 420px; user-select: text; -webkit-user-select: text;
+}
+
+.mm-top, .mm-tools, .mm-zoom { position: absolute; display: flex; align-items: center; gap: 4px; }
+.mm-top { top: 10px; left: 10px; right: 10px; pointer-events: none; }
+.mm-top > * { pointer-events: auto; }
+.mm-top > .btn.icon, .mm-name { background: var(--bg); box-shadow: var(--float-shadow); }
+.mm-top > .btn.icon { width: 34px; height: 34px; border-radius: 10px; }
+.mm-top > .btn.icon:hover { background: var(--surface); }
+.mm-name {
+  height: 34px; width: 220px; max-width: 40vw; padding: 0 10px; border: 0; border-radius: 10px; outline: none;
+  font: inherit; font-weight: 500; color: var(--text); text-overflow: ellipsis; user-select: text;
+}
+.mm-name:focus { box-shadow: 0 0 0 2px var(--accent), var(--float-shadow); }
+.mm-spacer { flex: 1; }
+.mm-export { position: relative; }
+.mm-export > .btn.primary { height: 34px; border-radius: 10px; box-shadow: var(--float-shadow); }
+.mm-menu {
+  position: absolute; right: 0; top: 40px; width: 250px; padding: 6px; display: flex; flex-direction: column; gap: 1px;
+  background: var(--bg); border-radius: 10px; box-shadow: var(--float-shadow);
+}
+.mm-menu > .btn { justify-content: flex-start; height: 32px; }
+.mm-menu hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; width: 100%; }
+
+.mm-tools {
+  bottom: 14px; left: 50%; transform: translateX(-50%); padding: 4px; gap: 2px;
+  background: var(--bg); border-radius: 10px; box-shadow: var(--float-shadow);
+}
+.mm-tools .btn.icon { width: 36px; height: 36px; border-radius: 8px; }
+.mm-sep { width: 1px; height: 20px; background: var(--border); margin: 0 3px; }
+.mm-color { position: relative; }
+.mm-swatches {
+  position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, 26px); gap: 6px;
+  padding: 8px; background: var(--bg); border-radius: 10px; box-shadow: var(--float-shadow);
+}
+.mm-swatch { width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; }
+.mm-swatch[aria-checked='true'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+.mm-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mm-zoom { right: 10px; bottom: 14px; padding: 4px; gap: 2px; background: var(--bg); border-radius: 10px; box-shadow: var(--float-shadow); }
+.mm-zoom .btn.icon { width: 30px; height: 30px; }
+.btn.mm-zoom-val { height: 30px; min-width: 52px; padding: 0 6px; justify-content: center; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+.mm-hint {
+  position: absolute; top: 58px; left: 50%; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px;
+  font-size: 13px; color: var(--muted); background: var(--surface); white-space: nowrap; pointer-events: none;
+}
+.mm-hint kbd { font-family: var(--mono); font-size: 11.5px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); }
+
+@media (max-width: 640px) {
+  .mm-zoom { bottom: 64px; }
+  .mm-hint { white-space: normal; width: calc(100% - 40px); text-align: center; }
+  .mm-name { width: 140px; }
+}

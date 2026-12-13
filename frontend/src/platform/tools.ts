@@ -16,6 +16,7 @@ import {
   Link,
   Palette,
   Regex,
+  ArrowLeftRight,
   Crop,
   Droplets,
   EyeOff,
@@ -27,12 +28,15 @@ import {
   ImageDown,
   ImageMinus,
   ImagePlay,
+  KeyRound,
   Laugh,
   LayoutGrid,
   ListOrdered,
   MapPinOff,
+  Network,
   Minimize2,
   Pipette,
+  QrCode,
   RefreshCw,
   RotateCw,
   RotateCwSquare,
@@ -43,6 +47,7 @@ import {
   SlidersHorizontal,
   SquareRoundCorner,
   Stamp,
+  Timer,
   Workflow,
 } from 'lucide-react';
 import { ALargeSmall, Diff, Pilcrow, Replace, TextCursorInput } from 'lucide-react';
@@ -70,6 +75,7 @@ export const CATEGORIES: Category[] = [
   { id: 'draw', name: 'Draw and plan' },
   { id: 'text', name: 'Text' },
   { id: 'dev', name: 'Developer' },
+  { id: 'everyday', name: 'Everyday' },
 ];
 
 export const TOOLS: PlatformTool[] = [
@@ -123,6 +129,11 @@ export const TOOLS: PlatformTool[] = [
   { id: 'uuid-generator', category: 'dev', name: 'UUID generator', description: 'Random v4 and sortable v7 ids.', icon: Fingerprint, href: '/uuid-generator' },
   { id: 'regex-tester', category: 'dev', name: 'Regex tester', description: 'Test patterns with live matches.', icon: Regex, href: '/regex-tester' },
   { id: 'color-converter', category: 'dev', name: 'Color converter', description: 'HEX, RGB, HSL, OKLCH and contrast.', icon: Palette, href: '/color-converter' },
+  { id: 'mind-map', category: 'draw', name: 'Mind map', description: 'Map out ideas from one central topic, with the keyboard.', icon: Network, href: '/mind-map' },
+  { id: 'qr-code-generator', category: 'everyday', name: 'QR code', description: 'QR codes for links, Wi-Fi and contacts, with your logo.', icon: QrCode, href: '/qr-code-generator' },
+  { id: 'unit-converter', category: 'everyday', name: 'Unit converter', description: 'Length, weight, temperature, data and more.', icon: ArrowLeftRight, href: '/unit-converter' },
+  { id: 'pomodoro-timer', category: 'everyday', name: 'Pomodoro timer', description: 'Focus in 25 minute blocks with breaks between.', icon: Timer, href: '/pomodoro-timer' },
+  { id: 'password-generator', category: 'everyday', name: 'Password generator', description: 'Strong random passwords, made on your device.', icon: KeyRound, href: '/password-generator' },
 ];
 
 export const isLive = (t: PlatformTool) => t.status !== 'soon' && !!t.href;
