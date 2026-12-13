@@ -1,0 +1,38 @@
+{
+  "editor": {
+    "name": "editor",
+    "features": {
+      "general": "Whole site",
+      "pdf-editor": "PDF editor",
+      "sign-pdf": "Sign PDF",
+      "merge-pdf": "Merge PDF",
+      "compress-pdf": "Compress PDF",
+      "resize-image": "Resize image",
+      "compress-image": "Compress image",
+      "convert-image": "Convert image",
+      "crop-image": "Crop image",
+      "remove-background": "Remove background",
+      "rotate-image": "Rotate image",
+      "watermark-image": "Add watermark",
+      "blur-image": "Blur image",
+      "photo-filters": "Photo filters",
+      "remove-exif": "Remove metadata",
+      "image-to-pdf": "Image to PDF",
+      "round-corners": "Round corners",
+      "color-picker": "Color picker",
+      "favicon-generator": "Favicon generator",
+      "meme-generator": "Meme generator",
+      "collage-maker": "Collage maker",
+      "split-image": "Split image",
+      "whiteboard": "Whiteboard",
+      "other": "Something else"
+    }
+  },
+  "mdify": {
+    "name": "mdify",
+    "features": {
+      "general": "Whole app",
+      "other": "Something else"
+    }
+  }
+}
