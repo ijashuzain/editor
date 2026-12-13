@@ -115,6 +115,16 @@ describe('board smoke', () => {
     ptr(svg, 'pointerup', 301, 700);
     const ta = div.querySelector('textarea.wb-text-edit') as HTMLTextAreaElement;
     expect(ta).toBeTruthy();
+    // The browser's mousedown after the tap must not take focus away from the new box,
+    // and a blur straight after it opens must not close it.
+    const md = new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: 301, clientY: 700 });
+    act(() => {
+      svg.dispatchEvent(md);
+    });
+    expect(md.defaultPrevented).toBe(true);
+    act(() => ta.blur());
+    expect(S().editing).toBeTruthy();
+    expect(div.querySelector('textarea.wb-text-edit')).toBe(ta);
     const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
     act(() => {
       setter.call(ta, 'Hello board');

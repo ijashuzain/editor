@@ -57,11 +57,23 @@ const ElementView = memo(function ElementView({ el, files }: { el: El; files: Re
 
 function TextEditor({ el, view, onDone }: { el: TextEl | StickyEl; view: View; onDone: () => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const opened = useRef(0);
   useLayoutEffect(() => {
     const t = ref.current!;
+    opened.current = performance.now();
     t.focus();
     t.setSelectionRange(t.value.length, t.value.length);
   }, []);
+
+  // A tap can end with the browser moving focus away a moment after the box opens.
+  // Keep the box open then, and close it only on a real blur.
+  const blur = () => {
+    if (performance.now() - opened.current < 400) {
+      requestAnimationFrame(() => ref.current?.focus());
+      return;
+    }
+    onDone();
+  };
 
   const change = (text: string) => {
     const s = useBoard.getState();
@@ -104,7 +116,7 @@ function TextEditor({ el, view, onDone }: { el: TextEl | StickyEl; view: View; o
       spellCheck={el.type === 'sticky'}
       aria-label={el.type === 'text' ? 'Text' : 'Sticky note text'}
       onChange={(e) => change(e.target.value)}
-      onBlur={onDone}
+      onBlur={blur}
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) {
@@ -1000,6 +1012,8 @@ export function BoardView({ onClose }: { onClose: () => void }) {
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onCancel}
+        // The browser's own mousedown would move focus off a text box that was just opened.
+        onMouseDown={(e) => e.preventDefault()}
         onContextMenu={(e) => e.preventDefault()}
         role="application"
         aria-label="Whiteboard canvas"
