@@ -1,4 +1,4 @@
-import { StrictMode, useEffect } from 'react';
+import { StrictMode, Suspense, lazy, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { installViewportVars } from './mobile';
@@ -6,7 +6,7 @@ import { loadServer, loadSession, useEditor } from './store';
 import { PdfHome } from './ui/Home';
 import { PlatformHome } from './ui/Platform';
 import { Editor } from './ui/Editor';
-import { CompressTool, EditorTool, MergeTool } from './ui/Tools';
+import { CompressTool, EditorTool, MergeTool, ToolShell } from './ui/Tools';
 import { PDF_HOME, toolPages } from './seo/pages';
 import { legalPages } from './seo/legal';
 import { Legal } from './ui/Legal';
@@ -14,6 +14,9 @@ import { Legal } from './ui/Legal';
 /** Old #/merge and #/compress links move to their real pages. */
 const LEGACY: Record<string, string> = { '#/merge': '/merge-pdf', '#/compress': '/compress-pdf' };
 if (LEGACY[location.hash]) history.replaceState(null, '', LEGACY[location.hash]);
+
+/** The image tools load on their own pages only. */
+const ImageToolView = lazy(() => import('./ui/image'));
 
 const slug = location.pathname.replace(/^\/+|\/+$/g, '');
 
@@ -47,6 +50,20 @@ function App() {
   const page = toolPages[slug];
   if (page?.kind === 'merge') return <MergeTool page={page} />;
   if (page?.kind === 'compress') return <CompressTool page={page} />;
+  if (page?.kind === 'image')
+    return (
+      <ToolShell page={page}>
+        <Suspense
+          fallback={
+            <p className="busy tool-note">
+              <span className="spin" /> Loading…
+            </p>
+          }
+        >
+          <ImageToolView page={page} />
+        </Suspense>
+      </ToolShell>
+    );
   if (page) return <EditorTool page={page} />;
   if (slug === PDF_HOME.slug) return <PdfHome />;
   return <PlatformHome />;

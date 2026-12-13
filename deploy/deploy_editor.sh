@@ -77,6 +77,8 @@ write_site() {
     echo "# Managed by deploy_editor.sh"
     echo "limit_req_zone \$binary_remote_addr zone=editor_api:1m rate=20r/m;"
     echo "limit_req_zone \$binary_remote_addr zone=editor_fonts:1m rate=120r/m;"
+    # Which pages get a looser script policy (used by the snippet's CSP header).
+    cat "$APP_DIR/deploy/nginx/editor-csp-map.conf"
     echo "server {"
     echo "    listen 80;"
     echo "    listen [::]:80;"
