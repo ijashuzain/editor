@@ -113,7 +113,7 @@ export function footerHtml(): string {
   const draw = pageList.filter((p) => p.group === 'draw').map(link).join('');
   return `<footer class="seo-footer-wrap"><nav class="seo-footer" aria-label="PDF tools">${pdf}</nav>${
     image ? `<nav class="seo-footer" aria-label="Image tools">${image}</nav>` : ''
-  }${draw ? `<nav class="seo-footer" aria-label="Drawing tools">${draw}</nav>` : ''}<nav class="seo-footer legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Vexel Lab</span></nav></footer>`;
+  }${draw ? `<nav class="seo-footer" aria-label="Drawing tools">${draw}</nav>` : ''}<nav class="seo-footer legal" aria-label="Help and legal"><a href="/support">Help</a><a href="/report">Report a problem</a><a href="/request">Request a feature</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Vexel Lab</span></nav></footer>`;
 }
 
 /* ---------- legal pages ---------- */

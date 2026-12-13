@@ -1,6 +1,7 @@
 from django.urls import path
 
 from editing import views
+from feedback import views as feedback_views
 
 urlpatterns = [
     path("api/health", views.health),
@@ -10,4 +11,5 @@ urlpatterns = [
     path("api/fonts", views.fonts),
     path("api/fonts/file", views.font_file),
     path("api/fonts/match", views.font_match),
+    path("api/feedback", feedback_views.feedback),
 ]
