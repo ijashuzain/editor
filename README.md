@@ -34,6 +34,25 @@ editor is growing into one site of many tools. The site root `/` is the platform
 
 Each tool has its own page: `/edit-pdf`, `/sign-pdf`, `/add-text-to-pdf`, `/add-image-to-pdf`, `/draw-on-pdf`, `/merge-pdf` and `/compress-pdf`. The copy lives in `frontend/src/seo/pages.ts`. `npm run build` prerenders every page to `dist/<slug>/index.html` with its title, description, canonical URL, Open Graph tags, WebApplication, FAQPage and HowTo structured data, and the readable how-to and FAQ, and writes `sitemap.xml` and `robots.txt`. Set `VITE_SITE_URL` at build time if the domain changes. Editor pages open the editor in their own tool (for example `/sign-pdf` opens the signature dialog).
 
+## Report, support and request pages
+
+`/report`, `/support`, `/request` and `/feedback` are one form (`frontend/src/ui/Feedback.tsx`) opened on a different kind: report a problem, get help, request a feature, other feedback. People pick the app and the tool (editor's tools come from `platform/tools.ts`), write a title and details, and can include their browser type. Every tool page links to the form with its tool already picked, and the footer links to it on every page.
+
+The form posts to `POST /api/feedback` (`backend/feedback/`), which opens a GitHub issue titled `[Bug] …`, `[Help] …`, `[Request] …` or `[Feedback] …`, labelled with the kind (`bug`, `question`, `enhancement`, `feedback`), `app: <app>`, `tool: <tool>` and `from website`. The GitHub token lives only in the server's environment. A reply email is asked for, and put in the issue, only when that app's repository is private. Spam protection: a honeypot field, a minimum fill time, size limits, a same-site Origin check, per-address and site-wide hourly limits, duplicate detection, and nginx's limit on `/api/`.
+
+The server keeps its own copy of the apps and tools in `backend/feedback/catalog.json`; `frontend/src/feedback/feedback.test.ts` fails when it differs from `platform/tools.ts`, so add a new tool to both.
+
+Settings, in `/etc/editor/backend.env`:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `GITHUB_FEEDBACK_TOKEN` | (empty: form says it is unavailable) | Fine-grained token, Issues read and write on the target repos |
+| `FEEDBACK_DEFAULT_REPO` | `ijashuzain/editor` | Where reports go when an app has no repo of its own |
+| `FEEDBACK_REPOS` | (none) | Per app, for example `mdify=owner/mdify` |
+| `FEEDBACK_EMAIL_IN_ISSUE` | `auto` | `auto`: email only in private repos. `never`: never ask |
+| `FEEDBACK_LIMIT_PER_HOUR` / `_PER_DAY` | `5` / `15` | Reports per address (per worker process) |
+| `FEEDBACK_LIMIT_SITE_PER_HOUR` | `60` | Reports from everyone together (per worker process) |
+
 ## Layout
 
 ```

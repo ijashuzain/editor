@@ -10,6 +10,7 @@ import { CompressTool, EditorTool, MergeTool, ToolShell } from './ui/Tools';
 import { PDF_HOME, toolPages } from './seo/pages';
 import { legalPages } from './seo/legal';
 import { Legal } from './ui/Legal';
+import { kindBySlug } from './feedback/catalog';
 import { setTool, startAnalytics } from './analytics';
 
 /** Old #/merge and #/compress links move to their real pages. */
@@ -20,6 +21,8 @@ if (LEGACY[location.hash]) history.replaceState(null, '', LEGACY[location.hash])
 const ImageToolView = lazy(() => import('./ui/image'));
 /** So does the whiteboard. */
 const WhiteboardView = lazy(() => import('./ui/whiteboard'));
+/** And the report / support / request form. */
+const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
 const slug = location.pathname.replace(/^\/+|\/+$/g, '');
 /** The tool this page opens, for usage counts. Empty on the home and legal pages. */
@@ -55,6 +58,13 @@ function App() {
 
   if (open) return <Editor />;
   if (slug === 'privacy' || slug === 'terms') return <Legal page={legalPages[slug]} />;
+  const feedbackKind = kindBySlug(slug);
+  if (feedbackKind)
+    return (
+      <Suspense fallback={null}>
+        <FeedbackView initial={feedbackKind.id} />
+      </Suspense>
+    );
   const page = toolPages[slug];
   if (page?.kind === 'merge') return <MergeTool page={page} />;
   if (page?.kind === 'compress') return <CompressTool page={page} />;

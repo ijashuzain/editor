@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "editing",
+    "feedback",
     "analytics",
 ]
 MIDDLEWARE = [
@@ -117,6 +118,22 @@ EDITOR_DELAY_MAX = float(os.environ.get("EDITOR_DELAY_MAX", "10"))
 
 # Tests never touch the network.
 EDITOR_FONTS_OFFLINE = os.environ.get("EDITOR_FONTS_OFFLINE", "False").lower() == "true"
+
+# Report / support / feature-request form (/api/feedback): each report becomes a GitHub
+# issue. The token is a fine-grained GitHub token with Issues read and write on the
+# repos below; it stays on the server. Without it the form says it can't send.
+FEEDBACK_GITHUB_TOKEN = os.environ.get("GITHUB_FEEDBACK_TOKEN", "")
+# Where each app's reports go: "editor=owner/repo,mdify=owner/repo". Apps not listed
+# use FEEDBACK_DEFAULT_REPO.
+FEEDBACK_DEFAULT_REPO = os.environ.get("FEEDBACK_DEFAULT_REPO", "ijashuzain/editor")
+FEEDBACK_REPOS = dict(
+    (k.strip(), v.strip()) for k, _, v in (item.partition("=") for item in env_list("FEEDBACK_REPOS")) if k.strip() and v.strip()
+)
+# "auto": a reply email is put in the issue only when that repo is private. "never": never.
+FEEDBACK_EMAIL_IN_ISSUE = os.environ.get("FEEDBACK_EMAIL_IN_ISSUE", "auto").lower()
+FEEDBACK_LIMIT_PER_HOUR = int(os.environ.get("FEEDBACK_LIMIT_PER_HOUR", "5"))
+FEEDBACK_LIMIT_PER_DAY = int(os.environ.get("FEEDBACK_LIMIT_PER_DAY", "15"))
+FEEDBACK_LIMIT_SITE_PER_HOUR = int(os.environ.get("FEEDBACK_LIMIT_SITE_PER_HOUR", "60"))
 
 LOGGING = {
     "version": 1,

@@ -11,6 +11,8 @@ import type { CompressLevel, CompressResult } from '../pdf/server';
 import { useEditor } from '../store';
 import type { ToolPageData } from '../seo/pages';
 import { applyHead, contentHtml, footerHtml } from '../seo/render';
+import { featureForPage } from '../feedback/catalog';
+import { ToolFeedbackLinks } from './FeedbackLinks';
 import { Logo, samplePdf } from './Home';
 import { AD_SLOTS, AdSlot } from './AdSlot';
 import { ProgressSteps } from './Progress';
@@ -72,6 +74,7 @@ export function ToolShell({ page, children }: { page: ToolPageData; children: Re
         <h1>{page.h1}</h1>
         <p className="lead">{page.intro}</p>
         {children}
+        <ToolFeedbackLinks feature={featureForPage(page)} />
         <section className="seo" dangerouslySetInnerHTML={{ __html: contentHtml(page) }} />
       </main>
       <div dangerouslySetInnerHTML={{ __html: footerHtml() }} />
