@@ -24,6 +24,7 @@ export const loadingNote = (
 export interface LazyViews {
   image: (page: ToolPageData) => ReactNode;
   whiteboard: () => ReactNode;
+  text: (page: ToolPageData) => ReactNode;
   /** The developer tools (JSON, Base64, URL, UUID, regex, color). */
   dev: (page: ToolPageData) => ReactNode;
   /** Report a problem, get help, request a feature, other feedback. */
@@ -46,6 +47,7 @@ export function routeElement(slug: string, views: LazyViews): ReactNode {
   if (page?.kind === 'compress') return <CompressTool page={page} />;
   if (page?.kind === 'image') return <ToolShell page={page}>{views.image(page)}</ToolShell>;
   if (page?.kind === 'whiteboard') return <ToolShell page={page}>{views.whiteboard()}</ToolShell>;
+  if (page?.kind === 'text') return <ToolShell page={page}>{views.text(page)}</ToolShell>;
   if (page?.kind === 'dev') return <ToolShell page={page}>{views.dev(page)}</ToolShell>;
   if (page) return <EditorTool page={page} />;
   if (slug === PDF_HOME.slug) return <PdfHome />;

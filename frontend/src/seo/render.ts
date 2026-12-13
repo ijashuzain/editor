@@ -27,6 +27,7 @@ const CATEGORY: Record<NonNullable<ToolPageData['group']>, string> = {
   pdf: 'BusinessApplication',
   image: 'MultimediaApplication',
   draw: 'DesignApplication',
+  text: 'UtilitiesApplication',
   dev: 'DeveloperApplication',
 };
 
@@ -191,11 +192,13 @@ export function footerHtml(): string {
   const pdf = [`<a href="/${PDF_HOME.slug}">${esc(PDF_HOME.name)}</a>`, ...pageList.filter((p) => !p.group || p.group === 'pdf').map(link)].join('');
   const image = pageList.filter((p) => p.group === 'image').map(link).join('');
   const draw = pageList.filter((p) => p.group === 'draw').map(link).join('');
+  const text = pageList.filter((p) => p.group === 'text').map(link).join('');
   const dev = pageList.filter((p) => p.group === 'dev').map(link).join('');
   return `<footer class="seo-footer-wrap"><nav class="seo-footer" aria-label="PDF tools">${pdf}</nav>${
     image ? `<nav class="seo-footer" aria-label="Image tools">${image}</nav>` : ''
   }${draw ? `<nav class="seo-footer" aria-label="Drawing tools">${draw}</nav>` : ''}${
-    dev ? `<nav class="seo-footer" aria-label="Developer tools">${dev}</nav>` : ''
+    text ? `<nav class="seo-footer" aria-label="Text tools">${text}</nav>` : ''
+  }${dev ? `<nav class="seo-footer" aria-label="Developer tools">${dev}</nav>` : ''
   }<nav class="seo-footer legal" aria-label="Help and legal"><a href="/support">Help</a><a href="/report">Report a problem</a><a href="/request">Request a feature</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Vexel Lab</span></nav></footer>`;
 }
 
