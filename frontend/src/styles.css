@@ -620,14 +620,14 @@ a.feature:hover { background: var(--hover); }
 .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
 .hub-card {
   aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-  padding: 12px; border: 1px solid var(--border); border-radius: 12px; text-align: center;
-  color: var(--text); text-decoration: none; background: var(--bg);
-  transition: background 120ms var(--ease), border-color 120ms var(--ease);
+  padding: 12px; border-radius: 12px; text-align: center;
+  color: var(--text); text-decoration: none; background: var(--surface);
+  transition: background 120ms var(--ease);
 }
-a.hub-card:hover { background: var(--hover); border-color: var(--faint); }
-.hub-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--surface); color: var(--accent); }
+a.hub-card:hover { background: var(--active); }
+.hub-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--hover); color: var(--accent); }
 .hub-card b { font-weight: 500; font-size: 13.5px; line-height: 1.3; }
-.hub-card.soon { color: var(--muted); border-style: dashed; cursor: default; }
+.hub-card.soon { color: var(--muted); opacity: 0.6; cursor: default; }
 .hub-card.soon .hub-icon { color: var(--faint); }
 .hub-card.soon b { color: var(--muted); }
 .hub.over .hub-main { outline: 2px dashed var(--accent); outline-offset: -8px; border-radius: 12px; }
