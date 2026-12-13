@@ -1,0 +1,54 @@
+name: Keep instabox awake
+
+# Development-time only. A free instabox machine pauses after 30 idle minutes;
+# this pings it every 20 minutes during working hours so the first visit after
+# a quiet spell does not wait for it to resume.
+#
+# Switch it on or off with the repository variable KEEPALIVE_ENABLED
+# (Settings > Secrets and variables > Actions > Variables): "true" pings,
+# anything else (or no variable) skips every run, and skipped runs use no
+# Actions minutes. Delete this file once development ends.
+#
+# Schedule is in UTC: 03:00-17:59 UTC is 08:30-23:29 in India.
+# Each run bills one Actions minute; this schedule is about 45 a day.
+
+on:
+  schedule:
+    - cron: "*/20 3-17 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    if: vars.KEEPALIVE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping
+        env:
+          # e.g. https://8080-<machine id>.instabox.tech/api/health
+          URL: ${{ vars.KEEPALIVE_URL }}
+          # Only for a private port: the token after ?_token= in its link.
+          TOKEN: ${{ secrets.INSTABOX_PORT_TOKEN }}
+        run: |
+          set -uo pipefail
+          [ -n "$URL" ] || { echo "Set the KEEPALIVE_URL repository variable." >&2; exit 1; }
+          auth=()
+          [ -n "$TOKEN" ] && auth=(-H "Authorization: Bearer $TOKEN")
+          code=000
+          for _ in 1 2 3; do
+            # A paused machine wakes on this request, which waits for the resume.
+            code=$(curl -s -o /tmp/body -w '%{http_code}' --max-time 90 "${auth[@]}" "$URL" || true)
+            [ "$code" = "200" ] && { echo "Awake: $URL answered 200."; exit 0; }
+            if [ "$code" = "409" ]; then
+              echo "::warning::instabox refused the wake (409): the machine is in a cooldown after its maximum run time. It will answer again when the cooldown ends."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Keep-awake ping got HTTP $code from $URL"
+          head -c 300 /tmp/body || true
+          exit 1

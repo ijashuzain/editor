@@ -82,6 +82,8 @@ deploy/push.sh root@162.35.172.32
 
 Point the domain's DNS at the VPS first, or certbot will fail and the site will serve HTTP only.
 
+The GitHub Actions Deploy workflow does the same on every push to main. The repository variable `DEPLOY_TARGET` picks the server: `interserver` (default), `instabox` or `both`. The move to instabox.sh, its keep-awake ping and the Cloudflare Worker for the domain are described in [MIGRATION.md](MIGRATION.md).
+
 ## Licence note
 
 The backend uses PyMuPDF, which is AGPL-3.0. Running it as a public service requires either publishing this project's source under the AGPL or a commercial licence from Artifex.

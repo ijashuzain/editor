@@ -1,17 +1,33 @@
 name: Deploy
 
+# Where a push to main deploys is set by the repository variable DEPLOY_TARGET:
+#   interserver (default, also when the variable is unset), instabox, or both.
+# A manual run (Actions > Deploy > Run workflow) can pick the target itself.
+# See MIGRATION.md for the move from InterServer to instabox.
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        type: choice
+        options: [default, interserver, instabox, both]
+        default: default
 
 concurrency:
   group: editor-production
   cancel-in-progress: false
 
+env:
+  TARGET: ${{ (github.event_name == 'workflow_dispatch' && inputs.target != 'default') && inputs.target || vars.DEPLOY_TARGET || 'interserver' }}
+
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      target: ${{ env.TARGET }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +56,25 @@ jobs:
           npm test
           npm run build
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy-interserver:
+    needs: build
+    if: needs.build.outputs.target == 'interserver' || needs.build.outputs.target == 'both'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+
       - name: Sync and deploy to VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -61,3 +96,52 @@ jobs:
             backend/ "$VPS_USER@$VPS_HOST:$APP_DIR/backend/"
           rsync -az --delete -e "$SSH" deploy/ "$VPS_USER@$VPS_HOST:$APP_DIR/deploy/"
           $SSH "$VPS_USER@$VPS_HOST" "bash $APP_DIR/deploy/deploy_editor.sh"
+
+  deploy-instabox:
+    needs: build
+    if: needs.build.outputs.target == 'instabox' || needs.build.outputs.target == 'both'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+
+      - name: Sync and deploy to instabox
+        env:
+          # The part after "ssh " in the line `instabox ssh-token <machine>` prints: ibssh_...@<host>
+          INSTABOX_SSH: ${{ secrets.INSTABOX_SSH }}
+          # Only needed if that line also shows "-p <port>".
+          INSTABOX_SSH_PORT: ${{ vars.INSTABOX_SSH_PORT || '22' }}
+          APP_DIR: /opt/editor/app
+        run: |
+          set -euo pipefail
+          [ -n "$INSTABOX_SSH" ] || { echo "Set the INSTABOX_SSH repository secret (see MIGRATION.md)." >&2; exit 1; }
+          DEST="$INSTABOX_SSH"
+          GATEWAY="${DEST#*@}"
+          install -m 700 -d ~/.ssh
+          ssh-keyscan -p "$INSTABOX_SSH_PORT" -H "$GATEWAY" >> ~/.ssh/known_hosts 2>/dev/null
+          SSH="ssh -p $INSTABOX_SSH_PORT -o StrictHostKeyChecking=accept-new -o ConnectTimeout=60 -o ServerAliveInterval=15"
+
+          # The first connection also wakes a machine that paused itself after
+          # 30 idle minutes, so allow a few tries while it resumes.
+          for i in 1 2 3 4; do
+            if SUDO=$($SSH "$DEST" 'if [ "$(id -u)" = 0 ]; then echo ""; else echo "sudo -n"; fi'); then break; fi
+            if [ "$i" = 4 ]; then
+              echo "Could not reach the instabox machine. Was it paused or stopped by hand, or is it in a cooldown?" >&2
+              exit 1
+            fi
+            sleep 20
+          done
+          RSYNC_PATH="${SUDO:+$SUDO }rsync"
+
+          $SSH "$DEST" "command -v rsync >/dev/null || { $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq && $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq rsync; }"
+          $SSH "$DEST" "$SUDO install -d -m 755 $APP_DIR"
+          rsync -az --delete -e "$SSH" --rsync-path="$RSYNC_PATH" frontend/dist/ "$DEST:$APP_DIR/dist/"
+          rsync -az --delete -e "$SSH" --rsync-path="$RSYNC_PATH" \
+            --exclude '.venv' --exclude '__pycache__' --exclude '.pytest_cache' --exclude 'editing/tests' \
+            backend/ "$DEST:$APP_DIR/backend/"
+          rsync -az --delete -e "$SSH" --rsync-path="$RSYNC_PATH" deploy/ "$DEST:$APP_DIR/deploy/"
+          $SSH "$DEST" "$SUDO bash $APP_DIR/deploy/instabox/deploy_instabox.sh"
