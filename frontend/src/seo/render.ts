@@ -98,7 +98,7 @@ export function contentHtml(page: ToolPageData): string {
 <ul class="seo-benefits">${page.benefits.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
 <h2>Frequently asked questions</h2>
 <div class="seo-faq">${page.faq.map(({ q, a }) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
-<h2>More ${page.group === 'image' ? 'image' : 'PDF'} tools</h2>
+<h2>More ${page.group === 'image' ? 'image tools' : page.group === 'draw' ? 'tools' : 'PDF tools'}</h2>
 <ul class="seo-related">${page.related
     .filter((r) => toolPages[r])
     .map((r) => `<li><a href="/${r}">${esc(toolPages[r].name)}</a></li>`)
@@ -108,11 +108,12 @@ export function contentHtml(page: ToolPageData): string {
 /** Site-wide links to every tool page and the legal pages, for the footer. */
 export function footerHtml(): string {
   const link = (p: ToolPageData) => `<a href="/${p.slug}">${esc(p.name)}</a>`;
-  const pdf = [`<a href="/${PDF_HOME.slug}">${esc(PDF_HOME.name)}</a>`, ...pageList.filter((p) => p.group !== 'image').map(link)].join('');
+  const pdf = [`<a href="/${PDF_HOME.slug}">${esc(PDF_HOME.name)}</a>`, ...pageList.filter((p) => !p.group || p.group === 'pdf').map(link)].join('');
   const image = pageList.filter((p) => p.group === 'image').map(link).join('');
+  const draw = pageList.filter((p) => p.group === 'draw').map(link).join('');
   return `<footer class="seo-footer-wrap"><nav class="seo-footer" aria-label="PDF tools">${pdf}</nav>${
     image ? `<nav class="seo-footer" aria-label="Image tools">${image}</nav>` : ''
-  }<nav class="seo-footer legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Vexel Lab</span></nav></footer>`;
+  }${draw ? `<nav class="seo-footer" aria-label="Drawing tools">${draw}</nav>` : ''}<nav class="seo-footer legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Vexel Lab</span></nav></footer>`;
 }
 
 /* ---------- legal pages ---------- */

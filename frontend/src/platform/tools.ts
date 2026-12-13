@@ -82,7 +82,7 @@ export const TOOLS: PlatformTool[] = [
   { id: 'meme-generator', category: 'image', name: 'Meme generator', description: 'Classic top and bottom text.', icon: Laugh, href: '/meme-generator' },
   { id: 'collage-maker', category: 'image', name: 'Collage maker', description: 'Put photos together in a grid.', icon: LayoutGrid, href: '/collage-maker' },
   { id: 'split-image', category: 'image', name: 'Split image', description: 'Cut into a grid or carousel slides.', icon: Grid3x3, href: '/split-image' },
-  { id: 'whiteboard', category: 'draw', name: 'Whiteboard', description: 'Sketch ideas and mind maps on an open canvas.', icon: Workflow, status: 'soon' },
+  { id: 'whiteboard', category: 'draw', name: 'Whiteboard', description: 'Sketch ideas and mind maps on an open canvas.', icon: Workflow, href: '/whiteboard' },
 ];
 
 export const isLive = (t: PlatformTool) => t.status !== 'soon' && !!t.href;
