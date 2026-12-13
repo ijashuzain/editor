@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Eraser, FilePlus, FileText, Highlighter, Monitor, Moon, ShieldCheck, Signature, Sun, TextCursorInput, Type, Upload } from 'lucide-react';
+import { ArrowLeft, Eraser, FilePlus, FileText, Highlighter, Monitor, Moon, ShieldCheck, Signature, Sun, TextCursorInput, Type, Upload } from 'lucide-react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { pickFile, useTheme } from '../actions';
 import { useEditor } from '../store';
 import { Toasts } from './Toasts';
 import { ToolCards } from './Tools';
-import { applyHead, footerHtml } from '../seo/render';
+import { applyHead, footerHtml, pdfHomeHead } from '../seo/render';
 
 export function Logo({ size = 22 }: { size?: number }) {
   return (
@@ -67,7 +67,24 @@ export async function samplePdf(): Promise<File> {
   return new File([await d.save()], 'Sample agreement.pdf', { type: 'application/pdf' });
 }
 
-export function Home() {
+/** Cycles the theme: system, light, dark. */
+export function ThemeButton() {
+  const [theme, setTheme] = useTheme();
+  const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
+  return (
+    <button
+      className="btn icon"
+      aria-label={`Theme: ${theme}`}
+      data-tip={`Theme: ${theme}`}
+      onClick={() => setTheme(theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system')}
+    >
+      <ThemeIcon size={16} strokeWidth={1.5} />
+    </button>
+  );
+}
+
+/** The PDF editor's home page, at /pdf. */
+export function PdfHome() {
   const open = useEditor((s) => s.open);
   const newBlank = useEditor((s) => s.newBlank);
   const saved = useEditor((s) => s.saved);
@@ -75,10 +92,8 @@ export function Home() {
   const close = useEditor((s) => s.close);
   const busy = useEditor((s) => s.busy);
   const [over, setOver] = useState(false);
-  const [theme, setTheme] = useTheme();
-  const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
 
-  useEffect(() => applyHead(null), []);
+  useEffect(() => applyHead(null, pdfHomeHead()), []);
 
   const choose = async () => {
     const files = await pickFile('application/pdf,.pdf', true);
@@ -102,19 +117,18 @@ export function Home() {
       }}
     >
       <header className="home-top">
-        <div className="brand">
+        <a className="btn" href="/">
+          <ArrowLeft size={15} strokeWidth={1.5} /> All tools
+        </a>
+        <span className="spacer" />
+        <a className="brand" href="/">
           <Logo />
           editor
-        </div>
+        </a>
         <span className="spacer" />
-        <button
-          className="btn icon"
-          aria-label={`Theme: ${theme}`}
-          data-tip={`Theme: ${theme}`}
-          onClick={() => setTheme(theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system')}
-        >
-          <ThemeIcon size={16} strokeWidth={1.5} />
-        </button>
+        <span className="home-top-end">
+          <ThemeButton />
+        </span>
       </header>
 
       <main className="home-main">

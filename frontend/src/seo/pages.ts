@@ -24,7 +24,19 @@ export interface ToolPageData {
   related: string[];
 }
 
+/** The platform home page at /, which lists every tool. */
 export const HOME = {
+  title: 'editor — Free Online Tools: Edit, Sign, Merge PDF',
+  h1: 'Simple tools for everyday work.',
+  lead: 'Free tools that run in your browser, starting with a full PDF editor. No signup, no watermark.',
+  description:
+    'Free online tools that run in your browser, starting with a full PDF editor: edit text, sign, merge and compress PDFs. No signup, no watermark.',
+};
+
+/** The PDF editor's own home page, at /pdf (it used to be the site root). */
+export const PDF_HOME = {
+  slug: 'pdf',
+  name: 'PDF editor',
   title: 'Edit PDF Online Free — Edit Text, Sign, Merge, Compress | editor',
   description:
     'Free online PDF editor. Change existing text, sign, add images, draw, merge and compress PDFs. No signup, no watermark, works on phone and desktop.',
