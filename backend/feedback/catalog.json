@@ -24,6 +24,10 @@
       "meme-generator": "Meme generator",
       "collage-maker": "Collage maker",
       "split-image": "Split image",
+      "trim-video": "Trim video",
+      "compress-video": "Compress video",
+      "video-to-gif": "Video to GIF",
+      "cut-audio": "Audio cutter",
       "whiteboard": "Whiteboard",
       "other": "Something else"
     }

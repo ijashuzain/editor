@@ -8,13 +8,16 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   AppWindow,
+  AudioLines,
   Crop,
   EyeOff,
   FileImage,
   FilePen,
+  FileVideoCamera,
   Files,
   Grid3x3,
   ImageMinus,
+  ImagePlay,
   Laugh,
   LayoutGrid,
   MapPinOff,
@@ -23,6 +26,7 @@ import {
   RefreshCw,
   RotateCw,
   Scaling,
+  Scissors,
   Shrink,
   Signature,
   SlidersHorizontal,
@@ -50,6 +54,7 @@ export interface PlatformTool {
 export const CATEGORIES: Category[] = [
   { id: 'pdf', name: 'PDF' },
   { id: 'image', name: 'Images' },
+  { id: 'media', name: 'Video and audio' },
   { id: 'draw', name: 'Draw and plan' },
 ];
 
@@ -82,6 +87,10 @@ export const TOOLS: PlatformTool[] = [
   { id: 'meme-generator', category: 'image', name: 'Meme generator', description: 'Classic top and bottom text.', icon: Laugh, href: '/meme-generator' },
   { id: 'collage-maker', category: 'image', name: 'Collage maker', description: 'Put photos together in a grid.', icon: LayoutGrid, href: '/collage-maker' },
   { id: 'split-image', category: 'image', name: 'Split image', description: 'Cut into a grid or carousel slides.', icon: Grid3x3, href: '/split-image' },
+  { id: 'trim-video', category: 'media', name: 'Trim video', description: 'Cut the start and end off a video.', icon: Scissors, href: '/trim-video' },
+  { id: 'compress-video', category: 'media', name: 'Compress video', description: 'Make videos smaller for email and chat.', icon: FileVideoCamera, href: '/compress-video' },
+  { id: 'video-to-gif', category: 'media', name: 'Video to GIF', description: 'Turn a clip into an animated GIF.', icon: ImagePlay, href: '/video-to-gif' },
+  { id: 'cut-audio', category: 'media', name: 'Audio cutter', description: 'Cut MP3, WAV and M4A, with fades.', icon: AudioLines, href: '/cut-audio' },
   { id: 'whiteboard', category: 'draw', name: 'Whiteboard', description: 'Sketch ideas and mind maps on an open canvas.', icon: Workflow, href: '/whiteboard' },
 ];
 

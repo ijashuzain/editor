@@ -85,8 +85,26 @@ describe('image pages', () => {
 
   it('are the pages nginx allows the HEIC decoder on', () => {
     const conf = readFileSync(join(__dirname, '../../../deploy/nginx/editor-csp-map.conf'), 'utf8');
-    const listed = conf.match(/\^\/\(([^)]+)\)/)![1].split('|').sort();
+    const listed = conf.match(/\$editor_script_eval[\s\S]*?\^\/\(([^)]+)\)/)![1].split('|').sort();
     const image = pageList.filter((p) => p.kind === 'image').map((p) => p.slug).sort();
     expect(listed).toEqual(image);
+  });
+});
+
+describe('video and audio pages', () => {
+  it('each open a media tool', () => {
+    const media = pageList.filter((p) => p.kind === 'media');
+    expect(media.map((p) => p.slug).sort()).toEqual(['compress-video', 'cut-audio', 'trim-video', 'video-to-gif']);
+    for (const p of media) {
+      expect(p.media, p.slug).toBeTruthy();
+      expect(p.group).toBe('media');
+    }
+  });
+
+  it('are the pages nginx lets play blob: media on', () => {
+    const conf = readFileSync(join(__dirname, '../../../deploy/nginx/editor-csp-map.conf'), 'utf8');
+    const listed = conf.match(/\$editor_media_src[\s\S]*?\^\/\(([^)]+)\)/)![1].split('|').sort();
+    const media = pageList.filter((p) => p.kind === 'media').map((p) => p.slug).sort();
+    expect(listed).toEqual(media);
   });
 });

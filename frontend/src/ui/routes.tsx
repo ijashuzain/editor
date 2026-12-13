@@ -24,6 +24,8 @@ export const loadingNote = (
 export interface LazyViews {
   image: (page: ToolPageData) => ReactNode;
   whiteboard: () => ReactNode;
+  /** Trim and compress video, video to GIF, audio cutter. */
+  media: (page: ToolPageData) => ReactNode;
   /** Report a problem, get help, request a feature, other feedback. */
   feedback: (kind: FeedbackKind) => ReactNode;
 }
@@ -43,6 +45,7 @@ export function routeElement(slug: string, views: LazyViews): ReactNode {
   if (page?.kind === 'merge') return <MergeTool page={page} />;
   if (page?.kind === 'compress') return <CompressTool page={page} />;
   if (page?.kind === 'image') return <ToolShell page={page}>{views.image(page)}</ToolShell>;
+  if (page?.kind === 'media') return <ToolShell page={page}>{views.media(page)}</ToolShell>;
   if (page?.kind === 'whiteboard') return <ToolShell page={page}>{views.whiteboard()}</ToolShell>;
   if (page) return <EditorTool page={page} />;
   if (slug === PDF_HOME.slug) return <PdfHome />;

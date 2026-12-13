@@ -27,6 +27,8 @@ useEditor.subscribe((s, prev) => {
 const ImageToolView = lazy(() => import('./ui/image'));
 /** So does the whiteboard. */
 const WhiteboardView = lazy(() => import('./ui/whiteboard'));
+/** And the video and audio tools, with their media libraries. */
+const MediaToolView = lazy(() => import('./ui/media'));
 /** And the report / support / request form. */
 const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
@@ -83,6 +85,11 @@ function App() {
     whiteboard: () => (
       <Suspense fallback={loadingNote}>
         <WhiteboardView />
+      </Suspense>
+    ),
+    media: (page) => (
+      <Suspense fallback={loadingNote}>
+        <MediaToolView page={page} />
       </Suspense>
     ),
     // The form's page (header, heading, footer) shows at once; the form follows.
