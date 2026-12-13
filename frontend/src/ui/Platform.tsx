@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { useEditor } from '../store';
 import { applyHead, footerHtml } from '../seo/render';
 import { HOME } from '../seo/pages';
@@ -10,22 +10,14 @@ import { Toasts } from './Toasts';
 
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 
-function ToolCard({ tool, featured }: { tool: PlatformTool; featured?: boolean }) {
+function ToolCard({ tool }: { tool: PlatformTool }) {
   const Icon = tool.icon;
   return (
-    <a className={`hub-card${featured ? ' featured' : ''}`} href={tool.href}>
+    <a className="hub-card" href={tool.href} title={tool.description}>
       <span className="hub-icon">
-        <Icon size={featured ? 22 : 18} strokeWidth={1.5} />
+        <Icon size={22} strokeWidth={1.5} />
       </span>
-      <span className="hub-text">
-        <b>{tool.name}</b>
-        <span>{tool.description}</span>
-      </span>
-      {featured && (
-        <span className="hub-open">
-          Open <ArrowRight size={14} strokeWidth={1.75} />
-        </span>
-      )}
+      <b>{tool.name}</b>
     </a>
   );
 }
@@ -97,12 +89,12 @@ export function PlatformHome() {
           </div>
         )}
 
-        {sections.map((s, i) => (
+        {sections.map((s) => (
           <section className="hub-section" key={s.category.id}>
             <h2 className="hub-cat">{s.category.name}</h2>
             <div className="hub-grid">
-              {s.tools.map((t, j) => (
-                <ToolCard key={t.id} tool={t} featured={i === 0 && j === 0} />
+              {s.tools.map((t) => (
+                <ToolCard key={t.id} tool={t} />
               ))}
             </div>
           </section>
@@ -113,14 +105,11 @@ export function PlatformHome() {
             <h2 className="hub-cat">Coming soon</h2>
             <div className="hub-grid">
               {soon.map((t) => (
-                <div key={t.id} className="hub-card soon" aria-disabled="true">
+                <div key={t.id} className="hub-card soon" aria-disabled="true" title={t.description}>
                   <span className="hub-icon">
-                    <t.icon size={18} strokeWidth={1.5} />
+                    <t.icon size={22} strokeWidth={1.5} />
                   </span>
-                  <span className="hub-text">
-                    <b>{t.name}</b>
-                    <span>{t.description}</span>
-                  </span>
+                  <b>{t.name}</b>
                 </div>
               ))}
             </div>
