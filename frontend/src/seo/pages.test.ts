@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { HOME, pageList, toolPages } from './pages';
 import { contentHtml, headExtraHtml, prerenderBody } from './render';
 
@@ -30,5 +32,23 @@ describe('landing pages', () => {
     expect(contentHtml(page)).toContain('<details><summary>');
     expect(prerenderBody(page)).toContain(`<h1>${page.h1}</h1>`);
     expect(contentHtml({ ...page, steps: ['<script>x</script>'] })).not.toContain('<script>x');
+  });
+});
+
+describe('image pages', () => {
+  it('each open an image tool', () => {
+    const image = pageList.filter((p) => p.kind === 'image');
+    expect(image.length).toBeGreaterThan(15);
+    for (const p of image) {
+      expect(p.image, p.slug).toBeTruthy();
+      expect(p.group).toBe('image');
+    }
+  });
+
+  it('are the pages nginx allows the HEIC decoder on', () => {
+    const conf = readFileSync(join(__dirname, '../../../deploy/nginx/editor-csp-map.conf'), 'utf8');
+    const listed = conf.match(/\^\/\(([^)]+)\)/)![1].split('|').sort();
+    const image = pageList.filter((p) => p.kind === 'image').map((p) => p.slug).sort();
+    expect(listed).toEqual(image);
   });
 });

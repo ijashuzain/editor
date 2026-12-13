@@ -5,7 +5,30 @@
 // first category is shown wider as the featured tool.
 
 import type { LucideIcon } from 'lucide-react';
-import { FilePen, Files, Images, Minimize2, Signature, Workflow } from 'lucide-react';
+import {
+  AppWindow,
+  Crop,
+  EyeOff,
+  FileImage,
+  FilePen,
+  Files,
+  Grid3x3,
+  ImageMinus,
+  Laugh,
+  LayoutGrid,
+  MapPinOff,
+  Minimize2,
+  Pipette,
+  RefreshCw,
+  RotateCw,
+  Scaling,
+  Shrink,
+  Signature,
+  SlidersHorizontal,
+  SquareRoundCorner,
+  Stamp,
+  Workflow,
+} from 'lucide-react';
 
 export interface Category {
   id: string;
@@ -41,7 +64,23 @@ export const TOOLS: PlatformTool[] = [
   { id: 'sign-pdf', category: 'pdf', name: 'Sign PDF', description: 'Draw, type or upload your signature.', icon: Signature, href: '/sign-pdf' },
   { id: 'merge-pdf', category: 'pdf', name: 'Merge PDF', description: 'Combine several PDFs into one, in any order.', icon: Files, href: '/merge-pdf' },
   { id: 'compress-pdf', category: 'pdf', name: 'Compress PDF', description: 'Shrink a PDF for email and upload limits.', icon: Minimize2, href: '/compress-pdf' },
-  { id: 'image-tools', category: 'image', name: 'Image tools', description: 'Resize, compress and convert images.', icon: Images, status: 'soon' },
+  { id: 'resize-image', category: 'image', name: 'Resize image', description: 'Set a new size in pixels or percent, for one image or many.', icon: Scaling, href: '/resize-image' },
+  { id: 'compress-image', category: 'image', name: 'Compress image', description: 'Make JPG, PNG and WebP files much smaller.', icon: Shrink, href: '/compress-image' },
+  { id: 'convert-image', category: 'image', name: 'Convert image', description: 'JPG, PNG, WebP, AVIF and ICO. Opens HEIC and SVG.', icon: RefreshCw, href: '/convert-image' },
+  { id: 'crop-image', category: 'image', name: 'Crop image', description: 'Cut to a square, 16:9 or any shape.', icon: Crop, href: '/crop-image' },
+  { id: 'remove-background', category: 'image', name: 'Remove background', description: 'Cut out the subject automatically.', icon: ImageMinus, href: '/remove-background' },
+  { id: 'rotate-image', category: 'image', name: 'Rotate image', description: 'Turn, flip or straighten photos.', icon: RotateCw, href: '/rotate-image' },
+  { id: 'watermark-image', category: 'image', name: 'Add watermark', description: 'Put your name or logo on many photos.', icon: Stamp, href: '/watermark-image' },
+  { id: 'blur-image', category: 'image', name: 'Blur image', description: 'Hide faces and private details.', icon: EyeOff, href: '/blur-image' },
+  { id: 'photo-filters', category: 'image', name: 'Photo filters', description: 'Brightness, contrast, colors and looks.', icon: SlidersHorizontal, href: '/photo-filters' },
+  { id: 'remove-exif', category: 'image', name: 'Remove metadata', description: 'Strip GPS location and camera data.', icon: MapPinOff, href: '/remove-exif' },
+  { id: 'image-to-pdf', category: 'image', name: 'Image to PDF', description: 'Turn photos and scans into one PDF.', icon: FileImage, href: '/image-to-pdf' },
+  { id: 'round-corners', category: 'image', name: 'Round corners', description: 'Rounded corners, circles and borders.', icon: SquareRoundCorner, href: '/round-corners' },
+  { id: 'color-picker', category: 'image', name: 'Color picker', description: 'Get HEX and RGB codes from any image.', icon: Pipette, href: '/color-picker' },
+  { id: 'favicon-generator', category: 'image', name: 'Favicon generator', description: 'Every website icon from one logo.', icon: AppWindow, href: '/favicon-generator' },
+  { id: 'meme-generator', category: 'image', name: 'Meme generator', description: 'Classic top and bottom text.', icon: Laugh, href: '/meme-generator' },
+  { id: 'collage-maker', category: 'image', name: 'Collage maker', description: 'Put photos together in a grid.', icon: LayoutGrid, href: '/collage-maker' },
+  { id: 'split-image', category: 'image', name: 'Split image', description: 'Cut into a grid or carousel slides.', icon: Grid3x3, href: '/split-image' },
   { id: 'whiteboard', category: 'draw', name: 'Whiteboard', description: 'Sketch ideas and mind maps on an open canvas.', icon: Workflow, status: 'soon' },
 ];
 

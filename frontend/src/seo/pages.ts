@@ -5,13 +5,22 @@
 export const SITE_URL = ((import.meta.env?.VITE_SITE_URL as string | undefined) ?? 'https://editor.is-live.dev').replace(/\/$/, '');
 export const BRAND = 'editor';
 
+import { imageToolPages } from './imagePages';
+import type { ImageToolId } from './imagePages';
+
 export type StartTool = 'edit-text' | 'text' | 'signature' | 'image' | 'ink';
 
 export interface ToolPageData {
   slug: string;
   /** What the page hosts: the editor (opened in a given tool), or one of the file tools. */
-  kind: 'editor' | 'merge' | 'compress';
+  kind: 'editor' | 'merge' | 'compress' | 'image';
   tool?: StartTool;
+  /** For image pages: which image tool the page opens. */
+  image?: ImageToolId;
+  /** For the converter pages: the format chosen when the page opens. */
+  convertTo?: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'ico';
+  /** Which family the page belongs to, for its "More … tools" links. Defaults to pdf. */
+  group?: 'pdf' | 'image';
   /** Short name for links and navigation. */
   name: string;
   title: string;
@@ -284,5 +293,7 @@ export const toolPages: Record<string, ToolPageData> = {
     related: ['merge-pdf', 'edit-pdf', 'add-image-to-pdf'],
   },
 };
+
+Object.assign(toolPages, imageToolPages);
 
 export const pageList = Object.values(toolPages);

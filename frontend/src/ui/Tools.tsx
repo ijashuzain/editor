@@ -51,7 +51,7 @@ async function inspect(file: File): Promise<PdfFile> {
 }
 
 /** A tool landing page: the tool first, then the how-to and FAQ that search engines index. */
-function ToolShell({ page, children }: { page: ToolPageData; children: ReactNode }) {
+export function ToolShell({ page, children }: { page: ToolPageData; children: ReactNode }) {
   useEffect(() => applyHead(page), [page]);
   return (
     <div className="home tool">
@@ -97,10 +97,22 @@ export function EditorTool({ page }: { page: ToolPageData }) {
   );
 }
 
-function DropZone({ multiple, label, onFiles }: { multiple: boolean; label: string; onFiles: (f: File[]) => void }) {
+export function DropZone({
+  multiple,
+  label,
+  onFiles,
+  accept = 'application/pdf,.pdf',
+  hint = 'or click to choose',
+}: {
+  multiple: boolean;
+  label: string;
+  onFiles: (f: File[]) => void;
+  accept?: string;
+  hint?: string;
+}) {
   const [over, setOver] = useState(false);
   const choose = async () => {
-    const files = await pickFile('application/pdf,.pdf', multiple);
+    const files = await pickFile(accept, multiple);
     if (files.length) onFiles(files);
   };
   return (
@@ -124,7 +136,7 @@ function DropZone({ multiple, label, onFiles }: { multiple: boolean; label: stri
     >
       <Upload className="drop-icon" size={32} strokeWidth={1.25} />
       <strong>{label}</strong>
-      <p>or click to choose</p>
+      <p>{hint}</p>
     </div>
   );
 }

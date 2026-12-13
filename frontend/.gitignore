@@ -3,3 +3,4 @@ dist
 *.local
 public/pdfjs
 .ssr
+public/models
