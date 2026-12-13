@@ -16,6 +16,7 @@ describe('prerendered pages', () => {
       await act(async () => root.render(<>{routeElement(r.slug, {
               image: () => loadingNote,
               whiteboard: () => loadingNote,
+              text: () => loadingNote,
               feedback: (kind) => <FeedbackShell kind={kind} />,
             })}</>));
       expect(el.innerHTML, `/${r.slug}`).toBe(r.body);
