@@ -27,6 +27,8 @@ useEditor.subscribe((s, prev) => {
 const ImageToolView = lazy(() => import('./ui/image'));
 /** So does the whiteboard. */
 const WhiteboardView = lazy(() => import('./ui/whiteboard'));
+/** The developer tools too. */
+const DevToolView = lazy(() => import('./ui/dev'));
 /** And the report / support / request form. */
 const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
@@ -83,6 +85,11 @@ function App() {
     whiteboard: () => (
       <Suspense fallback={loadingNote}>
         <WhiteboardView />
+      </Suspense>
+    ),
+    dev: (page) => (
+      <Suspense fallback={loadingNote}>
+        <DevToolView page={page} />
       </Suspense>
     ),
     // The form's page (header, heading, footer) shows at once; the form follows.

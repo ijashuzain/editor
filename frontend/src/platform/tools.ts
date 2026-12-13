@@ -8,6 +8,12 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   AppWindow,
+  Binary,
+  Braces,
+  Fingerprint,
+  Link,
+  Palette,
+  Regex,
   Crop,
   EyeOff,
   FileImage,
@@ -51,6 +57,7 @@ export const CATEGORIES: Category[] = [
   { id: 'pdf', name: 'PDF' },
   { id: 'image', name: 'Images' },
   { id: 'draw', name: 'Draw and plan' },
+  { id: 'dev', name: 'Developer' },
 ];
 
 export const TOOLS: PlatformTool[] = [
@@ -83,6 +90,12 @@ export const TOOLS: PlatformTool[] = [
   { id: 'collage-maker', category: 'image', name: 'Collage maker', description: 'Put photos together in a grid.', icon: LayoutGrid, href: '/collage-maker' },
   { id: 'split-image', category: 'image', name: 'Split image', description: 'Cut into a grid or carousel slides.', icon: Grid3x3, href: '/split-image' },
   { id: 'whiteboard', category: 'draw', name: 'Whiteboard', description: 'Sketch ideas and mind maps on an open canvas.', icon: Workflow, href: '/whiteboard' },
+  { id: 'json-formatter', category: 'dev', name: 'JSON formatter', description: 'Format, validate and minify JSON.', icon: Braces, href: '/json-formatter' },
+  { id: 'base64', category: 'dev', name: 'Base64', description: 'Encode and decode text and files.', icon: Binary, href: '/base64' },
+  { id: 'url-encode', category: 'dev', name: 'URL encode', description: 'Percent-encode and decode URLs.', icon: Link, href: '/url-encode' },
+  { id: 'uuid-generator', category: 'dev', name: 'UUID generator', description: 'Random v4 and sortable v7 ids.', icon: Fingerprint, href: '/uuid-generator' },
+  { id: 'regex-tester', category: 'dev', name: 'Regex tester', description: 'Test patterns with live matches.', icon: Regex, href: '/regex-tester' },
+  { id: 'color-converter', category: 'dev', name: 'Color converter', description: 'HEX, RGB, HSL, OKLCH and contrast.', icon: Palette, href: '/color-converter' },
 ];
 
 export const isLive = (t: PlatformTool) => t.status !== 'soon' && !!t.href;
