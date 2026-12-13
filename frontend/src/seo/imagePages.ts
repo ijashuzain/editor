@@ -86,6 +86,7 @@ const pages: Record<string, Page> = {
     intro: 'Shrink photos for email, websites and upload limits. Pick a quality, compress many images at once and see how much smaller each one gets.',
     steps: ['Drop your images here or choose files.', 'Pick a quality and, if you like, a smaller size.', 'Select Compress to download the smaller images.'],
     benefits: ['Shows the size before and after for every image', 'Picks JPG or WebP for each image, or keeps the format', 'Never makes a file bigger: already small images are kept', 'Nothing is uploaded'],
+    extra: ['compress-pdf'],
     faq: [
       { q: 'How much smaller will my images get?', a: 'Phone photos usually shrink by 60 to 90 percent at quality 75, especially when you also limit the largest side to 1920 or 2560 pixels.' },
       { q: 'Can I compress PNG files?', a: 'Yes. With “Best for each”, PNGs without transparency become JPGs and PNGs with transparency become WebP, which are much smaller. PNG itself is lossless, so keeping PNG only helps when you also make the image smaller in size.' },
@@ -293,7 +294,7 @@ const pages: Record<string, Page> = {
       { q: 'Which images can I use?', a: FORMATS_A },
       PRIVATE,
     ],
-    extra: ['merge-pdf'],
+    extra: ['merge-pdf', 'compress-pdf'],
   },
   'round-corners': {
     image: 'round',

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Eraser, FilePlus, FileText, Highlighter, Monitor, Moon, ShieldCheck, Signature, Sun, TextCursorInput, Type, Upload } from 'lucide-react';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { pickFile, useTheme } from '../actions';
 import { useEditor } from '../store';
 import { Toasts } from './Toasts';
@@ -27,6 +26,7 @@ const FEATURES = [
 ];
 
 export async function samplePdf(): Promise<File> {
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
   const d = await PDFDocument.create();
   const bold = await d.embedFont(StandardFonts.HelveticaBold);
   const reg = await d.embedFont(StandardFonts.Helvetica);

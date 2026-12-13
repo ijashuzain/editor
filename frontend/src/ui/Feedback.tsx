@@ -2,11 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Bug, CircleCheck, Lightbulb, LifeBuoy, MessageSquare } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { APPS, KINDS, appById, featuresOf, kindById } from '../feedback/catalog';
-import type { FeedbackKind, FeedbackType } from '../feedback/catalog';
+import type { FeedbackType } from '../feedback/catalog';
 import { loadFeedbackConfig, sendFeedback } from '../feedback/api';
 import type { FeedbackConfig } from '../feedback/api';
-import { BRAND, SITE_URL } from '../seo/pages';
-import { applyHead, footerHtml } from '../seo/render';
+import { applyHead, feedbackHead, footerHtml } from '../seo/render';
 import { Logo } from './Home';
 import './feedback.css';
 
@@ -18,15 +17,6 @@ const TITLE_MIN = 6;
 const TITLE_MAX = 120;
 const TEXT_MIN = 20;
 const TEXT_MAX = 5000;
-
-function headFor(kind: FeedbackKind) {
-  return {
-    title: `${kind.h1} | ${BRAND}`,
-    description: kind.lead,
-    canonical: `${SITE_URL}/${kind.slug}`,
-    jsonLd: [],
-  };
-}
 
 /** The page someone came from on this site, for "Page:" in the report. */
 function cameFrom(params: URLSearchParams): string {
@@ -62,7 +52,7 @@ export function Feedback({ initial }: { initial: FeedbackType }) {
   const page = useMemo(() => cameFrom(params), [params]);
 
   const k = kindById(kind)!;
-  useEffect(() => applyHead(null, headFor(k)), [k]);
+  useEffect(() => applyHead(null, feedbackHead(k)), [k]);
   useEffect(() => {
     loadFeedbackConfig().then(setConfig);
   }, []);

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { displaySize, moveBy, uid } from './model/geometry';
 import type { EditObj, ImageObj } from './model/types';
-import { exportPdf } from './pdf/export';
 import { ServerError, checkServer, prepareOnServer, replaceOnServer, serverTexts, toServerEdits } from './pdf/server';
 import { track } from './analytics';
 import { useEditor } from './store';
@@ -91,6 +90,8 @@ export function saveBytes(name: string, bytes: Uint8Array | Blob, type = 'applic
  */
 async function buildPdf(onStep: (id: 'server') => void = () => {}): Promise<{ bytes: Uint8Array; notes: string[] }> {
   const s = useEditor.getState();
+  // pdf-lib and fontkit are large; load them only when a PDF is built.
+  const { exportPdf, firstBaseline } = await import('./pdf/export');
   const texts = serverTexts(s.doc);
   const local = async (reason?: string) => {
     const { bytes, warnings } = await exportPdf(s.sources, s.doc, s.fileName);
@@ -114,7 +115,7 @@ async function buildPdf(onStep: (id: 'server') => void = () => {}): Promise<{ by
 
   onStep('server');
   try {
-    const { bytes, notes } = await replaceOnServer(partial.bytes, toServerEdits(s.doc, texts));
+    const { bytes, notes } = await replaceOnServer(partial.bytes, toServerEdits(s.doc, texts, firstBaseline));
     const fontNotes = [...new Set(notes.map((n) => n.note).filter((n): n is string => !!n && n !== 'Text removed.'))];
     return { bytes, notes: [...fontNotes, ...partial.warnings] };
   } catch (e) {

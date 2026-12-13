@@ -3,7 +3,6 @@ import { track } from './analytics';
 import { del, get, set } from 'idb-keyval';
 import { moveBy, uid } from './model/geometry';
 import type { Align, DocState, EditObj, FontFamily, PageRef, Source, Tool } from './model/types';
-import { closeDoc, getDoc, pageInfos } from './pdf/pdfjs';
 import { checkServer } from './pdf/server';
 import type { ServerLimits } from './pdf/server';
 import type { StartTool } from './seo/pages';
@@ -143,10 +142,17 @@ function isPdf(bytes: Uint8Array) {
   return head.includes('%PDF-');
 }
 
+/** pdf.js is large, so it is loaded the first time a PDF is opened. */
+const pdfjs = () => import('./pdf/pdfjs');
+const closeDocs = (ids: string[]) => {
+  if (ids.length) void pdfjs().then(({ closeDoc }) => ids.forEach(closeDoc));
+};
+
 async function readSource(file: File): Promise<{ source: Source; pages: PageRef[] }> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!isPdf(bytes)) throw new Error(`${file.name} is not a PDF.`);
   const source: Source = { id: uid(), name: file.name, bytes };
+  const { getDoc, pageInfos } = await pdfjs();
   const doc = await getDoc(source.id, bytes);
   const infos = await pageInfos(doc);
   const pages = infos.map((p, index) => ({
@@ -205,7 +211,7 @@ export const useEditor = create<EditorState>((setState, getState) => {
       try {
         const results = [];
         for (const f of pdfs) results.push(await readSource(f));
-        getState().sources.forEach((s) => closeDoc(s.id));
+        closeDocs(getState().sources.map((s) => s.id));
         setState({
           ...FRESH,
           fileName: baseName(pdfs[0].name),
@@ -246,7 +252,7 @@ export const useEditor = create<EditorState>((setState, getState) => {
     },
 
     close() {
-      getState().sources.forEach((s) => closeDoc(s.id));
+      closeDocs(getState().sources.map((s) => s.id));
       setState({ ...FRESH, fileName: '', sources: [], doc: EMPTY, activePage: null, saved: null });
       clearTimeout(saveTimer);
       del(SESSION_KEY).catch(() => {});

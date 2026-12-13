@@ -27,6 +27,8 @@ export interface ToolPageData {
   title: string;
   description: string;
   h1: string;
+  /** Heading of the how-to steps, when "How to " + the h1 doesn't read well. */
+  howTo?: string;
   intro: string;
   steps: string[];
   benefits: string[];
@@ -36,11 +38,11 @@ export interface ToolPageData {
 
 /** The platform home page at /, which lists every tool. */
 export const HOME = {
-  title: 'editor — Free Online Tools: Edit, Sign, Merge PDF',
+  title: 'Free Online PDF, Image and Whiteboard Tools | editor',
   h1: 'Simple tools for everyday work.',
-  lead: 'Free tools that run in your browser, starting with a full PDF editor. No signup, no watermark.',
+  lead: 'Free PDF, image and drawing tools that run in your browser. No signup, no watermark.',
   description:
-    'Free online tools that run in your browser, starting with a full PDF editor: edit text, sign, merge and compress PDFs. No signup, no watermark.',
+    'Free tools in your browser: edit, sign, merge and compress PDFs; resize, convert and compress images; remove backgrounds; draw on a whiteboard. No signup.',
 };
 
 /** The PDF editor's own home page, at /pdf (it used to be the site root). */
@@ -60,11 +62,11 @@ export const toolPages: Record<string, ToolPageData> = {
     slug: 'edit-pdf',
     kind: 'editor',
     tool: 'edit-text',
-    name: 'Edit PDF',
-    title: 'Edit PDF Online Free — Change Text, No Signup | editor',
+    name: 'Edit PDF text',
+    title: 'Edit PDF Text Online Free — Change Words in a PDF | editor',
     description:
-      'Edit PDF files free in your browser. Change existing text, add text, images, signatures and shapes. No signup, no watermark.',
-    h1: 'Edit PDF online for free',
+      'Change the existing text in a PDF: click a line and type, keeping the original font where possible. Free, no signup, no watermark.',
+    h1: 'Edit the text in a PDF',
     intro:
       'Click any line in your PDF and type to change it, or add text, images, signatures and drawings. No account, no watermark, and nothing to install.',
     steps: [
@@ -206,7 +208,7 @@ export const toolPages: Record<string, ToolPageData> = {
       },
       { q: 'Are my images uploaded?', a: 'No. Images and the PDF are combined in your browser.' },
     ],
-    related: ['edit-pdf', 'sign-pdf', 'add-text-to-pdf', 'compress-pdf'],
+    related: ['edit-pdf', 'sign-pdf', 'add-text-to-pdf', 'compress-pdf', 'resize-image'],
   },
 
   'draw-on-pdf': {
@@ -261,7 +263,7 @@ export const toolPages: Record<string, ToolPageData> = {
       { q: 'Can I change the order of pages too?', a: 'Yes. Choose Merge and edit to open the combined file in the editor, where you can drag, rotate and delete individual pages.' },
       { q: 'Can I merge password-protected PDFs?', a: 'Not yet. Remove the password first.' },
     ],
-    related: ['compress-pdf', 'edit-pdf', 'sign-pdf'],
+    related: ['compress-pdf', 'edit-pdf', 'sign-pdf', 'image-to-pdf'],
   },
 
   'compress-pdf': {
@@ -291,7 +293,7 @@ export const toolPages: Record<string, ToolPageData> = {
       },
       { q: 'Is there a size limit?', a: 'Yes. Compression works on PDFs up to 30 MB and 100 pages.' },
     ],
-    related: ['merge-pdf', 'edit-pdf', 'add-image-to-pdf'],
+    related: ['merge-pdf', 'edit-pdf', 'add-image-to-pdf', 'compress-image'],
   },
 };
 

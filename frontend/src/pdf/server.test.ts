@@ -41,12 +41,12 @@ describe('server routing', () => {
 
   it('maps page, baseline, removal box and font choice', () => {
     const t = text({ source });
-    const [e] = toServerEdits(state([t]), [t]);
+    const [e] = toServerEdits(state([t]), [t], firstBaseline);
     expect(e.page).toBe(1);
     expect(e.baseline).toBeCloseTo(90 + firstBaseline(t));
     expect(e.remove).toEqual({ x: 50, y: 89, w: 120, h: 14, base: 100, size: 12 });
     expect(e.keepFont).toBe(true);
-    const [bolded] = toServerEdits(state([t]), [{ ...t, bold: true }]);
+    const [bolded] = toServerEdits(state([t]), [{ ...t, bold: true }], firstBaseline);
     expect(bolded.keepFont).toBe(false);
   });
 

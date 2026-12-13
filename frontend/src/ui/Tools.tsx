@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, CircleCheck, Download, FilePlus, FileText, Minimize2, PenLine, Plus, ShieldCheck, Upload, X } from 'lucide-react';
-import { PDFDocument } from 'pdf-lib';
 import { pickFile, saveBytes } from '../actions';
 import { track } from '../analytics';
 import { uid } from '../model/geometry';
-import { closeDoc, getDoc, renderInto } from '../pdf/pdfjs';
 import { ServerError, compressOnServer, prepareOnServer } from '../pdf/server';
 import type { CompressLevel, CompressResult } from '../pdf/server';
 import { useEditor } from '../store';
@@ -39,6 +37,7 @@ interface PdfFile {
 /** Read a PDF's page count and a small picture of its first page. */
 async function inspect(file: File): Promise<PdfFile> {
   const id = uid();
+  const { closeDoc, getDoc, renderInto } = await import('../pdf/pdfjs');
   try {
     const doc = await getDoc(id, new Uint8Array(await file.arrayBuffer()));
     const page = await doc.getPage(1);
@@ -189,6 +188,7 @@ export function MergeTool({ page }: { page: ToolPageData }) {
     setProgress(stepsAt(labels, 0));
     const held = prepareOnServer();
     try {
+      const { PDFDocument } = await import('pdf-lib');
       const out = await PDFDocument.create();
       const loaded = [];
       for (const f of files) loaded.push(await PDFDocument.load(new Uint8Array(await f.file.arrayBuffer())));
