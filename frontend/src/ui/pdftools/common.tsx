@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { CircleCheck, Download } from 'lucide-react';
+import { CircleCheck, Download, FileText } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { saveBytes } from '../../actions';
 import { track } from '../../analytics';
@@ -12,6 +12,7 @@ import { closeDoc, getDoc, pdfjs } from '../../pdf/pdfjs';
 import { useEditor } from '../../store';
 import { zip } from '../../image/zip';
 import { DropZone } from '../Tools';
+import { samplePdf } from '../Home';
 import { AD_SLOTS, AdSlot } from '../AdSlot';
 import { Privacy } from '../image/Shell';
 import { loadPdf } from '../../pdftools/ops';
@@ -81,6 +82,11 @@ export function PdfDrop({ label, onFiles, loading }: { label: string; onFiles: (
   return (
     <>
       <DropZone multiple={false} label={label} onFiles={onFiles} />
+      <div className="home-row">
+        <button className="btn outline" disabled={loading} onClick={async () => onFiles([await samplePdf()])}>
+          <FileText size={15} strokeWidth={1.5} /> Try it on a sample
+        </button>
+      </div>
       {loading && (
         <p className="busy tool-note">
           <span className="spin" /> Opening…
