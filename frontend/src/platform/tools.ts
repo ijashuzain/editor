@@ -1,8 +1,9 @@
 // The tools listed on the platform home page (/). Adding a tool is one entry here:
 // give it a category, a name, a one-line description and an icon, then either an
 // `href` (live) or `status: 'soon'` (shown greyed out, not a link). Live tools are
-// shown in the order they appear, grouped by category; the first live tool in the
-// first category is shown wider as the featured tool.
+// shown in the order they appear, grouped by category, each as a square tile with
+// its icon and name. The description is the tile's hover text and is used on the
+// tool's own page.
 
 import type { LucideIcon } from 'lucide-react';
 import {

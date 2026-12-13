@@ -142,7 +142,7 @@ export function prerenderBody(page: ToolPageData | null): string {
       .map(
         (s) =>
           `<section class="hub-section"><h2 class="hub-cat">${esc(s.category.name)}</h2><div class="hub-grid">${s.tools
-            .map((t) => `<a class="hub-card" href="${esc(t.href!)}"><b>${esc(t.name)}</b><span>${esc(t.description)}</span></a>`)
+            .map((t) => `<a class="hub-card" href="${esc(t.href!)}" title="${esc(t.description)}"><b>${esc(t.name)}</b></a>`)
             .join('')}</div></section>`,
       )
       .join('');
