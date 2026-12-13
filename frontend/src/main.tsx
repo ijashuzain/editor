@@ -17,6 +17,8 @@ if (LEGACY[location.hash]) history.replaceState(null, '', LEGACY[location.hash])
 
 /** The image tools load on their own pages only. */
 const ImageToolView = lazy(() => import('./ui/image'));
+/** So does the whiteboard. */
+const WhiteboardView = lazy(() => import('./ui/whiteboard'));
 
 const slug = location.pathname.replace(/^\/+|\/+$/g, '');
 
@@ -61,6 +63,20 @@ function App() {
           }
         >
           <ImageToolView page={page} />
+        </Suspense>
+      </ToolShell>
+    );
+  if (page?.kind === 'whiteboard')
+    return (
+      <ToolShell page={page}>
+        <Suspense
+          fallback={
+            <p className="busy tool-note">
+              <span className="spin" /> Loading…
+            </p>
+          }
+        >
+          <WhiteboardView />
         </Suspense>
       </ToolShell>
     );

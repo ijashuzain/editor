@@ -353,6 +353,7 @@ const pages: Record<string, Page> = {
     steps: ['Drop two or more photos here.', 'Pick a layout, spacing and background, and put photos in order.', 'Select Download collage.'],
     benefits: ['Grid, side by side and stacked layouts', 'Spacing, rounded tiles and any background color', 'Up to 4000 pixels wide', 'Nothing is uploaded'],
     faq: [{ q: 'How many photos can I use?', a: 'As many as you like. Grids look best with up to about 25 photos.' }, PRIVATE, FREE],
+    extra: ['whiteboard'],
   },
   'split-image': {
     image: 'split',
