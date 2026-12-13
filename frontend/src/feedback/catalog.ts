@@ -110,9 +110,10 @@ export const featuresOf = (app: FeedbackApp) => app.groups.flatMap((g) => g.feat
 export function featureForPage(page: ToolPageData, pages: ToolPageData[] = pageList): string {
   const direct = TOOLS.find((t) => t.href === `/${page.slug}`);
   if (direct) return direct.id;
-  if (page.kind === 'image' && page.image) {
-    // Converter presets (/heic-to-jpg …) belong to the tool page that shares their image tool.
-    const owner = pages.find((p) => p.image === page.image && TOOLS.some((t) => t.href === `/${p.slug}`));
+  if ((page.kind === 'image' && page.image) || (page.kind === 'pdftool' && page.pdfTool)) {
+    // Presets (/heic-to-jpg, /pdf-to-jpg …) belong to the tool page that opens the same tool.
+    const same = (p: ToolPageData) => (page.kind === 'image' ? p.image === page.image : p.pdfTool === page.pdfTool);
+    const owner = pages.find((p) => p.kind === page.kind && same(p) && TOOLS.some((t) => t.href === `/${p.slug}`));
     const tool = owner && TOOLS.find((t) => t.href === `/${owner.slug}`);
     if (tool) return tool.id;
   }
