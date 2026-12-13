@@ -46,6 +46,9 @@ export const legalPages: Record<'privacy' | 'terms', LegalPage> = {
 <h2>What our servers log</h2>
 <p>Like most websites, our web server records requests: IP address, time, page or API address, response size and browser type. We use these logs to keep the service secure and to limit abuse, and they are deleted after 14 days. Traffic passes through Cloudflare, which protects and speeds up the site.</p>
 
+<h2>Usage counts</h2>
+<p>To see which tools people use, the site counts page views, files loaded, downloads and errors. Each count records only the page and tool, the referring website’s domain, a rough device type (phone, tablet or computer) and the country Cloudflare reports. It never includes your files, file names, text or anything you type, and it sets no cookies. To count each visitor once a day, your IP address and browser type are turned into a one-way code with a random value that changes daily; the IP address itself is not stored, and the codes are deleted the next day. If your browser sends Do Not Track or Global Privacy Control, nothing is counted.</p>
+
 <h2>Fonts</h2>
 <p>When you use Google Fonts in the editor, your browser loads them from Google’s font servers, and our server downloads font files from Google. Google receives your IP address when your browser loads a font. See <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</p>
 

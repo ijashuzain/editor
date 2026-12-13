@@ -11,6 +11,7 @@ import { PDF_HOME, toolPages } from './seo/pages';
 import { legalPages } from './seo/legal';
 import { Legal } from './ui/Legal';
 import { kindBySlug } from './feedback/catalog';
+import { setTool, startAnalytics } from './analytics';
 
 /** Old #/merge and #/compress links move to their real pages. */
 const LEGACY: Record<string, string> = { '#/merge': '/merge-pdf', '#/compress': '/compress-pdf' };
@@ -24,6 +25,9 @@ const WhiteboardView = lazy(() => import('./ui/whiteboard'));
 const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
 const slug = location.pathname.replace(/^\/+|\/+$/g, '');
+/** The tool this page opens, for usage counts. Empty on the home and legal pages. */
+const pageTool = toolPages[slug] || slug === PDF_HOME.slug ? slug : '';
+startAnalytics(pageTool);
 
 function App() {
   const open = useEditor((s) => s.doc.pages.length > 0);
@@ -48,6 +52,8 @@ function App() {
 
   useEffect(() => {
     document.body.classList.toggle('editing', open);
+    // A PDF dropped on the home page opens the PDF editor; count what follows there.
+    setTool(open && !pageTool ? PDF_HOME.slug : pageTool);
   }, [open]);
 
   if (open) return <Editor />;

@@ -3,6 +3,7 @@ import { displaySize, moveBy, uid } from './model/geometry';
 import type { EditObj, ImageObj } from './model/types';
 import { exportPdf } from './pdf/export';
 import { ServerError, checkServer, prepareOnServer, replaceOnServer, serverTexts, toServerEdits } from './pdf/server';
+import { track } from './analytics';
 import { useEditor } from './store';
 import type { ProgressStep } from './store';
 
@@ -71,6 +72,7 @@ export async function download() {
 
 /** Hand a file to the browser's download. */
 export function saveBytes(name: string, bytes: Uint8Array | Blob, type = 'application/pdf') {
+  track('export');
   const url = URL.createObjectURL(bytes instanceof Blob ? bytes : new Blob([bytes], { type }));
   const a = document.createElement('a');
   a.href = url;
@@ -195,7 +197,10 @@ export function pickFile(accept: string, multiple = false): Promise<File[]> {
     input.type = 'file';
     input.accept = accept;
     input.multiple = multiple;
-    input.onchange = () => resolve(input.files ? [...input.files] : []);
+    input.onchange = () => {
+      if (input.files?.length) track('file');
+      resolve(input.files ? [...input.files] : []);
+    };
     input.click();
   });
 }

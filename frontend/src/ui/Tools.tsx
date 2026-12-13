@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, CircleCheck, Download, FilePlus, FileText, Minimize2, PenLine, Plus, ShieldCheck, Upload, X } from 'lucide-react';
 import { PDFDocument } from 'pdf-lib';
 import { pickFile, saveBytes } from '../actions';
+import { track } from '../analytics';
 import { uid } from '../model/geometry';
 import { closeDoc, getDoc, renderInto } from '../pdf/pdfjs';
 import { ServerError, compressOnServer, prepareOnServer } from '../pdf/server';
@@ -367,6 +368,7 @@ export function CompressTool({ page }: { page: ToolPageData }) {
       setResult(r);
     } catch (e) {
       setError(e instanceof ServerError ? e.message : 'Compression failed.');
+      track('error');
     } finally {
       setBusy(false);
     }
