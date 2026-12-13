@@ -24,6 +24,8 @@ export const loadingNote = (
 export interface LazyViews {
   image: (page: ToolPageData) => ReactNode;
   whiteboard: () => ReactNode;
+  /** Split, rotate, reorder, PDF to image, page numbers, watermark. */
+  pdftool: (page: ToolPageData) => ReactNode;
   text: (page: ToolPageData) => ReactNode;
   /** The developer tools (JSON, Base64, URL, UUID, regex, color). */
   dev: (page: ToolPageData) => ReactNode;
@@ -46,6 +48,7 @@ export function routeElement(slug: string, views: LazyViews): ReactNode {
   if (page?.kind === 'merge') return <MergeTool page={page} />;
   if (page?.kind === 'compress') return <CompressTool page={page} />;
   if (page?.kind === 'image') return <ToolShell page={page}>{views.image(page)}</ToolShell>;
+  if (page?.kind === 'pdftool') return <ToolShell page={page}>{views.pdftool(page)}</ToolShell>;
   if (page?.kind === 'whiteboard') return <ToolShell page={page}>{views.whiteboard()}</ToolShell>;
   if (page?.kind === 'text') return <ToolShell page={page}>{views.text(page)}</ToolShell>;
   if (page?.kind === 'dev') return <ToolShell page={page}>{views.dev(page)}</ToolShell>;
