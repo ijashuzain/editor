@@ -43,7 +43,8 @@ frontend/   React 18 + TypeScript + Vite app
   src/platform/  tools.ts: the tool list shown on the platform home
   src/ui/        Platform (/), Home (/pdf), Editor, PageView, Sidebar, Inspector, CommandPalette, SignatureDialog
   src/store.ts   Zustand store: document, undo history, selection, session autosave
-backend/    Django + PyMuPDF text-replacement service (stateless, no database)
+backend/    Django + PyMuPDF service: text replacement, compression, fonts (stateless)
+  analytics/          cookie-free usage counts (SQLite) and the admin dashboard at /admin/
   editing/engine.py   redaction, font reuse (rebuilds cmaps from ToUnicode), Liberation and Noto fallbacks
   editing/fonts/      Liberation fonts (SIL OFL)
 deploy/     install for the shared VPS: nginx site, systemd unit, certbot
@@ -56,6 +57,12 @@ deploy/     install for the shared VPS: nginx site, systemd unit, certbot
 in points from the top-left of the CropBox, unrotated. It returns the PDF and an `X-Editor-Report` header naming the font used for each edit. `POST /api/compress` (multipart `file`, `level` = low | recommended | strong) returns the smaller PDF with sizes in an `X-Editor-Compress` header. `POST /api/prepare` waits like a server download for downloads built in the browser. `GET /api/health` returns the limits.
 
 Every download holds for a random 5–10 seconds on the server (after any real work, outside the compression lock, in a cheap gunicorn thread) while the "Preparing your PDF" panel shows the ad space. Change the range with `EDITOR_DELAY_MIN` and `EDITOR_DELAY_MAX` in `/etc/editor/backend.env`; set both to 0 to turn it off. `GET /api/fonts` lists Google Fonts families, `GET /api/fonts/match?name=…` maps PDF font names to families, and `GET /api/fonts/file?family=&weight=&italic=` serves a cached TrueType file.
+
+## Usage counts and admin
+
+`frontend/src/analytics.ts` sends one small beacon to `POST /api/e` for each page view and for each file loaded, download, error shown and script crash (with the page's tool). No cookies, no file data, and nothing at all when the browser sends Do Not Track or Global Privacy Control. The server (`backend/analytics/`) adds each event to per-day counters in SQLite (`/var/lib/editor/editor.sqlite3`); it never stores raw events, IP addresses or user agents. Daily unique visitors use a hash of a random daily salt, IP and user agent; salts and hashes are deleted after the day. Counts older than `ANALYTICS_KEEP_DAYS` (default 730) are deleted. Days follow `ANALYTICS_TIME_ZONE` (default Asia/Kolkata). `ANALYTICS_ENABLED=false` stops collecting.
+
+The dashboard is at `/admin/` (staff sign-in, cookies limited to `/admin/`). Create the login on the server with `bash /opt/editor/app/deploy/manage.sh createsuperuser`; the database is migrated each time the service starts.
 
 ## Develop
 

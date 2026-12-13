@@ -9,6 +9,8 @@ User=editor
 Group=editor
 WorkingDirectory=/opt/editor/app/backend
 EnvironmentFile=/etc/editor/backend.env
+# Create or update the usage-counter database before the workers start.
+ExecStartPre=/opt/editor/venv/bin/python manage.py migrate --noinput
 # Threaded workers: a request waiting out the download delay (EDITOR_DELAY_MIN/MAX)
 # holds one cheap thread, not a whole worker, so it never blocks other visitors.
 ExecStart=/opt/editor/venv/bin/gunicorn config.wsgi \
@@ -26,9 +28,12 @@ MemoryMax=700M
 CPUQuota=80%
 TasksMax=64
 
-# Uploads are processed in memory. The only writable path is the Google Fonts
-# cache, /var/cache/editor (systemd passes it as CACHE_DIRECTORY).
+# Uploads are processed in memory. The only writable paths are the Google Fonts
+# cache, /var/cache/editor (systemd passes it as CACHE_DIRECTORY), and the usage
+# counters and admin login in /var/lib/editor (STATE_DIRECTORY).
 CacheDirectory=editor
+StateDirectory=editor
+StateDirectoryMode=0750
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

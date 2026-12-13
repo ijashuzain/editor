@@ -1,5 +1,6 @@
 from django.urls import path
 
+from analytics.urls import admin_urls, event_urls
 from editing import views
 
 urlpatterns = [
@@ -10,4 +11,6 @@ urlpatterns = [
     path("api/fonts", views.fonts),
     path("api/fonts/file", views.font_file),
     path("api/fonts/match", views.font_match),
+    *event_urls,
+    *admin_urls,
 ]

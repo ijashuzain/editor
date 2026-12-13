@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp, CircleCheck, Download, Plus, ShieldCheck, X } from 'lucide-react';
 import { pickFile, saveBytes } from '../../actions';
+import { track } from '../../analytics';
 import { useEditor } from '../../store';
 import { DropZone } from '../Tools';
 import { AD_SLOTS, AdSlot } from '../AdSlot';
@@ -248,7 +249,10 @@ export function Preview({ render, deps, caption }: { render: () => Promise<HTMLC
         host.current.replaceChildren(...(c ? [c] : []));
         setError(null);
       } catch (e) {
-        if (alive) setError((e as Error).message);
+        if (alive) {
+          setError((e as Error).message);
+          track('error');
+        }
       } finally {
         if (alive) setBusy(false);
       }

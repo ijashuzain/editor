@@ -1,0 +1,8 @@
+<table>
+  <tr><th>{{ title }}</th><th class="n">{{ unit }}</th><th class="n">%</th></tr>
+  {% for r in rows %}
+  <tr><td class="bar"><span style="width:calc({{ r.bar }}% + 6px)"></span><em>{% if r.name %}{{ r.name }}{% else %}{{ blank }}{% endif %}</em></td><td class="n">{{ r.n }}</td><td class="n muted">{{ r.share }}</td></tr>
+  {% empty %}
+  <tr><td colspan="3" class="empty">Nothing yet.</td></tr>
+  {% endfor %}
+</table>

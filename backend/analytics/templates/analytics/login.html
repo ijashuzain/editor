@@ -1,0 +1,18 @@
+{% extends "analytics/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="login">
+  <a class="brand" href="/">editor<i>.</i></a>
+  <p class="muted">Admin sign in</p>
+  <form method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    <label for="id_username">Username</label>
+    <input id="id_username" name="username" autocomplete="username" autofocus required>
+    <label for="id_password">Password</label>
+    <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+    <input type="hidden" name="next" value="{{ next|default:'/admin/' }}">
+    {% if form.errors %}<p class="error">That username and password didn't match.</p>{% endif %}
+    <button class="btn primary" type="submit">Sign in</button>
+  </form>
+</div>
+{% endblock %}

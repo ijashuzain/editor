@@ -1,7 +1,9 @@
-"""Settings for the editor text-replacement service.
+"""Settings for the editor service: PDF text replacement, compression, fonts, and
+privacy-friendly usage counts with a small admin dashboard.
 
-The service is stateless: it has no database, keeps uploads in memory only and
-returns the edited PDF in the response. Configuration comes from the environment.
+Uploads stay in memory only and the edited PDF is returned in the response. The
+only database is a small SQLite file of daily usage counters and the admin login
+(see analytics/models.py). Configuration comes from the environment.
 """
 
 import os
@@ -20,15 +22,75 @@ if not SECRET_KEY:
     raise RuntimeError("Set DJANGO_SECRET_KEY.")
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 
-INSTALLED_APPS = ["editing"]
+INSTALLED_APPS = [
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "editing",
+    "analytics",
+]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
-DATABASES: dict = {}
 USE_TZ = True
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "APP_DIRS": True,
+        "OPTIONS": {"context_processors": ["django.template.context_processors.request"]},
+    }
+]
+
+# Usage counters and the admin login. systemd's StateDirectory= sets STATE_DIRECTORY
+# in production (/var/lib/editor); development uses backend/.data.
+DATA_DIR = Path(os.environ.get("EDITOR_DATA_DIR") or os.environ.get("STATE_DIRECTORY") or BASE_DIR / ".data")
+try:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    pass
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": DATA_DIR / "editor.sqlite3",
+        "OPTIONS": {
+            "timeout": 10,
+            "transaction_mode": "IMMEDIATE",
+            "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+        },
+    }
+}
+
+# Analytics. Days are counted in this time zone. Counts older than ANALYTICS_KEEP_DAYS
+# are deleted (0 keeps them forever). ANALYTICS_ENABLED=false stops collecting.
+ANALYTICS_ENABLED = os.environ.get("ANALYTICS_ENABLED", "True").lower() == "true"
+ANALYTICS_TIME_ZONE = os.environ.get("ANALYTICS_TIME_ZONE", "Asia/Kolkata")
+ANALYTICS_KEEP_DAYS = int(os.environ.get("ANALYTICS_KEEP_DAYS", "730"))
+
+# Admin sign-in at /admin/. Its cookies are limited to /admin/, so visitors of the
+# tools never get one.
+LOGIN_URL = "/admin/login/"
+LOGIN_REDIRECT_URL = "/admin/"
+LOGOUT_REDIRECT_URL = "/admin/login/"
+SESSION_COOKIE_PATH = "/admin/"
+CSRF_COOKIE_PATH = "/admin/"
+SESSION_COOKIE_SAMESITE = "Strict"
+CSRF_COOKIE_SAMESITE = "Strict"
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_AGE = 7 * 24 * 3600
+X_FRAME_OPTIONS = "DENY"
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
 
 # Behind nginx on the same host.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
