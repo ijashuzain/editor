@@ -26,6 +26,10 @@ The server only handles PDFs of up to 5 pages and 15 MB, to protect the shared V
 
 Password-protected PDFs cannot be opened.
 
+## Platform home and adding tools
+
+editor is growing into one site of many tools. The site root `/` is the platform home: a short headline and every tool, grouped by category, with the PDF editor first. The list comes from one file, `frontend/src/platform/tools.ts`; adding a tool is one entry there (name, one-line description, icon, category, and either an `href` or `status: 'soon'`). The PDF editor's own home page (drop a PDF, start blank, try a sample, continue editing) is at `/pdf`. A PDF dropped on `/` still opens in the editor, and unfinished work is offered there as "Continue editing" too.
+
 ## SEO landing pages
 
 Each tool has its own page: `/edit-pdf`, `/sign-pdf`, `/add-text-to-pdf`, `/add-image-to-pdf`, `/draw-on-pdf`, `/merge-pdf` and `/compress-pdf`. The copy lives in `frontend/src/seo/pages.ts`. `npm run build` prerenders every page to `dist/<slug>/index.html` with its title, description, canonical URL, Open Graph tags, WebApplication, FAQPage and HowTo structured data, and the readable how-to and FAQ, and writes `sitemap.xml` and `robots.txt`. Set `VITE_SITE_URL` at build time if the domain changes. Editor pages open the editor in their own tool (for example `/sign-pdf` opens the signature dialog).
@@ -36,7 +40,8 @@ Each tool has its own page: `/edit-pdf`, `/sign-pdf`, `/add-text-to-pdf`, `/add-
 frontend/   React 18 + TypeScript + Vite app
   src/model/     document model and geometry (points, top-left origin, unrotated page space)
   src/pdf/       pdf.js rendering and text extraction, pdf-lib export, server client
-  src/ui/        Home, Editor, PageView, Sidebar, Inspector, CommandPalette, SignatureDialog
+  src/platform/  tools.ts: the tool list shown on the platform home
+  src/ui/        Platform (/), Home (/pdf), Editor, PageView, Sidebar, Inspector, CommandPalette, SignatureDialog
   src/store.ts   Zustand store: document, undo history, selection, session autosave
 backend/    Django + PyMuPDF text-replacement service (stateless, no database)
   editing/engine.py   redaction, font reuse (rebuilds cmaps from ToUnicode), Liberation and Noto fallbacks

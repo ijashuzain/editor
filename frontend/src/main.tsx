@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { installViewportVars } from './mobile';
 import { loadServer, loadSession, useEditor } from './store';
-import { Home } from './ui/Home';
+import { PdfHome } from './ui/Home';
+import { PlatformHome } from './ui/Platform';
 import { Editor } from './ui/Editor';
 import { CompressTool, EditorTool, MergeTool } from './ui/Tools';
-import { toolPages } from './seo/pages';
+import { PDF_HOME, toolPages } from './seo/pages';
 import { legalPages } from './seo/legal';
 import { Legal } from './ui/Legal';
 
@@ -47,7 +48,8 @@ function App() {
   if (page?.kind === 'merge') return <MergeTool page={page} />;
   if (page?.kind === 'compress') return <CompressTool page={page} />;
   if (page) return <EditorTool page={page} />;
-  return <Home />;
+  if (slug === PDF_HOME.slug) return <PdfHome />;
+  return <PlatformHome />;
 }
 
 installViewportVars();
