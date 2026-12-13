@@ -3,24 +3,30 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { installViewportVars } from './mobile';
 import { loadServer, loadSession, useEditor } from './store';
-import { PdfHome } from './ui/Home';
-import { PlatformHome } from './ui/Platform';
-import { Editor } from './ui/Editor';
-import { CompressTool, EditorTool, MergeTool, ToolShell } from './ui/Tools';
 import { PDF_HOME, toolPages } from './seo/pages';
-import { legalPages } from './seo/legal';
-import { Legal } from './ui/Legal';
+import { loadingNote, routeElement, slugOf } from './ui/routes';
 
 /** Old #/merge and #/compress links move to their real pages. */
 const LEGACY: Record<string, string> = { '#/merge': '/merge-pdf', '#/compress': '/compress-pdf' };
 if (LEGACY[location.hash]) history.replaceState(null, '', LEGACY[location.hash]);
+
+/**
+ * The editor (pdf.js, pdf-lib, fontkit) is the largest part of the app, so it loads
+ * only when a PDF is opened. Pages where that is likely fetch it once the page is idle.
+ */
+const loadEditor = () => import('./ui/Editor');
+const Editor = lazy(() => loadEditor().then((m) => ({ default: m.Editor })));
+// Start loading it as soon as a PDF starts opening, alongside pdf.js.
+useEditor.subscribe((s, prev) => {
+  if (s.busy && !prev.busy) void loadEditor();
+});
 
 /** The image tools load on their own pages only. */
 const ImageToolView = lazy(() => import('./ui/image'));
 /** So does the whiteboard. */
 const WhiteboardView = lazy(() => import('./ui/whiteboard'));
 
-const slug = location.pathname.replace(/^\/+|\/+$/g, '');
+const slug = slugOf(location.pathname);
 
 function App() {
   const open = useEditor((s) => s.doc.pages.length > 0);
@@ -47,45 +53,38 @@ function App() {
     document.body.classList.toggle('editing', open);
   }, [open]);
 
-  if (open) return <Editor />;
-  if (slug === 'privacy' || slug === 'terms') return <Legal page={legalPages[slug]} />;
-  const page = toolPages[slug];
-  if (page?.kind === 'merge') return <MergeTool page={page} />;
-  if (page?.kind === 'compress') return <CompressTool page={page} />;
-  if (page?.kind === 'image')
+  if (open)
     return (
-      <ToolShell page={page}>
-        <Suspense
-          fallback={
-            <p className="busy tool-note">
-              <span className="spin" /> Loading…
-            </p>
-          }
-        >
-          <ImageToolView page={page} />
-        </Suspense>
-      </ToolShell>
+      <Suspense
+        fallback={
+          <p className="busy tool-note">
+            <span className="spin" /> Opening the editor…
+          </p>
+        }
+      >
+        <Editor />
+      </Suspense>
     );
-  if (page?.kind === 'whiteboard')
-    return (
-      <ToolShell page={page}>
-        <Suspense
-          fallback={
-            <p className="busy tool-note">
-              <span className="spin" /> Loading…
-            </p>
-          }
-        >
-          <WhiteboardView />
-        </Suspense>
-      </ToolShell>
-    );
-  if (page) return <EditorTool page={page} />;
-  if (slug === PDF_HOME.slug) return <PdfHome />;
-  return <PlatformHome />;
+  return routeElement(slug, {
+    image: (page) => (
+      <Suspense fallback={loadingNote}>
+        <ImageToolView page={page} />
+      </Suspense>
+    ),
+    whiteboard: () => (
+      <Suspense fallback={loadingNote}>
+        <WhiteboardView />
+      </Suspense>
+    ),
+  });
 }
 
 installViewportVars();
+
+if (slug === PDF_HOME.slug || toolPages[slug]?.kind === 'editor') {
+  const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2000));
+  idle(() => void loadEditor());
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

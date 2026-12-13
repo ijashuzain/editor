@@ -10,6 +10,26 @@ const COLORS = ['#111111', '#1F3A93'];
 
 type Tab = 'draw' | 'type' | 'upload';
 
+/**
+ * The handwriting fonts for typed signatures. They used to be a stylesheet in every
+ * page's <head>, which held up the first paint of pages that never need them; now
+ * they load when the signature dialog opens.
+ */
+let fontsReady: Promise<void> | null = null;
+function loadSignatureFonts(): Promise<void> {
+  if (!fontsReady) {
+    fontsReady = new Promise((resolve) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?${FONTS.map((f) => `family=${f.replace(/ /g, '+')}${f === 'Great Vibes' || f === 'Homemade Apple' ? '' : ':wght@600'}`).join('&')}&display=swap`;
+      link.onload = () => resolve();
+      link.onerror = () => resolve();
+      document.head.appendChild(link);
+    });
+  }
+  return fontsReady;
+}
+
 function loadSaved(): string[] {
   try {
     const v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
@@ -66,6 +86,8 @@ export function SignatureDialog({ onClose }: { onClose: () => void }) {
   const [upload, setUpload] = useState<string | null>(null);
   const [empty, setEmpty] = useState(true);
   const pad = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => void loadSignatureFonts(), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -155,6 +177,7 @@ export function SignatureDialog({ onClose }: { onClose: () => void }) {
     }
     if (tab === 'type') {
       if (!name.trim()) return;
+      await loadSignatureFonts();
       await document.fonts.load(`96px "${font}"`).catch(() => {});
       const c = document.createElement('canvas');
       const ctx = c.getContext('2d')!;

@@ -32,7 +32,13 @@ editor is growing into one site of many tools. The site root `/` is the platform
 
 ## SEO landing pages
 
-Each tool has its own page: `/edit-pdf`, `/sign-pdf`, `/add-text-to-pdf`, `/add-image-to-pdf`, `/draw-on-pdf`, `/merge-pdf` and `/compress-pdf`. The copy lives in `frontend/src/seo/pages.ts`. `npm run build` prerenders every page to `dist/<slug>/index.html` with its title, description, canonical URL, Open Graph tags, WebApplication, FAQPage and HowTo structured data, and the readable how-to and FAQ, and writes `sitemap.xml` and `robots.txt`. Set `VITE_SITE_URL` at build time if the domain changes. Editor pages open the editor in their own tool (for example `/sign-pdf` opens the signature dialog).
+Each tool has its own page (`/edit-pdf`, `/sign-pdf`, `/merge-pdf`, `/resize-image`, `/whiteboard` and the rest). The copy lives in `frontend/src/seo/pages.ts`, `imagePages.ts` and `drawPages.ts`; which component an address shows is in `frontend/src/ui/routes.tsx`.
+
+`npm run build` prerenders every page from the app's own components (`src/seo/ssr.tsx`), so the HTML crawlers get is exactly what the app shows (a test checks this). Each page gets its title, description, canonical URL, Open Graph and Twitter tags with a share picture, and structured data: WebSite and Organization on the home page; WebApplication, FAQPage, HowTo and BreadcrumbList on tool pages. The build also writes `404.html` (served with a 404 status and `noindex` for any address that is not a page), `sitemap.xml` and `robots.txt`. nginx redirects `/page/` to `/page`. Set `VITE_SITE_URL` at build time if the domain changes. Editor pages open the editor in their own tool (for example `/sign-pdf` opens the signature dialog).
+
+Share pictures are in `frontend/public/og/`. After adding a page or changing a headline, run `npm run build` and then `python3 scripts/og-images.py` (needs Pillow) in `frontend/`, and commit the pictures and `src/seo/og.ts`. A page without its own picture uses `og/default.png`.
+
+The PDF editor (pdf.js, pdf-lib, fontkit) loads only when a PDF is opened, so the home, image and whiteboard pages stay light.
 
 ## Layout
 

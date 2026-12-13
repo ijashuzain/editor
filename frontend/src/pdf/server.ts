@@ -4,7 +4,6 @@
 
 import type { DocState, TextObj } from '../model/types';
 import { cssWeight } from '../model/geometry';
-import { firstBaseline } from './export';
 
 const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
@@ -80,7 +79,11 @@ export function serverTexts(state: DocState): TextObj[] {
   return state.objects.filter((o): o is TextObj => o.type === 'text' && (!!o.source || !isWinAnsi(o.text)));
 }
 
-export function toServerEdits(state: DocState, texts: TextObj[]): ServerEdit[] {
+/**
+ * `firstBaseline` comes from ./export; it is passed in so that this module, which
+ * every page loads, does not pull pdf-lib and fontkit into the first download.
+ */
+export function toServerEdits(state: DocState, texts: TextObj[], firstBaseline: (t: TextObj) => number): ServerEdit[] {
   const pageIndex = new Map(state.pages.map((p, i) => [p.id, i]));
   return texts.map((t) => ({
     page: pageIndex.get(t.pageId) ?? 0,

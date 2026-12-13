@@ -14,6 +14,7 @@ export const drawToolPages: Record<string, ToolPageData> = {
     description:
       'A free online whiteboard: draw, add shapes, arrows, text, sticky notes and images on an endless canvas. Saved on your device. Export PNG, SVG or PDF.',
     h1: 'Free online whiteboard',
+    howTo: 'How to use the online whiteboard',
     intro:
       'Sketch ideas, plan a project or draw a mind map on an endless canvas. Boards save in your browser as you go, with no account and nothing to install.',
     steps: [

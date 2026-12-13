@@ -3,7 +3,7 @@
 // people see matches what was indexed).
 
 import { BRAND, HOME, PDF_HOME, SITE_URL, pageList, toolPages } from './pages';
-import { comingSoon, liveSections } from '../platform/tools';
+import { OG_IMAGES } from './og';
 import type { ToolPageData } from './pages';
 import type { LegalPage } from './legal';
 
@@ -11,17 +11,75 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 export const pageUrl = (page: ToolPageData | null) => (page ? `${SITE_URL}/${page.slug}` : `${SITE_URL}/`);
 
-function jsonLd(page: ToolPageData | null): object[] {
-  if (!page) return [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: `${SITE_URL}/` }];
-  const app = {
+export const howToTitle = (page: ToolPageData) => page.howTo ?? `How to ${page.h1.charAt(0).toLowerCase()}${page.h1.slice(1)}`;
+
+/** Who runs the site, for the Organization structured data. */
+export const PUBLISHER = { name: 'Vexel Lab', logo: `${SITE_URL}/icons/logo-512.png` };
+const publisherRef = { '@type': 'Organization', name: PUBLISHER.name, url: `${SITE_URL}/` };
+
+/** The share picture for a page: its own one when one was made, otherwise the site's. */
+export function ogImage(slug: string): string {
+  return `${SITE_URL}/og/${OG_IMAGES.has(slug) ? slug : 'default'}.png`;
+}
+
+const CATEGORY: Record<NonNullable<ToolPageData['group']>, string> = {
+  pdf: 'BusinessApplication',
+  image: 'MultimediaApplication',
+  draw: 'DesignApplication',
+};
+
+function webApp(name: string, url: string, description: string, image: string, category: string): object {
+  return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: `${BRAND} — ${page.name}`,
-    url: pageUrl(page),
-    applicationCategory: 'BusinessApplication',
+    name,
+    url,
+    description,
+    image,
+    applicationCategory: category,
     operatingSystem: 'Any (web browser)',
+    browserRequirements: 'Requires JavaScript and a modern web browser.',
+    isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: publisherRef,
   };
+}
+
+/** Home > (section) > page, matching the site's real links. */
+export function breadcrumbs(items: { name: string; url: string }[]): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: it.url })),
+  };
+}
+
+const HOME_CRUMB = { name: 'All tools', url: `${SITE_URL}/` };
+const PDF_CRUMB = { name: PDF_HOME.name, url: `${SITE_URL}/${PDF_HOME.slug}` };
+
+function jsonLd(page: ToolPageData | null): object[] {
+  if (!page) {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: BRAND,
+        url: `${SITE_URL}/`,
+        description: HOME.description,
+        inLanguage: 'en',
+        publisher: publisherRef,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: PUBLISHER.name,
+        url: `${SITE_URL}/`,
+        logo: PUBLISHER.logo,
+      },
+    ];
+  }
+  const url = pageUrl(page);
+  const group = page.group ?? 'pdf';
   const faq = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -30,10 +88,12 @@ function jsonLd(page: ToolPageData | null): object[] {
   const howTo = {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
-    name: page.h1,
+    name: howToTitle(page),
+    description: page.intro,
     step: page.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
   };
-  return [app, faq, howTo];
+  const trail = group === 'pdf' ? [HOME_CRUMB, PDF_CRUMB, { name: page.name, url }] : [HOME_CRUMB, { name: page.name, url }];
+  return [webApp(`${BRAND} ${page.name}`, url, page.description, ogImage(page.slug), CATEGORY[group]), faq, howTo, breadcrumbs(trail)];
 }
 
 export interface Head {
@@ -41,6 +101,11 @@ export interface Head {
   description: string;
   canonical: string;
   jsonLd: object[];
+  /** Absolute URL of the share picture. */
+  image: string;
+  imageAlt: string;
+  /** Set to keep a page out of search results (the 404 page). */
+  robots?: string;
 }
 
 export function head(page: ToolPageData | null): Head {
@@ -49,6 +114,8 @@ export function head(page: ToolPageData | null): Head {
     description: page ? page.description : HOME.description,
     canonical: pageUrl(page),
     jsonLd: jsonLd(page),
+    image: ogImage(page ? page.slug : 'home'),
+    imageAlt: page ? `${page.h1}: ${BRAND}` : `${BRAND}: ${HOME.h1}`,
   };
 }
 
@@ -59,46 +126,57 @@ export function pdfHomeHead(): Head {
     title: PDF_HOME.title,
     description: PDF_HOME.description,
     canonical: url,
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebApplication',
-        name: `${BRAND} — ${PDF_HOME.name}`,
-        url,
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Any (web browser)',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      },
-    ],
+    image: ogImage(PDF_HOME.slug),
+    imageAlt: `Edit any PDF: ${BRAND}`,
+    jsonLd: [webApp(`${BRAND} ${PDF_HOME.name}`, url, PDF_HOME.description, ogImage(PDF_HOME.slug), CATEGORY.pdf), breadcrumbs([HOME_CRUMB, PDF_CRUMB])],
+  };
+}
+
+/** The page shown for an address that does not exist. Never indexed. */
+export function notFoundHead(): Head {
+  return {
+    title: `Page not found | ${BRAND}`,
+    description: 'This page does not exist. Find every free PDF, image and drawing tool on the editor home page.',
+    canonical: `${SITE_URL}/`,
+    jsonLd: [],
+    image: ogImage('home'),
+    imageAlt: BRAND,
+    robots: 'noindex',
   };
 }
 
 /** Tags added to <head> by the prerender (title and description are replaced in place). */
-export function headExtraHtml(page: ToolPageData | null, override?: Head): string {
-  const h = override ?? head(page);
+export function headExtraHtml(h: Head): string {
   return [
-    `<link rel="canonical" href="${esc(h.canonical)}">`,
+    ...(h.robots ? [`<meta name="robots" content="${esc(h.robots)}">`] : [`<link rel="canonical" href="${esc(h.canonical)}">`]),
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="${BRAND}">`,
+    `<meta property="og:locale" content="en_US">`,
     `<meta property="og:title" content="${esc(h.title)}">`,
     `<meta property="og:description" content="${esc(h.description)}">`,
     `<meta property="og:url" content="${esc(h.canonical)}">`,
-    `<meta name="twitter:card" content="summary">`,
+    `<meta property="og:image" content="${esc(h.image)}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="${esc(h.imageAlt)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${esc(h.title)}">`,
+    `<meta name="twitter:description" content="${esc(h.description)}">`,
+    `<meta name="twitter:image" content="${esc(h.image)}">`,
     ...h.jsonLd.map((j) => `<script type="application/ld+json" data-seo>${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`),
   ].join('\n    ');
 }
 
 /** The readable part of a tool page: how-to, benefits, FAQ and links to the other tools. */
 export function contentHtml(page: ToolPageData): string {
-  const howTo = page.h1.charAt(0).toLowerCase() + page.h1.slice(1);
   return `
-<h2>How to ${esc(howTo)}</h2>
+<h2>${esc(howToTitle(page))}</h2>
 <ol class="seo-steps">${page.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
 <h2>Why use ${BRAND}</h2>
 <ul class="seo-benefits">${page.benefits.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
 <h2>Frequently asked questions</h2>
 <div class="seo-faq">${page.faq.map(({ q, a }) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
-<h2>More ${page.group === 'image' ? 'image tools' : page.group === 'draw' ? 'tools' : 'PDF tools'}</h2>
+<h2>Related tools</h2>
 <ul class="seo-related">${page.related
     .filter((r) => toolPages[r])
     .map((r) => `<li><a href="/${r}">${esc(toolPages[r].name)}</a></li>`)
@@ -119,49 +197,25 @@ export function footerHtml(): string {
 /* ---------- legal pages ---------- */
 
 export function legalHead(page: LegalPage): Head {
-  return { title: page.title, description: page.description, canonical: `${SITE_URL}/${page.slug}`, jsonLd: [] };
-}
-
-export function legalHeadExtraHtml(page: LegalPage): string {
-  const h = legalHead(page);
-  return [
-    `<link rel="canonical" href="${esc(h.canonical)}">`,
-    `<meta property="og:title" content="${esc(h.title)}">`,
-    `<meta property="og:description" content="${esc(h.description)}">`,
-    `<meta property="og:url" content="${esc(h.canonical)}">`,
-  ].join('\n    ');
-}
-
-export function legalBody(page: LegalPage): string {
-  return `<div class="home tool"><main class="tool-main legal-main"><h1>${esc(page.h1)}</h1><section class="seo legal">${page.html}</section></main>${footerHtml()}</div>`;
-}
-
-/** Static body for a prerendered page; the app replaces it when it starts. */
-export function prerenderBody(page: ToolPageData | null): string {
-  if (!page) {
-    const sections = liveSections()
-      .map(
-        (s) =>
-          `<section class="hub-section"><h2 class="hub-cat">${esc(s.category.name)}</h2><div class="hub-grid">${s.tools
-            .map((t) => `<a class="hub-card" href="${esc(t.href!)}" title="${esc(t.description)}"><b>${esc(t.name)}</b></a>`)
-            .join('')}</div></section>`,
-      )
-      .join('');
-    const soon = comingSoon()
-      .map((t) => `<li>${esc(t.name)}: ${esc(t.description)}</li>`)
-      .join('');
-    return `<div class="home hub"><main class="hub-main"><p class="hub-wordmark" aria-hidden="true">editor<span>.</span></p><h1>${esc(HOME.h1)}</h1><p class="lead">${esc(HOME.lead)}</p>${sections}${
-      soon ? `<section class="hub-section"><h2 class="hub-cat">Coming soon</h2><ul>${soon}</ul></section>` : ''
-    }</main>${footerHtml()}</div>`;
-  }
-  return `<div class="home tool"><main class="tool-main"><h1>${esc(page.h1)}</h1><p class="lead">${esc(page.intro)}</p>
-<section class="seo">${contentHtml(page)}</section></main>${footerHtml()}</div>`;
+  const url = `${SITE_URL}/${page.slug}`;
+  return {
+    title: page.title,
+    description: page.description,
+    canonical: url,
+    image: ogImage('home'),
+    imageAlt: BRAND,
+    jsonLd: [breadcrumbs([HOME_CRUMB, { name: page.h1, url }])],
+  };
 }
 
 /* ---------- live head updates ---------- */
 
-function setMeta(selector: string, attr: 'name' | 'property', key: string, value: string) {
-  let el = document.head.querySelector<HTMLMetaElement>(selector);
+function setMeta(attr: 'name' | 'property', key: string, value: string | null) {
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (value === null) {
+    el?.remove();
+    return;
+  }
   if (!el) {
     el = document.createElement('meta');
     el.setAttribute(attr, key);
@@ -175,17 +229,26 @@ export function applyHead(page: ToolPageData | null, override?: Head) {
   if (typeof document === 'undefined') return;
   const h = override ?? head(page);
   document.title = h.title;
-  setMeta('meta[name="description"]', 'name', 'description', h.description);
-  setMeta('meta[property="og:title"]', 'property', 'og:title', h.title);
-  setMeta('meta[property="og:description"]', 'property', 'og:description', h.description);
-  setMeta('meta[property="og:url"]', 'property', 'og:url', h.canonical);
+  setMeta('name', 'description', h.description);
+  setMeta('name', 'robots', h.robots ?? null);
+  setMeta('property', 'og:title', h.title);
+  setMeta('property', 'og:description', h.description);
+  setMeta('property', 'og:url', h.canonical);
+  setMeta('property', 'og:image', h.image);
+  setMeta('property', 'og:image:alt', h.imageAlt);
+  setMeta('name', 'twitter:title', h.title);
+  setMeta('name', 'twitter:description', h.description);
+  setMeta('name', 'twitter:image', h.image);
   let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  if (!link) {
-    link = document.createElement('link');
-    link.rel = 'canonical';
-    document.head.appendChild(link);
+  if (h.robots) link?.remove();
+  else {
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'canonical';
+      document.head.appendChild(link);
+    }
+    link.href = h.canonical;
   }
-  link.href = h.canonical;
   document.head.querySelectorAll('script[data-seo]').forEach((s) => s.remove());
   for (const j of h.jsonLd) {
     const s = document.createElement('script');
@@ -194,9 +257,4 @@ export function applyHead(page: ToolPageData | null, override?: Head) {
     s.textContent = JSON.stringify(j);
     document.head.appendChild(s);
   }
-}
-
-/** Static body for /pdf, the PDF editor's home page. */
-export function pdfHomeBody(): string {
-  return `<div class="home"><main class="home-main"><h1>Edit any PDF.</h1><p class="lead">${esc(PDF_HOME.description)}</p></main>${footerHtml()}</div>`;
 }
