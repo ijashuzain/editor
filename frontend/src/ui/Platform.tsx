@@ -71,6 +71,9 @@ export function PlatformHome() {
       </header>
 
       <main className="hub-main">
+        <p className="hub-wordmark" aria-hidden="true">
+          editor<span>.</span>
+        </p>
         <h1>{HOME.h1}</h1>
         <p className="lead">{HOME.lead}</p>
 

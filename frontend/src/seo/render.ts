@@ -145,7 +145,7 @@ export function prerenderBody(page: ToolPageData | null): string {
     const soon = comingSoon()
       .map((t) => `<li>${esc(t.name)}: ${esc(t.description)}</li>`)
       .join('');
-    return `<div class="home hub"><main class="hub-main"><h1>${esc(HOME.h1)}</h1><p class="lead">${esc(HOME.lead)}</p>${sections}${
+    return `<div class="home hub"><main class="hub-main"><p class="hub-wordmark" aria-hidden="true">editor<span>.</span></p><h1>${esc(HOME.h1)}</h1><p class="lead">${esc(HOME.lead)}</p>${sections}${
       soon ? `<section class="hub-section"><h2 class="hub-cat">Coming soon</h2><ul>${soon}</ul></section>` : ''
     }</main>${footerHtml()}</div>`;
   }
