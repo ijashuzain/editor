@@ -36,6 +36,7 @@ import {
   Stamp,
   Workflow,
 } from 'lucide-react';
+import { ALargeSmall, Diff, Pilcrow, Replace, TextCursorInput } from 'lucide-react';
 
 export interface Category {
   id: string;
@@ -57,6 +58,7 @@ export const CATEGORIES: Category[] = [
   { id: 'pdf', name: 'PDF' },
   { id: 'image', name: 'Images' },
   { id: 'draw', name: 'Draw and plan' },
+  { id: 'text', name: 'Text' },
 ];
 
 export const TOOLS: PlatformTool[] = [
@@ -95,6 +97,11 @@ export const TOOLS: PlatformTool[] = [
   { id: 'collage-maker', category: 'image', name: 'Collage maker', description: 'Put photos together in a grid.', icon: LayoutGrid, href: '/collage-maker' },
   { id: 'split-image', category: 'image', name: 'Split image', description: 'Cut into a grid or carousel slides.', icon: Grid3x3, href: '/split-image' },
   { id: 'whiteboard', category: 'draw', name: 'Whiteboard', description: 'Sketch ideas and mind maps on an open canvas.', icon: Workflow, href: '/whiteboard' },
+  { id: 'word-counter', category: 'text', name: 'Word counter', description: 'Count words, characters and reading time.', icon: TextCursorInput, href: '/word-counter' },
+  { id: 'case-converter', category: 'text', name: 'Case converter', description: 'UPPER, lower, Title, Sentence case and more.', icon: ALargeSmall, href: '/case-converter' },
+  { id: 'text-compare', category: 'text', name: 'Compare text', description: 'See what changed between two versions.', icon: Diff, href: '/text-compare' },
+  { id: 'lorem-ipsum-generator', category: 'text', name: 'Lorem ipsum', description: 'Placeholder text as plain text or HTML.', icon: Pilcrow, href: '/lorem-ipsum-generator' },
+  { id: 'find-and-replace', category: 'text', name: 'Find and replace', description: 'Change words everywhere at once, with regex.', icon: Replace, href: '/find-and-replace' },
 ];
 
 export const isLive = (t: PlatformTool) => t.status !== 'soon' && !!t.href;

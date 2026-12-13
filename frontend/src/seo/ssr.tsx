@@ -30,6 +30,7 @@ export function renderBody(slug: string): string {
         image: () => loadingNote,
         whiteboard: () => loadingNote,
         pdftool: () => loadingNote,
+        text: () => loadingNote,
         feedback: (kind) => <FeedbackShell kind={kind} />,
       })}</>);
 }

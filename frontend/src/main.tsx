@@ -29,6 +29,8 @@ const ImageToolView = lazy(() => import('./ui/image'));
 const WhiteboardView = lazy(() => import('./ui/whiteboard'));
 /** And the PDF page tools (split, rotate, page numbers …). */
 const PdfToolView = lazy(() => import('./ui/pdftools'));
+/** And the text tools. */
+const TextToolView = lazy(() => import('./ui/text'));
 /** And the report / support / request form. */
 const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
@@ -90,6 +92,11 @@ function App() {
     whiteboard: () => (
       <Suspense fallback={loadingNote}>
         <WhiteboardView />
+      </Suspense>
+    ),
+    text: (page) => (
+      <Suspense fallback={loadingNote}>
+        <TextToolView page={page} />
       </Suspense>
     ),
     // The form's page (header, heading, footer) shows at once; the form follows.

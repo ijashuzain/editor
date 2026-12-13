@@ -17,6 +17,7 @@ describe('prerendered pages', () => {
               image: () => loadingNote,
               whiteboard: () => loadingNote,
               pdftool: () => loadingNote,
+              text: () => loadingNote,
               feedback: (kind) => <FeedbackShell kind={kind} />,
             })}</>));
       expect(el.innerHTML, `/${r.slug}`).toBe(r.body);
