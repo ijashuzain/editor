@@ -643,3 +643,11 @@ a.hub-card:hover { background: var(--active); }
 @media (max-width: 360px) {
   .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Shown when a page left open asks for a part of the app a later deploy removed. */
+.update-notice {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 1000;
+  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 14px; border-radius: 8px; font-size: 14px;
+  background: var(--bg); color: var(--text); box-shadow: var(--float-shadow);
+}
