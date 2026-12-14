@@ -30,8 +30,29 @@ if ss -ltn "sport = :$PORT" | grep -q ":$PORT" && ! systemctl is-active --quiet 
 fi
 
 # --- Publish -------------------------------------------------------------------
-install -d -m 755 "$WWW"
-rsync -a --delete "$APP_DIR/dist/" "$WWW/"
+# Files under assets/ have a content hash in their name, so a name never changes
+# meaning. New ones are added next to the old ones instead of replacing the folder,
+# so a page that was open before this deploy can still load the chunks, workers and
+# WebAssembly it points at. They go in first, so a new page never points at a file
+# that isn't there yet; then the pages and other files, with --delete (assets/ excluded).
+# Old hashed files that are no longer in the build are removed once they are
+# ASSET_KEEP_DAYS days old (their age is the last build that still had them).
+ASSET_KEEP_DAYS="${EDITOR_ASSET_KEEP_DAYS:-14}"
+install -d -m 755 "$WWW" "$WWW/assets"
+if [ -d "$APP_DIR/dist/assets" ]; then
+  rsync -a "$APP_DIR/dist/assets/" "$WWW/assets/"
+fi
+rsync -a --delete --exclude '/assets/' "$APP_DIR/dist/" "$WWW/"
+pruned=0
+while IFS= read -r -d '' old; do
+  rel="${old#"$WWW/assets/"}"
+  if [ ! -e "$APP_DIR/dist/assets/$rel" ]; then
+    rm -f -- "$old"
+    pruned=$((pruned + 1))
+  fi
+done < <(find "$WWW/assets" -type f -mtime +"$ASSET_KEEP_DAYS" -print0)
+find "$WWW/assets" -mindepth 1 -type d -empty -delete
+echo "Published; older assets kept for $ASSET_KEEP_DAYS days, $pruned removed."
 chmod -R go+rX "$WWW"
 
 # --- Backend -----------------------------------------------------------------------
@@ -146,7 +167,8 @@ for _ in $(seq 1 15); do
   [ "$code" = "200" ] && break
   sleep 1
 done
-worker=$(ls "$WWW"/assets/ | grep -m1 '^pdf\.worker.*\.mjs$' || true)
+# Older builds' workers stay in $WWW/assets, so pick the one from this build.
+worker=$(ls "$APP_DIR"/dist/assets/ | grep -m1 '^pdf\.worker.*\.mjs$' || true)
 wtype=$(curl -s -o /dev/null -w '%{content_type}' $resolve "$scheme://$HOST/assets/$worker" || true)
 api=""
 for _ in $(seq 1 20); do

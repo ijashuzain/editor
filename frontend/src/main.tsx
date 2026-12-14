@@ -7,6 +7,9 @@ import { PDF_HOME, toolPages } from './seo/pages';
 import { loadingNote, routeElement, slugOf } from './ui/routes';
 import { FeedbackShell } from './ui/FeedbackShell';
 import { setTool, startAnalytics } from './analytics';
+import { installUpdateNotice } from './updateNotice';
+
+installUpdateNotice();
 
 /** Old #/merge and #/compress links move to their real pages. */
 const LEGACY: Record<string, string> = { '#/merge': '/merge-pdf', '#/compress': '/compress-pdf' };

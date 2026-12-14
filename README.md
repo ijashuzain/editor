@@ -119,7 +119,7 @@ npm run build
 
 `deploy/push.sh` runs both test suites, builds the frontend, copies the build, backend and deploy files to the VPS and runs `deploy/deploy_editor.sh`. That script:
 
-- publishes the static app to `/opt/editor/www`;
+- publishes the static app to `/opt/editor/www`, adding the new hashed files under `assets/` next to the old ones so pages left open during a deploy keep working; old hashed files no longer in the build are removed after 14 days (override with `EDITOR_ASSET_KEEP_DAYS`);
 - installs the backend into `/opt/editor/venv`, writes `/etc/editor/backend.env` with a generated secret on first run, and runs it as the `editor-backend` systemd service on `127.0.0.1:8031` (override with `EDITOR_PORT`), capped at 700 MB of memory and 80% of a CPU;
 - writes an nginx site for `editor.is-live.dev` (override with `EDITOR_HOST`) that proxies `/api/` with a per-client rate limit of 20 requests a minute;
 - requests a Let's Encrypt certificate and health-checks the page, the pdf.js worker and the API.
