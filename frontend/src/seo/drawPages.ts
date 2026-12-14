@@ -54,6 +54,6 @@ export const drawToolPages: Record<string, ToolPageData> = {
         a: 'Not at the same time yet. To share a board, export it as a board file and send it; the other person opens it on this page.',
       },
     ],
-    related: ['collage-maker', 'image-to-pdf', 'sign-pdf', 'edit-pdf', 'meme-generator'],
+    related: ['mind-map', 'collage-maker', 'image-to-pdf', 'sign-pdf', 'edit-pdf', 'meme-generator'],
   },
 };

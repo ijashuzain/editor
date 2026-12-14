@@ -33,6 +33,7 @@ export function renderBody(slug: string): string {
         text: () => loadingNote,
         dev: () => loadingNote,
         media: () => loadingNote,
+        everyday: () => loadingNote,
         feedback: (kind) => <FeedbackShell kind={kind} />,
       })}</>);
 }

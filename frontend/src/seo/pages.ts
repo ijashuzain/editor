@@ -10,6 +10,8 @@ import { drawToolPages } from './drawPages';
 import { mediaToolPages } from './mediaPages';
 import { pdfToolPages } from './pdfToolPages';
 import type { PdfToolId } from './pdfToolPages';
+import { everydayToolPages } from './everydayPages';
+import type { EverydayToolId } from './everydayPages';
 import type { ImageToolId } from './imagePages';
 import type { MediaToolId } from './mediaPages';
 import { textToolPages } from './textPages';
@@ -22,7 +24,7 @@ export type StartTool = 'edit-text' | 'text' | 'signature' | 'image' | 'ink';
 export interface ToolPageData {
   slug: string;
   /** What the page hosts: the editor (opened in a given tool), or one of the file tools. */
-  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard' | 'pdftool' | 'text' | 'dev' | 'media';
+  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard' | 'pdftool' | 'text' | 'dev' | 'media' | 'everyday';
   tool?: StartTool;
   /** For image pages: which image tool the page opens. */
   image?: ImageToolId;
@@ -36,10 +38,12 @@ export interface ToolPageData {
   media?: MediaToolId;
   /** For developer tool pages: which developer tool the page opens. */
   dev?: DevToolId;
+  /** For the everyday tool pages: which tool the page opens. */
+  everyday?: EverydayToolId;
   /** For the converter pages: the format chosen when the page opens. */
   convertTo?: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'ico';
   /** Which family the page belongs to, for its "More … tools" links. Defaults to pdf. */
-  group?: 'pdf' | 'image' | 'draw' | 'text' | 'dev' | 'media';
+  group?: 'pdf' | 'image' | 'draw' | 'text' | 'dev' | 'media' | 'everyday';
   /** Short name for links and navigation. */
   name: string;
   title: string;
@@ -315,6 +319,6 @@ export const toolPages: Record<string, ToolPageData> = {
   },
 };
 
-Object.assign(toolPages, imageToolPages, drawToolPages, pdfToolPages, textToolPages, devToolPages, mediaToolPages);
+Object.assign(toolPages, imageToolPages, drawToolPages, pdfToolPages, textToolPages, devToolPages, mediaToolPages, everydayToolPages);
 
 export const pageList = Object.values(toolPages);

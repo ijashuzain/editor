@@ -31,6 +31,8 @@ export interface LazyViews {
   dev: (page: ToolPageData) => ReactNode;
   /** Trim and compress video, video to GIF, audio cutter. */
   media: (page: ToolPageData) => ReactNode;
+  /** QR codes, units, mind map, pomodoro, passwords. */
+  everyday: (page: ToolPageData) => ReactNode;
   /** Report a problem, get help, request a feature, other feedback. */
   feedback: (kind: FeedbackKind) => ReactNode;
 }
@@ -55,6 +57,7 @@ export function routeElement(slug: string, views: LazyViews): ReactNode {
   if (page?.kind === 'whiteboard') return <ToolShell page={page}>{views.whiteboard()}</ToolShell>;
   if (page?.kind === 'text') return <ToolShell page={page}>{views.text(page)}</ToolShell>;
   if (page?.kind === 'dev') return <ToolShell page={page}>{views.dev(page)}</ToolShell>;
+  if (page?.kind === 'everyday') return <ToolShell page={page}>{views.everyday(page)}</ToolShell>;
   if (page) return <EditorTool page={page} />;
   if (slug === PDF_HOME.slug) return <PdfHome />;
   if (slug) return <NotFound />;
