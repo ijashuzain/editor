@@ -32,6 +32,7 @@ export function renderBody(slug: string): string {
         pdftool: () => loadingNote,
         text: () => loadingNote,
         dev: () => loadingNote,
+        media: () => loadingNote,
         feedback: (kind) => <FeedbackShell kind={kind} />,
       })}</>);
 }
