@@ -18,6 +18,7 @@ describe('prerendered pages', () => {
               whiteboard: () => loadingNote,
               pdftool: () => loadingNote,
               text: () => loadingNote,
+              dev: () => loadingNote,
               media: () => loadingNote,
               feedback: (kind) => <FeedbackShell kind={kind} />,
             })}</>));

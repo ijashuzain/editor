@@ -27,6 +27,8 @@ export interface LazyViews {
   /** Split, rotate, reorder, PDF to image, page numbers, watermark. */
   pdftool: (page: ToolPageData) => ReactNode;
   text: (page: ToolPageData) => ReactNode;
+  /** The developer tools (JSON, Base64, URL, UUID, regex, color). */
+  dev: (page: ToolPageData) => ReactNode;
   /** Trim and compress video, video to GIF, audio cutter. */
   media: (page: ToolPageData) => ReactNode;
   /** Report a problem, get help, request a feature, other feedback. */
@@ -52,6 +54,7 @@ export function routeElement(slug: string, views: LazyViews): ReactNode {
   if (page?.kind === 'media') return <ToolShell page={page}>{views.media(page)}</ToolShell>;
   if (page?.kind === 'whiteboard') return <ToolShell page={page}>{views.whiteboard()}</ToolShell>;
   if (page?.kind === 'text') return <ToolShell page={page}>{views.text(page)}</ToolShell>;
+  if (page?.kind === 'dev') return <ToolShell page={page}>{views.dev(page)}</ToolShell>;
   if (page) return <EditorTool page={page} />;
   if (slug === PDF_HOME.slug) return <PdfHome />;
   if (slug) return <NotFound />;

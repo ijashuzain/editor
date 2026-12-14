@@ -26,7 +26,7 @@ SURFACE = (247, 247, 245)
 TEXT = (55, 53, 47)
 MUTED = (120, 119, 116)
 ACCENT = (35, 131, 226)
-LABELS = {"home": "All tools", "pdf": "PDF tools", "image": "Image tools", "draw": "Draw and plan", "text": "Text tools", "media": "Video and audio"}
+LABELS = {"home": "All tools", "pdf": "PDF tools", "image": "Image tools", "draw": "Draw and plan", "text": "Text tools", "dev": "Developer tools", "media": "Video and audio"}
 TAGLINE = "Free  ·  No signup  ·  No watermark  ·  Runs in your browser"
 
 FONT_DIRS = [Path("/usr/share/fonts/opentype/inter"), Path.home() / "Library/Fonts", Path("/Library/Fonts")]

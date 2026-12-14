@@ -14,13 +14,15 @@ import type { ImageToolId } from './imagePages';
 import type { MediaToolId } from './mediaPages';
 import { textToolPages } from './textPages';
 import type { TextToolId } from './textPages';
+import { devToolPages } from './devPages';
+import type { DevToolId } from './devPages';
 
 export type StartTool = 'edit-text' | 'text' | 'signature' | 'image' | 'ink';
 
 export interface ToolPageData {
   slug: string;
   /** What the page hosts: the editor (opened in a given tool), or one of the file tools. */
-  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard' | 'pdftool' | 'text' | 'media';
+  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard' | 'pdftool' | 'text' | 'dev' | 'media';
   tool?: StartTool;
   /** For image pages: which image tool the page opens. */
   image?: ImageToolId;
@@ -32,10 +34,12 @@ export interface ToolPageData {
   text?: TextToolId;
   /** For video and audio pages: which tool the page opens. */
   media?: MediaToolId;
+  /** For developer tool pages: which developer tool the page opens. */
+  dev?: DevToolId;
   /** For the converter pages: the format chosen when the page opens. */
   convertTo?: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'ico';
   /** Which family the page belongs to, for its "More … tools" links. Defaults to pdf. */
-  group?: 'pdf' | 'image' | 'draw' | 'text' | 'media';
+  group?: 'pdf' | 'image' | 'draw' | 'text' | 'dev' | 'media';
   /** Short name for links and navigation. */
   name: string;
   title: string;
@@ -311,6 +315,6 @@ export const toolPages: Record<string, ToolPageData> = {
   },
 };
 
-Object.assign(toolPages, imageToolPages, drawToolPages, pdfToolPages, textToolPages, mediaToolPages);
+Object.assign(toolPages, imageToolPages, drawToolPages, pdfToolPages, textToolPages, devToolPages, mediaToolPages);
 
 export const pageList = Object.values(toolPages);

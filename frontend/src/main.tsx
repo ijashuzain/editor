@@ -31,6 +31,8 @@ const WhiteboardView = lazy(() => import('./ui/whiteboard'));
 const PdfToolView = lazy(() => import('./ui/pdftools'));
 /** And the text tools. */
 const TextToolView = lazy(() => import('./ui/text'));
+/** The developer tools too. */
+const DevToolView = lazy(() => import('./ui/dev'));
 /** And the video and audio tools, with their media libraries. */
 const MediaToolView = lazy(() => import('./ui/media'));
 /** And the report / support / request form. */
@@ -99,6 +101,11 @@ function App() {
     text: (page) => (
       <Suspense fallback={loadingNote}>
         <TextToolView page={page} />
+      </Suspense>
+    ),
+    dev: (page) => (
+      <Suspense fallback={loadingNote}>
+        <DevToolView page={page} />
       </Suspense>
     ),
     media: (page) => (

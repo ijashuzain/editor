@@ -32,7 +32,7 @@ editor is growing into one site of many tools. The site root `/` is the platform
 
 ## SEO landing pages
 
-Each tool has its own page (`/edit-pdf`, `/sign-pdf`, `/merge-pdf`, `/resize-image`, `/whiteboard` and the rest). The copy lives in `frontend/src/seo/pages.ts`, `imagePages.ts`, `drawPages.ts` and `mediaPages.ts`; which component an address shows is in `frontend/src/ui/routes.tsx`.
+Each tool has its own page (`/edit-pdf`, `/sign-pdf`, `/merge-pdf`, `/resize-image`, `/whiteboard` and the rest). The copy lives in `frontend/src/seo/pages.ts`, `imagePages.ts`, `drawPages.ts`, `devPages.ts` and `mediaPages.ts`; which component an address shows is in `frontend/src/ui/routes.tsx`.
 
 `npm run build` prerenders every page from the app's own components (`src/seo/ssr.tsx`), so the HTML crawlers get is exactly what the app shows (a test checks this). Each page gets its title, description, canonical URL, Open Graph and Twitter tags with a share picture, and structured data: WebSite and Organization on the home page; WebApplication, FAQPage, HowTo and BreadcrumbList on tool pages. The build also writes `404.html` (served with a 404 status and `noindex` for any address that is not a page), `sitemap.xml` and `robots.txt`. nginx redirects `/page/` to `/page`. Set `VITE_SITE_URL` at build time if the domain changes. Editor pages open the editor in their own tool (for example `/sign-pdf` opens the signature dialog).
 

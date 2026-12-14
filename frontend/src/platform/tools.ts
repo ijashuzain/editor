@@ -10,6 +10,12 @@ import {
   AppWindow,
   ArrowDownUp,
   AudioLines,
+  Binary,
+  Braces,
+  Fingerprint,
+  Link,
+  Palette,
+  Regex,
   Crop,
   Droplets,
   EyeOff,
@@ -63,6 +69,7 @@ export const CATEGORIES: Category[] = [
   { id: 'media', name: 'Video and audio' },
   { id: 'draw', name: 'Draw and plan' },
   { id: 'text', name: 'Text' },
+  { id: 'dev', name: 'Developer' },
 ];
 
 export const TOOLS: PlatformTool[] = [
@@ -110,6 +117,12 @@ export const TOOLS: PlatformTool[] = [
   { id: 'text-compare', category: 'text', name: 'Compare text', description: 'See what changed between two versions.', icon: Diff, href: '/text-compare' },
   { id: 'lorem-ipsum-generator', category: 'text', name: 'Lorem ipsum', description: 'Placeholder text as plain text or HTML.', icon: Pilcrow, href: '/lorem-ipsum-generator' },
   { id: 'find-and-replace', category: 'text', name: 'Find and replace', description: 'Change words everywhere at once, with regex.', icon: Replace, href: '/find-and-replace' },
+  { id: 'json-formatter', category: 'dev', name: 'JSON formatter', description: 'Format, validate and minify JSON.', icon: Braces, href: '/json-formatter' },
+  { id: 'base64', category: 'dev', name: 'Base64', description: 'Encode and decode text and files.', icon: Binary, href: '/base64' },
+  { id: 'url-encode', category: 'dev', name: 'URL encode', description: 'Percent-encode and decode URLs.', icon: Link, href: '/url-encode' },
+  { id: 'uuid-generator', category: 'dev', name: 'UUID generator', description: 'Random v4 and sortable v7 ids.', icon: Fingerprint, href: '/uuid-generator' },
+  { id: 'regex-tester', category: 'dev', name: 'Regex tester', description: 'Test patterns with live matches.', icon: Regex, href: '/regex-tester' },
+  { id: 'color-converter', category: 'dev', name: 'Color converter', description: 'HEX, RGB, HSL, OKLCH and contrast.', icon: Palette, href: '/color-converter' },
 ];
 
 export const isLive = (t: PlatformTool) => t.status !== 'soon' && !!t.href;
