@@ -31,6 +31,8 @@ const WhiteboardView = lazy(() => import('./ui/whiteboard'));
 const PdfToolView = lazy(() => import('./ui/pdftools'));
 /** And the text tools. */
 const TextToolView = lazy(() => import('./ui/text'));
+/** The developer tools too. */
+const DevToolView = lazy(() => import('./ui/dev'));
 /** And the report / support / request form. */
 const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
@@ -97,6 +99,11 @@ function App() {
     text: (page) => (
       <Suspense fallback={loadingNote}>
         <TextToolView page={page} />
+      </Suspense>
+    ),
+    dev: (page) => (
+      <Suspense fallback={loadingNote}>
+        <DevToolView page={page} />
       </Suspense>
     ),
     // The form's page (header, heading, footer) shows at once; the form follows.

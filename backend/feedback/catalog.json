@@ -36,6 +36,12 @@
       "text-compare": "Compare text",
       "lorem-ipsum-generator": "Lorem ipsum",
       "find-and-replace": "Find and replace",
+      "json-formatter": "JSON formatter",
+      "base64": "Base64",
+      "url-encode": "URL encode",
+      "uuid-generator": "UUID generator",
+      "regex-tester": "Regex tester",
+      "color-converter": "Color converter",
       "other": "Something else"
     }
   },
