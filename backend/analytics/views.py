@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import user_passes_test
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.views.decorators.http import require_POST
 
 from . import collect, report
@@ -69,6 +69,10 @@ def _range(request) -> tuple[date, date, int | None]:
     return start, end, None
 
 
+# The project has no CsrfViewMiddleware (the public API takes no cookies), so this page
+# needs csrf_protect for its Sign out form: without it the token in the form comes
+# from a fresh secret that is never set as the csrftoken cookie, and Sign out gets a 403.
+@csrf_protect
 @never_cache
 @user_passes_test(_staff)
 def dashboard(request):
