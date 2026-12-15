@@ -59,6 +59,7 @@ import {
 import { ALargeSmall, Diff, Pilcrow, Replace, TextCursorInput } from 'lucide-react';
 import { CalendarRange, Cake, Calculator, Landmark, Percent, Tag } from 'lucide-react';
 import { Code, LetterText, MessageSquareText } from 'lucide-react';
+import { Earth, Hourglass, LoaderPinwheel, ScreenShare, Watch } from 'lucide-react';
 
 export interface Category {
   id: string;
@@ -160,6 +161,11 @@ export const TOOLS: PlatformTool[] = [
   { id: 'text-to-favicon', category: 'web', name: 'Text favicon', description: 'A favicon from letters or an emoji, in every size.', icon: LetterText, href: '/text-to-favicon' },
   { id: 'slug-generator', category: 'web', name: 'Slug generator', description: 'Turn titles into clean URL slugs.', icon: Hash, href: '/slug-generator' },
   { id: 'social-media-character-counter', category: 'web', name: 'Post length', description: 'Check a post fits X, Threads, LinkedIn, Instagram and more.', icon: MessageSquareText, href: '/social-media-character-counter' },
+  { id: 'countdown-timer', category: 'everyday', name: 'Countdown timer', description: 'A timer with an alarm, or a countdown to a date.', icon: Hourglass, href: '/countdown-timer' },
+  { id: 'stopwatch', category: 'everyday', name: 'Stopwatch', description: 'Time anything to the hundredth, with laps.', icon: Watch, href: '/stopwatch' },
+  { id: 'wheel-spinner', category: 'everyday', name: 'Wheel spinner', description: 'Spin a wheel to pick a name or a winner at random.', icon: LoaderPinwheel, href: '/wheel-spinner' },
+  { id: 'world-clock', category: 'everyday', name: 'World clock', description: 'The time in cities around the world, side by side.', icon: Earth, href: '/world-clock' },
+  { id: 'screen-recorder', category: 'everyday', name: 'Screen recorder', description: 'Record your screen, a window or a tab, with sound.', icon: ScreenShare, href: '/screen-recorder' },
 ];
 
 export const isLive = (t: PlatformTool) => t.status !== 'soon' && !!t.href;

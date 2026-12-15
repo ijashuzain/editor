@@ -104,7 +104,18 @@ describe('video and audio pages', () => {
   it('are the pages nginx lets play blob: media on', () => {
     const conf = readFileSync(join(__dirname, '../../../deploy/nginx/editor-csp-map.conf'), 'utf8');
     const listed = conf.match(/\$editor_media_src[\s\S]*?\^\/\(([^)]+)\)/)![1].split('|').sort();
-    const media = pageList.filter((p) => p.kind === 'media').map((p) => p.slug).sort();
+    const media = [...pageList.filter((p) => p.kind === 'media').map((p) => p.slug), 'screen-recorder'].sort();
     expect(listed).toEqual(media);
+  });
+});
+
+describe('screen recorder page', () => {
+  it('is the only page nginx lets use the microphone', () => {
+    const conf = readFileSync(join(__dirname, '../../../deploy/nginx/editor-csp-map.conf'), 'utf8');
+    const listed = conf.match(/\$editor_microphone[\s\S]*?\^\/\(([^)]+)\)/)![1].split('|');
+    expect(listed).toEqual(['screen-recorder']);
+    expect(toolPages['screen-recorder']?.everyday).toBe('recorder');
+    const app = readFileSync(join(__dirname, '../../../deploy/nginx/editor-app.conf'), 'utf8');
+    expect(app).toContain('microphone=$editor_microphone');
   });
 });

@@ -1,11 +1,12 @@
 // Landing pages for the everyday tools: QR code maker, unit converter, mind map,
-// pomodoro timer and password generator. Same rules as pages.ts: titles under ~60
+// pomodoro timer, password generator, countdown timer, stopwatch, wheel spinner,
+// world clock and screen recorder. Same rules as pages.ts: titles under ~60
 // characters, descriptions under ~155, and answers that match what the tools do.
 // Everything runs in the browser.
 
 import type { ToolPageData } from './pages';
 
-export type EverydayToolId = 'qr' | 'units' | 'mindmap' | 'pomodoro' | 'password';
+export type EverydayToolId = 'qr' | 'units' | 'mindmap' | 'pomodoro' | 'password' | 'countdown' | 'stopwatch' | 'wheel' | 'worldclock' | 'recorder';
 
 type Page = Omit<ToolPageData, 'slug' | 'kind'> & { everyday: EverydayToolId };
 
@@ -196,6 +197,145 @@ const pages: Record<string, Page> = {
       },
     ],
     related: ['qr-code-generator', 'unit-converter', 'pomodoro-timer', 'remove-exif'],
+  },
+  'countdown-timer': {
+    everyday: 'countdown',
+    group: 'everyday',
+    name: 'Countdown timer',
+    title: 'Countdown Timer Online — Free Timer With Alarm | editor',
+    description:
+      'Set a timer in hours, minutes and seconds, with an alarm when time is up, or count down to a date. Full screen, free, no signup.',
+    h1: 'Online countdown timer',
+    howTo: 'How to set a countdown timer',
+    intro: 'Set a timer for anything from a few seconds to 99 hours, or count down the days to an event. An alarm rings when the time is up.',
+    steps: [
+      'Type the hours, minutes and seconds, or pick a quick length like 5 or 10 minutes.',
+      'Select Start. Pause, add a minute or reset at any time.',
+      'For an event, choose Until a date, give it a name and pick the date and time.',
+    ],
+    benefits: [
+      'Keeps time correctly even when the tab is in the background',
+      'An alarm, and an optional notification, when the time is up',
+      'Full screen mode with a large clock for classrooms and talks',
+      'Share a countdown to a date as a link',
+    ],
+    faq: [
+      { q: 'Will the alarm ring if I switch tabs?', a: 'Yes. The timer keeps time from the clock, so it stays right in a background tab, and the alarm rings when it reaches zero. Turn on notifications to see an alert while you are in another app.' },
+      { q: 'Can I count down to a date, like New Year or a launch?', a: 'Yes. Choose Until a date, then pick the date and time. It shows the days, hours, minutes and seconds left, and Copy link gives you a link that opens the same countdown.' },
+      { q: 'Does it keep running if I close the page?', a: 'The timer is saved in this browser, so if you close the tab and open the page again it carries on with the right time left. The alarm can only ring while the page is open.' },
+      { q: 'How do I show it on a big screen?', a: 'Select Full screen, or press F. Press Esc to leave full screen.' },
+      { q: 'Keyboard shortcuts?', a: 'Space starts and pauses, R resets and F switches full screen.' },
+    ],
+    related: ['stopwatch', 'pomodoro-timer', 'world-clock', 'wheel-spinner'],
+  },
+
+  'stopwatch': {
+    everyday: 'stopwatch',
+    group: 'everyday',
+    name: 'Stopwatch',
+    title: 'Online Stopwatch With Laps — Free and Accurate | editor',
+    description: 'A free online stopwatch that times to the hundredth of a second, with laps, fastest and slowest lap, and laps you can copy or download as CSV.',
+    h1: 'Online stopwatch',
+    howTo: 'How to use the stopwatch',
+    intro: 'Time a run, a talk, a recipe or a test. Mark laps as you go and see your fastest and slowest. It keeps counting even if you close the tab.',
+    steps: ['Select Start, or press Space.', 'Select Lap, or press L, to mark each lap while it runs.', 'Select Stop, then copy the laps or download them as a CSV file.'],
+    benefits: [
+      'Times to a hundredth of a second, from the system clock',
+      'Laps with their own times, with the fastest and slowest marked',
+      'Carries on counting after a reload or a closed tab',
+      'Full screen mode for a big, easy-to-read display',
+    ],
+    faq: [
+      { q: 'How accurate is it?', a: 'It reads the time from your device’s clock rather than counting ticks, so it doesn’t drift when the tab is in the background or the computer is busy. The display shows hundredths of a second.' },
+      { q: 'What happens if I close the tab?', a: 'The start time is saved in this browser. Open the page again and it shows the right time, still running, with your laps.' },
+      { q: 'Can I save my lap times?', a: 'Yes. Copy laps puts them on your clipboard ready to paste into a spreadsheet, and Download CSV saves a file with each lap’s time and the running total.' },
+      { q: 'Keyboard shortcuts?', a: 'Space starts and stops, L marks a lap, R resets once it is stopped, and F switches full screen.' },
+    ],
+    related: ['countdown-timer', 'pomodoro-timer', 'world-clock', 'unit-converter'],
+  },
+
+  'wheel-spinner': {
+    everyday: 'wheel',
+    group: 'everyday',
+    name: 'Wheel spinner',
+    title: 'Wheel Spinner — Spin the Wheel to Pick a Name | editor',
+    description:
+      'Type names or options and spin the wheel to pick one at random. Fair, secure randomness, remove winners as you go, yes or no wheel. Free, no signup.',
+    h1: 'Wheel spinner: spin to pick at random',
+    howTo: 'How to spin the wheel',
+    intro: 'Pick a name, a winner or a choice at random. Type your entries, one per line, and spin. Every entry has exactly the same chance.',
+    steps: ['Type or paste your entries, one per line.', 'Click the wheel or select Spin.', 'See the result, and remove it from the wheel if you are picking more than one.'],
+    benefits: [
+      'Fair: the browser’s secure random generator picks the winner',
+      'Up to 200 entries, with shuffle and sort',
+      'Remove each winner automatically for draws and turn-taking',
+      'Your entries stay in this browser; nothing is uploaded',
+    ],
+    faq: [
+      { q: 'Is the wheel really random?', a: 'Yes. The winner is chosen with crypto.getRandomValues, the browser’s secure random generator, before the wheel starts turning, and every entry has the same chance. The spin then stops on that entry.' },
+      { q: 'Can I pick several winners?', a: 'Yes. Turn on Remove the winner after each spin, then spin again for the next one. Earlier results are listed under the entries.' },
+      { q: 'Can I use it as a yes or no wheel?', a: 'Yes. Select Yes or no under Quick wheels. There is also a 1 to 10 number wheel.' },
+      { q: 'Are my entries saved?', a: 'They are kept in this browser on this device so they are still there next time. They are never sent to a server.' },
+      { q: 'Is it free for classrooms and giveaways?', a: 'Yes. There is no signup and no limit on spins or wheels.' },
+    ],
+    related: ['password-generator', 'countdown-timer', 'qr-code-generator', 'stopwatch'],
+  },
+
+  'world-clock': {
+    everyday: 'worldclock',
+    group: 'everyday',
+    name: 'World clock',
+    title: 'World Clock — Time in Cities Around the World | editor',
+    description:
+      'See the current time in cities around the world next to yours, with time differences and daylight saving. Compare times to plan a call. Free.',
+    h1: 'World clock',
+    howTo: 'How to use the world clock',
+    intro: 'Check the time anywhere in the world and how far ahead or behind it is. Move the slider to see what time a meeting would be in every city.',
+    steps: ['Type a city or time zone in Add a city and pick it from the list.', 'Read each city’s time, date and difference from yours.', 'Drag Compare at to see the time in every city later or earlier.'],
+    benefits: [
+      'Every time zone, with daylight saving worked out for you',
+      'Shows which cities are in working hours, evening or night',
+      'Compare at any time to plan a call across zones',
+      'Your list of cities is saved in this browser',
+    ],
+    faq: [
+      { q: 'Does it handle daylight saving time?', a: 'Yes. Times come from your browser’s time zone data, which includes daylight saving rules, so each city shows its real local time and offset on any date.' },
+      { q: 'How do I find a good time for a meeting?', a: 'Add the cities, then drag Compare at. The green dots show cities in working hours (9 to 6), amber is early morning or evening, and grey is night.' },
+      { q: 'Why does a city show Tomorrow or Yesterday?', a: 'Its calendar date is different from yours at that moment. For example, when it is evening in New York it is already the next morning in Tokyo.' },
+      { q: 'Can I use 24-hour time?', a: 'Yes. Switch between 12 hour and 24 hour under the list.' },
+    ],
+    related: ['countdown-timer', 'unit-converter', 'stopwatch', 'pomodoro-timer'],
+  },
+
+  'screen-recorder': {
+    everyday: 'recorder',
+    group: 'everyday',
+    name: 'Screen recorder',
+    title: 'Free Online Screen Recorder — No Download, No Watermark | editor',
+    description:
+      'Record your screen, a window or a browser tab with sound and your microphone. No install, no watermark, no time limit. Recordings never leave your device.',
+    h1: 'Free online screen recorder',
+    howTo: 'How to record your screen',
+    intro: 'Record your whole screen, one window or a browser tab, with its sound and your voice. It runs in your browser and the video is saved straight to your device.',
+    steps: [
+      'Choose whether to record sound and your microphone, then select Start recording.',
+      'Pick the screen, window or tab to share in your browser’s window.',
+      'Select Stop when you are done, watch it back and select Download.',
+    ],
+    benefits: [
+      'No app to install, no signup, no watermark',
+      'Records tab or screen sound, your microphone, or both',
+      'Pause and resume while you record',
+      'The recording never leaves your device',
+    ],
+    faq: [
+      { q: 'Is my recording uploaded?', a: 'No. The browser records the screen on your device and the video stays in this tab until you download it. Nothing is sent to a server.' },
+      { q: 'Is there a time limit?', a: 'No. Long recordings use your computer’s memory until you download them, so for very long sessions keep an eye on free memory and download as soon as you stop.' },
+      { q: 'Why is there no sound in my recording?', a: 'Sound has to be shared in the browser’s sharing window. In Chrome and Edge, tick Share tab audio (or Share system audio for a whole screen on Windows). Firefox and Safari don’t share screen sound, but your microphone still works.' },
+      { q: 'Which format does it save?', a: 'MP4 in recent Chrome, Edge and Safari, which plays almost everywhere. Firefox records WebM, which plays in Chrome, Firefox, Edge and VLC.' },
+      { q: 'Does it work on a phone?', a: 'No. Phones and tablets don’t let websites record the screen. Use your phone’s built-in screen recorder instead.' },
+    ],
+    related: ['trim-video', 'video-to-gif', 'compress-video', 'countdown-timer'],
   },
 };
 
