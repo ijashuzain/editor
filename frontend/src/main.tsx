@@ -40,6 +40,8 @@ const DevToolView = lazy(() => import('./ui/dev'));
 const MediaToolView = lazy(() => import('./ui/media'));
 /** And each everyday tool (QR codes, units, mind map, pomodoro, passwords). */
 const EverydayView = lazy(() => import('./ui/everyday'));
+/** And the office tools (invoice, resume, CSV, Excel to CSV, Markdown). */
+const OfficeView = lazy(() => import('./ui/office'));
 /** And the calculators (GST, EMI, percentage, age, dates, discount). */
 const CalcView = lazy(() => import('./ui/calc'));
 /** And the web and SEO tools (meta tags, text favicon, slugs, post length). */
@@ -135,6 +137,11 @@ function App() {
     web: (page) => (
       <Suspense fallback={loadingNote}>
         <WebView page={page} />
+      </Suspense>
+    ),
+    office: (page) => (
+      <Suspense fallback={loadingNote}>
+        <OfficeView page={page} />
       </Suspense>
     ),
     // The form's page (header, heading, footer) shows at once; the form follows.

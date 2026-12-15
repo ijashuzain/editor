@@ -55,6 +55,10 @@ import {
   Stamp,
   Timer,
   Workflow,
+  FileSpreadsheet,
+  FileUser,
+  NotebookPen,
+  ReceiptText,
 } from 'lucide-react';
 import { ALargeSmall, Diff, Pilcrow, Replace, TextCursorInput } from 'lucide-react';
 import { CalendarRange, Cake, Calculator, Landmark, Percent, Tag } from 'lucide-react';
@@ -83,6 +87,7 @@ export const CATEGORIES: Category[] = [
   { id: 'media', name: 'Video and audio' },
   { id: 'draw', name: 'Draw and plan' },
   { id: 'text', name: 'Text' },
+  { id: 'office', name: 'Office' },
   { id: 'dev', name: 'Developer' },
   { id: 'web', name: 'Web and SEO' },
   { id: 'everyday', name: 'Everyday' },
@@ -134,6 +139,11 @@ export const TOOLS: PlatformTool[] = [
   { id: 'text-compare', category: 'text', name: 'Compare text', description: 'See what changed between two versions.', icon: Diff, href: '/text-compare' },
   { id: 'lorem-ipsum-generator', category: 'text', name: 'Lorem ipsum', description: 'Placeholder text as plain text or HTML.', icon: Pilcrow, href: '/lorem-ipsum-generator' },
   { id: 'find-and-replace', category: 'text', name: 'Find and replace', description: 'Change words everywhere at once, with regex.', icon: Replace, href: '/find-and-replace' },
+  { id: 'invoice-generator', category: 'office', name: 'Invoice maker', description: 'Invoices with tax and your logo, as a PDF.', icon: ReceiptText, href: '/invoice-generator' },
+  { id: 'resume-builder', category: 'office', name: 'Resume builder', description: 'A clean one-column resume, as a PDF.', icon: FileUser, href: '/resume-builder' },
+  { id: 'csv-viewer', category: 'office', name: 'CSV viewer', description: 'Open, search and sort CSV files.', icon: Sheet, href: '/csv-viewer' },
+  { id: 'excel-to-csv', category: 'office', name: 'Excel to CSV', description: 'Every sheet of a workbook as CSV.', icon: FileSpreadsheet, href: '/excel-to-csv' },
+  { id: 'markdown-editor', category: 'office', name: 'Markdown editor', description: 'Write Markdown with a live preview.', icon: NotebookPen, href: '/markdown-editor' },
   { id: 'json-formatter', category: 'dev', name: 'JSON formatter', description: 'Format, validate and minify JSON.', icon: Braces, href: '/json-formatter' },
   { id: 'base64', category: 'dev', name: 'Base64', description: 'Encode and decode text and files.', icon: Binary, href: '/base64' },
   { id: 'url-encode', category: 'dev', name: 'URL encode', description: 'Percent-encode and decode URLs.', icon: Link, href: '/url-encode' },
