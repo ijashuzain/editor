@@ -14,7 +14,7 @@ import { Area, Field, Input, SavedNote, download, toast, useDraft, usePrint } fr
 export function ResumeSheet({ r }: { r: Resume }) {
   const contact = contactParts(r);
   return (
-    <article className={`sheet resume ${r.paper}`} style={{ ['--sheet-accent' as string]: r.accent }}>
+    <article className={`sheet cv-sheet ${r.paper}`} style={{ ['--sheet-accent' as string]: r.accent }}>
       <header className="cv-head">
         {r.name && <h2>{r.name}</h2>}
         {r.headline && <p className="cv-headline">{r.headline}</p>}
