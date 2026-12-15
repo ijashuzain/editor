@@ -46,7 +46,7 @@ export const mediaToolPages: Record<string, ToolPageData> = {
       BROWSERS,
       FREE,
     ],
-    related: ['compress-video', 'video-to-gif', 'cut-audio', 'compress-image', 'meme-generator'],
+    related: ['compress-video', 'video-to-gif', 'cut-audio', 'compress-image', 'screen-recorder'],
   },
 
   'video-to-gif': {

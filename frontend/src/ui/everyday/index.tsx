@@ -11,6 +11,11 @@ const UnitConverter = lazy(() => import('./UnitConverter'));
 const MindMapTool = lazy(() => import('./mindmap'));
 const PomodoroTimer = lazy(() => import('./Pomodoro'));
 const PasswordGenerator = lazy(() => import('./Password'));
+const Countdown = lazy(() => import('./Countdown'));
+const Stopwatch = lazy(() => import('./Stopwatch'));
+const Wheel = lazy(() => import('./Wheel'));
+const WorldClock = lazy(() => import('./WorldClock'));
+const ScreenRecorder = lazy(() => import('./ScreenRecorder'));
 
 function pick(page: ToolPageData) {
   switch (page.everyday) {
@@ -24,6 +29,16 @@ function pick(page: ToolPageData) {
       return <PomodoroTimer />;
     case 'password':
       return <PasswordGenerator />;
+    case 'countdown':
+      return <Countdown />;
+    case 'stopwatch':
+      return <Stopwatch />;
+    case 'wheel':
+      return <Wheel />;
+    case 'worldclock':
+      return <WorldClock />;
+    case 'recorder':
+      return <ScreenRecorder />;
     default:
       return null;
   }

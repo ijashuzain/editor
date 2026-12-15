@@ -67,6 +67,11 @@
       "age-calculator": "Age calculator",
       "date-difference-calculator": "Date difference",
       "discount-calculator": "Discount",
+      "countdown-timer": "Countdown timer",
+      "stopwatch": "Stopwatch",
+      "wheel-spinner": "Wheel spinner",
+      "world-clock": "World clock",
+      "screen-recorder": "Screen recorder",
       "other": "Something else"
     }
   },
