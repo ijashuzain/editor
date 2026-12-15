@@ -35,6 +35,8 @@ export interface LazyViews {
   everyday: (page: ToolPageData) => ReactNode;
   /** GST, EMI, percentage, age, date difference, discount. */
   calc: (page: ToolPageData) => ReactNode;
+  /** Meta tags, text favicon, slugs, post length. */
+  web: (page: ToolPageData) => ReactNode;
   /** Report a problem, get help, request a feature, other feedback. */
   feedback: (kind: FeedbackKind) => ReactNode;
 }
@@ -61,6 +63,7 @@ export function routeElement(slug: string, views: LazyViews): ReactNode {
   if (page?.kind === 'dev') return <ToolShell page={page}>{views.dev(page)}</ToolShell>;
   if (page?.kind === 'everyday') return <ToolShell page={page}>{views.everyday(page)}</ToolShell>;
   if (page?.kind === 'calc') return <ToolShell page={page}>{views.calc(page)}</ToolShell>;
+  if (page?.kind === 'web') return <ToolShell page={page}>{views.web(page)}</ToolShell>;
   if (page) return <EditorTool page={page} />;
   if (slug === PDF_HOME.slug) return <PdfHome />;
   if (slug) return <NotFound />;

@@ -22,6 +22,7 @@ describe('prerendered pages', () => {
               media: () => loadingNote,
               everyday: () => loadingNote,
               calc: () => loadingNote,
+              web: () => loadingNote,
               feedback: (kind) => <FeedbackShell kind={kind} />,
             })}</>));
       expect(el.innerHTML, `/${r.slug}`).toBe(r.body);

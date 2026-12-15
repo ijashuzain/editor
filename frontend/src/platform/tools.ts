@@ -58,6 +58,7 @@ import {
 } from 'lucide-react';
 import { ALargeSmall, Diff, Pilcrow, Replace, TextCursorInput } from 'lucide-react';
 import { CalendarRange, Cake, Calculator, Landmark, Percent, Tag } from 'lucide-react';
+import { Code, LetterText, MessageSquareText } from 'lucide-react';
 
 export interface Category {
   id: string;
@@ -82,6 +83,7 @@ export const CATEGORIES: Category[] = [
   { id: 'draw', name: 'Draw and plan' },
   { id: 'text', name: 'Text' },
   { id: 'dev', name: 'Developer' },
+  { id: 'web', name: 'Web and SEO' },
   { id: 'everyday', name: 'Everyday' },
   { id: 'calc', name: 'Calculators' },
 ];
@@ -154,6 +156,10 @@ export const TOOLS: PlatformTool[] = [
   { id: 'age-calculator', category: 'calc', name: 'Age calculator', description: 'Exact age in years, months and days.', icon: Cake, href: '/age-calculator' },
   { id: 'date-difference-calculator', category: 'calc', name: 'Date difference', description: 'Days between dates, or add days to a date.', icon: CalendarRange, href: '/date-difference-calculator' },
   { id: 'discount-calculator', category: 'calc', name: 'Discount', description: 'Sale price and how much you save.', icon: Tag, href: '/discount-calculator' },
+  { id: 'meta-tag-generator', category: 'web', name: 'Meta tags', description: 'Title, description and share tags, with Google and social previews.', icon: Code, href: '/meta-tag-generator' },
+  { id: 'text-to-favicon', category: 'web', name: 'Text favicon', description: 'A favicon from letters or an emoji, in every size.', icon: LetterText, href: '/text-to-favicon' },
+  { id: 'slug-generator', category: 'web', name: 'Slug generator', description: 'Turn titles into clean URL slugs.', icon: Hash, href: '/slug-generator' },
+  { id: 'social-media-character-counter', category: 'web', name: 'Post length', description: 'Check a post fits X, Threads, LinkedIn, Instagram and more.', icon: MessageSquareText, href: '/social-media-character-counter' },
 ];
 
 export const isLive = (t: PlatformTool) => t.status !== 'soon' && !!t.href;
