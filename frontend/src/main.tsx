@@ -42,6 +42,8 @@ const MediaToolView = lazy(() => import('./ui/media'));
 const EverydayView = lazy(() => import('./ui/everyday'));
 /** And the calculators (GST, EMI, percentage, age, dates, discount). */
 const CalcView = lazy(() => import('./ui/calc'));
+/** And the web and SEO tools (meta tags, text favicon, slugs, post length). */
+const WebView = lazy(() => import('./ui/web'));
 /** And the report / support / request form. */
 const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
@@ -128,6 +130,11 @@ function App() {
     calc: (page) => (
       <Suspense fallback={loadingNote}>
         <CalcView page={page} />
+      </Suspense>
+    ),
+    web: (page) => (
+      <Suspense fallback={loadingNote}>
+        <WebView page={page} />
       </Suspense>
     ),
     // The form's page (header, heading, footer) shows at once; the form follows.
