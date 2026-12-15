@@ -51,6 +51,12 @@
       "unit-converter": "Unit converter",
       "pomodoro-timer": "Pomodoro timer",
       "password-generator": "Password generator",
+      "gst-calculator": "GST calculator",
+      "emi-calculator": "EMI calculator",
+      "percentage-calculator": "Percentage",
+      "age-calculator": "Age calculator",
+      "date-difference-calculator": "Date difference",
+      "discount-calculator": "Discount",
       "other": "Something else"
     }
   },

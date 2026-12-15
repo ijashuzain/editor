@@ -34,6 +34,7 @@ export function renderBody(slug: string): string {
         dev: () => loadingNote,
         media: () => loadingNote,
         everyday: () => loadingNote,
+        calc: () => loadingNote,
         feedback: (kind) => <FeedbackShell kind={kind} />,
       })}</>);
 }

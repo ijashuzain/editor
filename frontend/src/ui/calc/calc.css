@@ -1,0 +1,83 @@
+/* Calculators: GST, EMI, percentage, age, date difference, discount.
+   Loaded only on these pages, on top of styles.css. */
+
+.cx { text-align: left; max-width: 640px; margin: 0 auto; }
+
+.cx-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 18px; justify-content: center; }
+.cx-tab {
+  border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; padding: 6px 11px; border-radius: 7px; cursor: pointer;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+.cx-tab:hover { background: var(--hover); color: var(--text); }
+.cx-tab[aria-selected='true'] { background: var(--hover); color: var(--text); font-weight: 500; }
+.cx-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.cx-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.cx-form .wide { grid-column: 1 / -1; }
+.cx-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cx-field > label, .cx-legend { font-size: 13px; color: var(--muted); }
+.cx-input {
+  display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+  transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+}
+.cx-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.cx-input.bad { border-color: var(--danger); }
+.cx-input input {
+  flex: 1; min-width: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 18px; padding: 9px 12px;
+  font-variant-numeric: tabular-nums; outline: none; color-scheme: light dark;
+}
+.cx-affix { color: var(--muted); font-size: 14px; padding: 0 12px; flex: none; }
+.cx-affix:first-child { padding-right: 0; }
+.cx-input input + .cx-affix { padding-left: 0; }
+.cx-err { font-size: 12px; color: var(--danger); }
+
+.cx-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 7px; background: var(--hover); align-self: flex-start; }
+.cx-seg button { border: 0; background: none; color: var(--text); font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+.cx-seg button[aria-checked='true'] { background: var(--bg); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(15, 15, 15, 0.08); font-weight: 500; }
+.cx-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
+.cx-result { margin-top: 22px; padding: 18px 20px; border-radius: 10px; background: var(--surface); }
+.cx-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.cx-label { width: 100%; font-size: 13px; color: var(--muted); }
+.cx-value { font-size: 30px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cx-copy { margin-left: auto; align-self: center; }
+.cx-lines { margin: 14px 0 0; display: flex; flex-direction: column; }
+.cx-lines > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.cx-lines dt { color: var(--muted); }
+.cx-lines dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.cx-empty { margin: 22px 0 0; padding: 18px 20px; border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 14px; text-align: center; }
+
+/* principal and interest split */
+.cx-split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 14px; background: var(--hover); }
+.cx-split span:first-child { background: var(--accent); }
+.cx-split span:last-child { background: #d9730d; }
+.cx-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.cx-key i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+.cx-table-wrap { margin-top: 18px; overflow-x: auto; }
+.cx-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.cx-table th { text-align: right; color: var(--muted); font-weight: 500; padding: 6px 8px; font-size: 12.5px; }
+.cx-table td { text-align: right; padding: 6px 8px; border-top: 1px solid var(--border); white-space: nowrap; }
+.cx-table th:first-child, .cx-table td:first-child { text-align: left; }
+.cx-table tr:hover td { background: var(--hover); }
+.cx-more { margin-top: 10px; }
+
+/* percentage: one sentence per question */
+.cx-qs { display: flex; flex-direction: column; gap: 12px; }
+.cx-q { padding: 14px 16px; border-radius: 10px; background: var(--surface); }
+.cx-q-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; }
+.cx-q .cx-input { width: 120px; }
+.cx-q .cx-input input { font-size: 15px; padding: 6px 10px; }
+.cx-q-ans { margin: 10px 0 0; font-size: 15px; display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.cx-q-ans b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cx-q-ans .muted { font-size: 13.5px; }
+
+@media (max-width: 560px) {
+  .cx-form { grid-template-columns: 1fr; }
+  .cx-value { font-size: 26px; }
+  .cx-result { padding: 16px; }
+}
+
+.cx-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+.cx-check input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
