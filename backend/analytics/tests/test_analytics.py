@@ -1,8 +1,10 @@
 import json
+import re
 from datetime import timedelta
 
 import pytest
 from django.contrib.auth.models import User
+from django.test import Client
 
 from analytics import collect
 from analytics.models import DailySalt, DailyStat, DailyTotal, Visitor
@@ -191,3 +193,22 @@ def test_tool_api_visitors_get_no_cookie(client):
     r = send(client, {"k": "view", "p": "/"})
     assert not r.cookies
     assert not client.get("/api/health").cookies
+
+
+def test_sign_out_from_dashboard_passes_csrf():
+    """The full browser flow, with CSRF checks on: sign in, open the dashboard, press
+    Sign out. The token in the dashboard's form must match the csrftoken cookie."""
+    User.objects.create_user("ijas", password="a long test password", is_staff=True)
+    browser = Client(enforce_csrf_checks=True)
+    page = browser.get("/admin/login/").content.decode()
+    token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page).group(1)
+    r = browser.post(
+        "/admin/login/",
+        {"username": "ijas", "password": "a long test password", "next": "/admin/", "csrfmiddlewaretoken": token},
+    )
+    assert r.status_code == 302 and r["Location"] == "/admin/"
+    page = browser.get("/admin/").content.decode()
+    token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page).group(1)
+    r = browser.post("/admin/logout/", {"csrfmiddlewaretoken": token})
+    assert r.status_code == 302 and r["Location"] == "/admin/login/"
+    assert browser.get("/admin/").status_code == 302
