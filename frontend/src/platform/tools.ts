@@ -51,6 +51,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { ALargeSmall, Diff, Pilcrow, Replace, TextCursorInput } from 'lucide-react';
+import { CalendarRange, Cake, Calculator, Landmark, Percent, Tag } from 'lucide-react';
 
 export interface Category {
   id: string;
@@ -76,6 +77,7 @@ export const CATEGORIES: Category[] = [
   { id: 'text', name: 'Text' },
   { id: 'dev', name: 'Developer' },
   { id: 'everyday', name: 'Everyday' },
+  { id: 'calc', name: 'Calculators' },
 ];
 
 export const TOOLS: PlatformTool[] = [
@@ -134,6 +136,12 @@ export const TOOLS: PlatformTool[] = [
   { id: 'unit-converter', category: 'everyday', name: 'Unit converter', description: 'Length, weight, temperature, data and more.', icon: ArrowLeftRight, href: '/unit-converter' },
   { id: 'pomodoro-timer', category: 'everyday', name: 'Pomodoro timer', description: 'Focus in 25 minute blocks with breaks between.', icon: Timer, href: '/pomodoro-timer' },
   { id: 'password-generator', category: 'everyday', name: 'Password generator', description: 'Strong random passwords, made on your device.', icon: KeyRound, href: '/password-generator' },
+  { id: 'gst-calculator', category: 'calc', name: 'GST calculator', description: 'Add or remove GST, with the CGST and SGST split.', icon: Calculator, href: '/gst-calculator' },
+  { id: 'emi-calculator', category: 'calc', name: 'EMI calculator', description: 'Monthly EMI, total interest and repayment schedule.', icon: Landmark, href: '/emi-calculator' },
+  { id: 'percentage-calculator', category: 'calc', name: 'Percentage', description: 'Percent of a number, percent change and more.', icon: Percent, href: '/percentage-calculator' },
+  { id: 'age-calculator', category: 'calc', name: 'Age calculator', description: 'Exact age in years, months and days.', icon: Cake, href: '/age-calculator' },
+  { id: 'date-difference-calculator', category: 'calc', name: 'Date difference', description: 'Days between dates, or add days to a date.', icon: CalendarRange, href: '/date-difference-calculator' },
+  { id: 'discount-calculator', category: 'calc', name: 'Discount', description: 'Sale price and how much you save.', icon: Tag, href: '/discount-calculator' },
 ];
 
 export const isLive = (t: PlatformTool) => t.status !== 'soon' && !!t.href;
