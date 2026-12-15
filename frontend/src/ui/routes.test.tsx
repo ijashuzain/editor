@@ -21,6 +21,7 @@ describe('prerendered pages', () => {
               dev: () => loadingNote,
               media: () => loadingNote,
               everyday: () => loadingNote,
+              office: () => loadingNote,
               calc: () => loadingNote,
               web: () => loadingNote,
               feedback: (kind) => <FeedbackShell kind={kind} />,

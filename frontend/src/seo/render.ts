@@ -33,6 +33,7 @@ const CATEGORY: Record<NonNullable<ToolPageData['group']>, string> = {
   everyday: 'UtilitiesApplication',
   calc: 'FinanceApplication',
   web: 'DeveloperApplication',
+  office: 'BusinessApplication',
 };
 
 function webApp(name: string, url: string, description: string, image: string, category: string): object {
@@ -200,13 +201,14 @@ export function footerHtml(): string {
   const text = pageList.filter((p) => p.group === 'text').map(link).join('');
   const dev = pageList.filter((p) => p.group === 'dev').map(link).join('');
   const everyday = pageList.filter((p) => p.group === 'everyday').map(link).join('');
+  const office = pageList.filter((p) => p.group === 'office').map(link).join('');
   const calc = pageList.filter((p) => p.group === 'calc').map(link).join('');
   const web = pageList.filter((p) => p.group === 'web').map(link).join('');
   return `<footer class="seo-footer-wrap"><nav class="seo-footer" aria-label="PDF tools">${pdf}</nav>${
     image ? `<nav class="seo-footer" aria-label="Image tools">${image}</nav>` : ''
   }${media ? `<nav class="seo-footer" aria-label="Video and audio tools">${media}</nav>` : ''}${draw ? `<nav class="seo-footer" aria-label="Drawing tools">${draw}</nav>` : ''}${
     text ? `<nav class="seo-footer" aria-label="Text tools">${text}</nav>` : ''
-  }${dev ? `<nav class="seo-footer" aria-label="Developer tools">${dev}</nav>` : ''
+  }${office ? `<nav class="seo-footer" aria-label="Office tools">${office}</nav>` : ''}${dev ? `<nav class="seo-footer" aria-label="Developer tools">${dev}</nav>` : ''
   }${web ? `<nav class="seo-footer" aria-label="Web and SEO tools">${web}</nav>` : ''
   }${
     everyday ? `<nav class="seo-footer" aria-label="Everyday tools">${everyday}</nav>` : ''

@@ -51,6 +51,16 @@ The PDF editor (pdf.js, pdf-lib, fontkit) loads only when a PDF is opened, so th
 - The audio cutter decodes the whole file into memory, so very long files are refused with a message.
 - nginx adds `media-src blob:` to the Content-Security-Policy on these four pages only (map in `deploy/nginx/editor-csp-map.conf`, kept in step with `mediaPages.ts` by a test), so the previews can play.
 
+## Office tools
+
+`/invoice-generator`, `/resume-builder`, `/csv-viewer`, `/excel-to-csv` and `/markdown-editor` run entirely in the browser. Logic (with tests) is in `frontend/src/office/`, screens in `frontend/src/ui/office/`, and both load only on these pages.
+
+- Invoices and resumes are kept in the browser's localStorage only (keys start `editor.office.`); nothing typed is sent to the server. The resume builder can also save and open a JSON backup.
+- PDFs are made with pdf-lib and contain real text. They use Noto Sans (SIL Open Font Licence, `public/fonts/`), subset by `scripts/subset-office-fonts.py` to Latin letters with their accents, punctuation and currency signs (including ₹). Letters outside that set show a note suggesting Print, then Save as PDF. Keep `PDF_CHARS` in `src/office/chars.ts` in step with the script.
+- Print puts one sheet straight under `<body>` and hides the rest with print styles.
+- Excel to CSV and the CSV viewer read `.xlsx`/`.xlsm` with our own small reader (`src/office/xlsx.ts`): the browser's `DecompressionStream` unzips it and `DOMParser` reads the XML. No spreadsheet library. Old binary `.xls` files are refused with a message to save as `.xlsx`.
+- The Markdown editor uses markdown-it (MIT) with raw HTML turned off, so pasted HTML is shown as text and never runs.
+
 ## Report, support and request pages
 
 `/report`, `/support`, `/request` and `/feedback` are one form (`frontend/src/ui/Feedback.tsx`) opened on a different kind: report a problem, get help, request a feature, other feedback. People pick the app and the tool (editor's tools come from `platform/tools.ts`), write a title and details, and can include their browser type. Every tool page links to the form with its tool already picked, and the footer links to it on every page.

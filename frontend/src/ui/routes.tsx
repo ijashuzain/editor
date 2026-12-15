@@ -33,6 +33,8 @@ export interface LazyViews {
   media: (page: ToolPageData) => ReactNode;
   /** QR codes, units, mind map, pomodoro, passwords. */
   everyday: (page: ToolPageData) => ReactNode;
+  /** Invoice, resume, CSV viewer, Excel to CSV, Markdown editor. */
+  office: (page: ToolPageData) => ReactNode;
   /** GST, EMI, percentage, age, date difference, discount. */
   calc: (page: ToolPageData) => ReactNode;
   /** Meta tags, text favicon, slugs, post length. */
@@ -62,6 +64,7 @@ export function routeElement(slug: string, views: LazyViews): ReactNode {
   if (page?.kind === 'text') return <ToolShell page={page}>{views.text(page)}</ToolShell>;
   if (page?.kind === 'dev') return <ToolShell page={page}>{views.dev(page)}</ToolShell>;
   if (page?.kind === 'everyday') return <ToolShell page={page}>{views.everyday(page)}</ToolShell>;
+  if (page?.kind === 'office') return <ToolShell page={page}>{views.office(page)}</ToolShell>;
   if (page?.kind === 'calc') return <ToolShell page={page}>{views.calc(page)}</ToolShell>;
   if (page?.kind === 'web') return <ToolShell page={page}>{views.web(page)}</ToolShell>;
   if (page) return <EditorTool page={page} />;
