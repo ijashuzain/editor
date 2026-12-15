@@ -110,3 +110,44 @@ textarea.dev-text { white-space: pre; }
   .clr-contrast { grid-template-columns: 1fr; }
   .clr-formats li { grid-template-columns: 70px 1fr auto; }
 }
+
+/* shared bits for the second set of tools */
+.dev .faint { color: var(--faint); }
+.dev-note { font-size: 12.5px; margin: 0; }
+
+/* hash */
+.hash-list, .ts-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; }
+.hash-list li, .ts-list li { display: grid; grid-template-columns: 150px 1fr auto auto; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-top: 1px solid var(--border); min-height: 42px; }
+.hash-list li:first-child, .ts-list li:first-child { border-top: 0; }
+.hash-list code, .ts-list code { font-size: 13px; word-break: break-all; }
+.hash-list li.match { background: var(--accent-soft); }
+.hash-name { font-size: 13.5px; }
+.hash-note { font-size: 12px; }
+.hash-ok { color: var(--ok); }
+.ts-list li { grid-template-columns: 150px 1fr auto; }
+.ts-list li > span { font-size: 13px; }
+@media (max-width: 560px) {
+  .hash-list li { grid-template-columns: 1fr auto auto; }
+  .hash-list li .hash-name { grid-column: 1 / -1; }
+  .ts-list li { grid-template-columns: 1fr auto; }
+  .ts-list li > span { grid-column: 1 / -1; }
+}
+
+/* timestamp */
+.ts-input, .cron-input { font-size: 16px; padding: 9px 12px; }
+.ts-now output { font-size: 18px; }
+
+/* cron */
+.cron-fields { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.cron-fields label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--muted); text-align: center; }
+.cron-fields label .dev-field { text-align: center; font-size: 15px; }
+.cron-fields label.bad { color: var(--danger); }
+.cron-fields .faint { font-size: 11.5px; }
+.cron-say { font-size: 16px; font-weight: 500; min-height: 24px; }
+.cron-runs { margin: 0; padding-left: 22px; font-size: 13.5px; display: grid; gap: 4px; }
+.cron-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.cron-presets .btn { gap: 8px; }
+.cron-presets code { font-size: 12px; }
+@media (max-width: 560px) {
+  .cron-fields { grid-template-columns: repeat(3, 1fr); }
+}

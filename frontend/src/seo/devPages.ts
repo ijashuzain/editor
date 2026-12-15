@@ -4,7 +4,7 @@
 
 import type { ToolPageData } from './pages';
 
-export type DevToolId = 'json' | 'base64' | 'url' | 'uuid' | 'regex' | 'color';
+export type DevToolId = 'json' | 'base64' | 'url' | 'uuid' | 'regex' | 'color' | 'jwt' | 'hash' | 'timestamp' | 'cron' | 'csv' | 'sql';
 
 const PRIVATE = {
   q: 'Is what I paste sent anywhere?',
@@ -227,5 +227,233 @@ export const devToolPages: Record<string, ToolPageData> = {
       PRIVATE,
     ],
     related: ['color-picker', 'json-formatter', 'base64', 'uuid-generator'],
+  },
+
+  'jwt-decoder': {
+    slug: 'jwt-decoder',
+    kind: 'dev',
+    dev: 'jwt',
+    group: 'dev',
+    name: 'JWT decoder',
+    title: 'JWT Decoder Online — Read Token Header and Claims | editor',
+    description:
+      'Decode a JSON Web Token to read its header, payload and claims, and see when it expires. Runs in your browser; the token is never sent anywhere.',
+    h1: 'JWT decoder',
+    intro: 'Paste a JSON Web Token to see what is inside: the algorithm, the user it belongs to, its scopes and when it expires. Decoding happens on this device.',
+    steps: ['Paste the token, with or without the word Bearer.', 'Read the header and payload, and the claims explained in plain words.', 'Check the times to see whether it has expired.'],
+    benefits: [
+      'Header and payload as formatted JSON, ready to copy',
+      'Expiry, issued-at and not-before times shown in your time zone',
+      'Common claims such as sub, aud and scope explained',
+      'The token stays in your browser: nothing is uploaded or logged',
+    ],
+    faq: [
+      {
+        q: 'Is it safe to paste my token here?',
+        a: 'The token is decoded by code running in your browser and is never sent to a server. Even so, treat live tokens like passwords: anyone who has one can use it until it expires.',
+      },
+      {
+        q: 'Does this check the signature?',
+        a: 'No. The signature can only be checked with the issuer’s secret or public key, which belongs on your server. Decoding shows what a token says, not whether it is genuine.',
+      },
+      {
+        q: 'What are exp, iat and nbf?',
+        a: 'They are times in seconds since 1 January 1970. exp is when the token expires, iat is when it was issued and nbf is the time before which it must not be accepted. The tool shows each as a date.',
+      },
+      { q: 'Why can I only see the header of some tokens?', a: 'Tokens with five parts are encrypted (JWE). Their payload can only be read with the decryption key.' },
+      FREE,
+    ],
+    related: ['base64', 'json-formatter', 'timestamp-converter', 'hash-generator'],
+  },
+
+  'hash-generator': {
+    slug: 'hash-generator',
+    kind: 'dev',
+    dev: 'hash',
+    group: 'dev',
+    name: 'Hash generator',
+    title: 'Hash Generator — MD5, SHA-256, SHA-512, File Checksum | editor',
+    description:
+      'Make MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32 hashes of text or files, with HMAC, and compare a checksum. In your browser, free.',
+    h1: 'Hash generator',
+    intro: 'Get every common hash of a text or a file at once, and check a download against the checksum its site publishes. Files are read on your device, never uploaded.',
+    steps: ['Type or paste text, or open a file.', 'Copy the hash you need, in hex or Base64.', 'To check a download, paste its published checksum into Compare.'],
+    benefits: [
+      'MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32 side by side',
+      'HMAC with a secret key for SHA algorithms',
+      'Checksums of files up to 500 MB, read on your device',
+      'Paste an expected hash and see at once whether it matches',
+    ],
+    faq: [
+      {
+        q: 'How do I check a file’s checksum?',
+        a: 'Open the file, then paste the checksum from the download page into Compare with a hash. The matching algorithm lights up. If nothing matches, the file is different from the one the site published.',
+      },
+      {
+        q: 'Which hash should I use?',
+        a: 'Use SHA-256 for checksums and anything new. MD5, SHA-1 and CRC-32 are fine for spotting accidental changes but can be faked on purpose, so do not rely on them for security.',
+      },
+      {
+        q: 'Can I use this to store passwords?',
+        a: 'No. Plain hashes are too fast for passwords. Use a password hashing scheme such as Argon2, bcrypt or scrypt in your app.',
+      },
+      { q: 'Why is my hash different from another tool’s?', a: 'Text here is hashed as UTF-8 exactly as typed. A trailing line break or space, or another text encoding, changes the hash completely.' },
+      PRIVATE,
+    ],
+    related: ['base64', 'uuid-generator', 'jwt-decoder', 'password-generator'],
+  },
+
+  'timestamp-converter': {
+    slug: 'timestamp-converter',
+    kind: 'dev',
+    dev: 'timestamp',
+    group: 'dev',
+    name: 'Timestamp converter',
+    title: 'Unix Timestamp Converter — Epoch to Date and Back | editor',
+    description:
+      'Convert Unix timestamps in seconds, milliseconds, microseconds or nanoseconds to dates in any time zone, and dates back to timestamps. Free.',
+    h1: 'Unix timestamp converter',
+    intro: 'Paste an epoch time to see the date it stands for, or type a date to get its timestamp. The unit is detected from the number of digits.',
+    steps: ['Type or paste a timestamp, or a date such as 2026-12-15 10:30.', 'Pick a time zone if you need one other than yours.', 'Copy the date, ISO 8601 text or timestamp you need.'],
+    benefits: [
+      'Seconds, milliseconds, microseconds and nanoseconds, detected for you',
+      'Any time zone, with summer time handled',
+      'ISO 8601, UTC, HTTP date, week number and day of the year',
+      'The current timestamp, ticking, one click to copy',
+    ],
+    faq: [
+      {
+        q: 'What is a Unix timestamp?',
+        a: 'The number of seconds since 00:00:00 UTC on 1 January 1970, also called epoch time. JavaScript and Java often use milliseconds instead, which gives a 13-digit number.',
+      },
+      {
+        q: 'How do I know if my timestamp is in seconds or milliseconds?',
+        a: 'Count the digits. Today’s time is 10 digits in seconds, 13 in milliseconds, 16 in microseconds and 19 in nanoseconds. The tool does this for you, or you can choose the unit.',
+      },
+      {
+        q: 'Which time zone is a date I type read in?',
+        a: 'In the time zone you choose, which starts as your own. Add Z or an offset such as +05:30 to the date to give its zone yourself.',
+      },
+      { q: 'What happens in 2038?', a: 'Systems that store seconds in a signed 32-bit number run out on 19 January 2038. This tool uses 64-bit numbers, so it works far beyond that.' },
+      PRIVATE,
+    ],
+    related: ['cron-expression-builder', 'uuid-generator', 'jwt-decoder', 'json-formatter'],
+  },
+
+  'cron-expression-builder': {
+    slug: 'cron-expression-builder',
+    kind: 'dev',
+    dev: 'cron',
+    group: 'dev',
+    name: 'Cron builder',
+    title: 'Cron Expression Builder — Explain and Test Cron | editor',
+    description:
+      'Build and check cron schedules: see any cron expression in plain English with its next run times. Presets for common jobs. Free, in your browser.',
+    h1: 'Cron expression builder',
+    intro: 'Write a cron schedule, or start from a preset, and see in plain words when it runs and the next dates it will fire, before you put it on a server.',
+    steps: ['Type a cron expression, pick a preset or edit one field at a time.', 'Read what it means and check the next run times.', 'Copy the expression into your crontab, CI file or scheduler.'],
+    benefits: [
+      'Plain-English meaning of any five-field cron expression',
+      'The next eight run times, in your time zone or UTC',
+      'Clear messages for values out of range and other mistakes',
+      'Works with names such as MON-FRI and shortcuts such as @daily',
+    ],
+    faq: [
+      {
+        q: 'What do the five fields of a cron expression mean?',
+        a: 'In order: minute (0–59), hour (0–23), day of the month (1–31), month (1–12) and day of the week (0–6, where 0 is Sunday). So 30 9 * * 1-5 runs at 09:30 on weekdays.',
+      },
+      {
+        q: 'How do I run a job every 5 minutes?',
+        a: 'Use */5 * * * *. The */5 in the minute field means every fifth minute: 0, 5, 10 and so on.',
+      },
+      {
+        q: 'What if I set both the day of the month and the day of the week?',
+        a: 'Standard cron runs the job when either one matches. 0 0 13 * 5 runs on the 13th of each month and on every Friday, not only on Friday the 13th.',
+      },
+      {
+        q: 'Does it work for GitHub Actions, Kubernetes and Quartz?',
+        a: 'GitHub Actions and Kubernetes CronJobs use standard five-field cron, so yes, and they run in UTC. Quartz and Spring add a seconds field and symbols such as L and #, which this tool does not read.',
+      },
+      PRIVATE,
+    ],
+    related: ['timestamp-converter', 'regex-tester', 'json-formatter'],
+  },
+
+  'csv-to-json': {
+    slug: 'csv-to-json',
+    kind: 'dev',
+    dev: 'csv',
+    group: 'dev',
+    name: 'CSV to JSON',
+    title: 'CSV to JSON Converter Online — and JSON to CSV | editor',
+    description:
+      'Convert CSV to JSON with headers, numbers and quoted fields handled, or turn a JSON array back into CSV for Excel. Free, private, no upload.',
+    h1: 'CSV to JSON converter',
+    intro: 'Paste a spreadsheet export or open a .csv file to get clean JSON, or go the other way and turn JSON into CSV that opens in Excel and Google Sheets.',
+    steps: ['Paste CSV or open a .csv file. The separator is detected.', 'Choose objects or arrays, and whether to read numbers and true/false.', 'Copy the JSON or download it. Use Swap to go back to CSV.'],
+    benefits: [
+      'Comma, semicolon, tab and pipe separators, detected for you',
+      'Quoted fields with commas, quotes and line breaks read correctly',
+      'Keeps leading zeros in ids and phone numbers',
+      'JSON to CSV too, with nested values kept as JSON',
+    ],
+    faq: [
+      {
+        q: 'How do I convert CSV to JSON?',
+        a: 'Paste the CSV or open the file. Each row becomes an object whose keys come from the first row. Copy or download the JSON when it looks right.',
+      },
+      {
+        q: 'Why are some numbers still text?',
+        a: 'Values with leading zeros, such as 007 or a phone number, and very long numbers stay as text so nothing is lost. Turn off Numbers and true/false to keep every value as text.',
+      },
+      {
+        q: 'My CSV from Excel uses semicolons. Will it work?',
+        a: 'Yes. In many countries Excel saves CSV with semicolons. The separator is detected from the first lines, and you can also pick it yourself.',
+      },
+      {
+        q: 'How do I open the converted CSV in Excel?',
+        a: 'Download it and double-click the file. It is saved as UTF-8 with a marker that tells Excel so, which keeps accents and other scripts readable.',
+      },
+      PRIVATE,
+    ],
+    related: ['json-formatter', 'sql-formatter', 'find-and-replace'],
+  },
+
+  'sql-formatter': {
+    slug: 'sql-formatter',
+    kind: 'dev',
+    dev: 'sql',
+    group: 'dev',
+    name: 'SQL formatter',
+    title: 'SQL Formatter Online — Beautify and Minify SQL | editor',
+    description:
+      'Format SQL queries for MySQL, PostgreSQL, SQL Server, Oracle, SQLite, BigQuery and more, or squeeze them onto one line. Free, in your browser.',
+    h1: 'SQL formatter',
+    intro: 'Turn a long one-line query into readable SQL with clear indentation and keyword case, or minify it for code and logs. Your SQL never leaves your browser.',
+    steps: ['Paste your query, or open a .sql file.', 'Pick your database and the keyword case you like.', 'Copy the formatted SQL or download it.'],
+    benefits: [
+      'Thirteen dialects, from MySQL and PostgreSQL to BigQuery and Snowflake',
+      'UPPER, lower or as-typed keywords, with 2 spaces, 4 spaces or tabs',
+      'Minify to one line, with or without comments',
+      'Strings and quoted names are never changed',
+    ],
+    faq: [
+      {
+        q: 'Why does the dialect matter?',
+        a: 'Databases differ in their keywords, quotes and operators. Picking yours lets the formatter read things like MySQL backticks, SQL Server square brackets or PostgreSQL dollar-quoted strings correctly.',
+      },
+      {
+        q: 'Does formatting change what my query does?',
+        a: 'No. Only spaces, line breaks and the case of keywords change. Table names, column names, strings and values stay exactly as you wrote them.',
+      },
+      {
+        q: 'It says there is an error. What now?',
+        a: 'The formatter could not read part of the query. Check that the right dialect is chosen, then look near the line and column it names for a missing quote, bracket or comma.',
+      },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['json-formatter', 'csv-to-json', 'regex-tester'],
   },
 };
