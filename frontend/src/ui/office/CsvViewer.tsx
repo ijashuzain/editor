@@ -209,7 +209,7 @@ export default function CsvViewer() {
               <tr>
                 <th className="rownum">#</th>
                 {names.map((n, i) => (
-                  <th key={i} className={kinds[i] === 'number' ? 'num' : undefined} aria-sort={sort?.col === i ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
+                  <th key={i} className={kinds[i] === 'number' ? 'off-num' : undefined} aria-sort={sort?.col === i ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
                     <button onClick={() => clickHead(i)} title="Sort">
                       {n}
                       {sort?.col === i && (sort.dir === 1 ? <ArrowUp size={12} strokeWidth={2} /> : <ArrowDown size={12} strokeWidth={2} />)}
@@ -223,7 +223,7 @@ export default function CsvViewer() {
                 <tr key={ri}>
                   <td className="rownum">{ri + 1}</td>
                   {body[ri].map((v, ci) => (
-                    <td key={ci} className={kinds[ci] === 'number' ? 'num' : undefined}>
+                    <td key={ci} className={kinds[ci] === 'number' ? 'off-num' : undefined}>
                       {v}
                     </td>
                   ))}

@@ -34,7 +34,7 @@
 }
 textarea.off-input { resize: vertical; min-height: 34px; }
 .off-input.mono { font-family: var(--mono); font-size: 13px; }
-.off-input.num { font-variant-numeric: tabular-nums; }
+.off-input.off-num { font-variant-numeric: tabular-nums; }
 .off-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .off-input.heading { font-weight: 600; width: auto; flex: 1; min-width: 120px; max-width: 260px; }
 .off-inline { display: flex; align-items: center; gap: 6px; }
@@ -48,7 +48,7 @@ textarea.off-input { resize: vertical; min-height: 34px; }
 .off-item { display: grid; grid-template-columns: minmax(0, 3fr) minmax(52px, 0.8fr) minmax(70px, 1.2fr) minmax(52px, 0.8fr) minmax(70px, 1.2fr) 28px; gap: 6px; align-items: start; }
 .off-item.head { font-size: 12px; color: var(--muted); }
 .off-item.head span:nth-child(n + 2) { text-align: right; }
-.off-item .off-input.num { text-align: right; padding-inline: 6px; }
+.off-item .off-input.off-num { text-align: right; padding-inline: 6px; }
 .off-amount { text-align: right; font-size: 13px; padding-top: 7px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 560px) {
   .off-item { grid-template-columns: 1fr 1fr 1fr 28px; }
@@ -103,19 +103,19 @@ textarea.off-input { resize: vertical; min-height: 34px; }
 .inv-totals .accent { font-weight: 700; color: var(--sheet-accent); font-size: 1.1em; }
 .inv-note { margin-top: 1.8em; break-inside: avoid; }
 
-.resume .cv-head h2 { font-size: 2.2em; font-weight: 700; line-height: 1.15; }
-.resume .cv-headline { font-size: 1.15em; color: #4a4a4a; margin-top: 0.15em; }
-.resume .cv-contact { color: #6b6b6b; margin-top: 0.45em; }
-.resume .cv-head { padding-bottom: 0.9em; border-bottom: 2px solid var(--sheet-accent); }
-.resume section { margin-top: 1.4em; }
-.resume h3 { font-size: 0.9em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sheet-accent); margin-bottom: 0.5em; }
+.cv-sheet .cv-head h2 { font-size: 2.2em; font-weight: 700; line-height: 1.15; }
+.cv-sheet .cv-headline { font-size: 1.15em; color: #4a4a4a; margin-top: 0.15em; }
+.cv-sheet .cv-contact { color: #6b6b6b; margin-top: 0.45em; }
+.cv-sheet .cv-head { padding-bottom: 0.9em; border-bottom: 2px solid var(--sheet-accent); }
+.cv-sheet section { margin-top: 1.4em; }
+.cv-sheet h3 { font-size: 0.9em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sheet-accent); margin-bottom: 0.5em; }
 .cv-entry { break-inside: avoid; }
 .cv-entry + .cv-entry { margin-top: 0.9em; }
 .cv-entry-top { display: flex; justify-content: space-between; gap: 1em; }
 .cv-entry-top span { color: #6b6b6b; white-space: nowrap; flex: none; }
 .cv-sub { color: #4a4a4a; }
-.resume ul { padding-left: 1.3em; margin-top: 0.3em; }
-.resume li + li { margin-top: 0.15em; }
+.cv-sheet ul { padding-left: 1.3em; margin-top: 0.3em; }
+.cv-sheet li + li { margin-top: 0.15em; }
 
 /* ---------- tables (CSV viewer, Excel to CSV) ---------- */
 .off-search { width: 220px; }
@@ -125,10 +125,10 @@ textarea.off-input { resize: vertical; min-height: 34px; }
 .off-table-wrap > p { margin: 8px 10px; }
 .off-table { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 100%; }
 .off-table th, .off-table td { padding: 5px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
-.off-table td.num, .off-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.off-table td.off-num, .off-table th.off-num { text-align: right; font-variant-numeric: tabular-nums; }
 .off-table thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; padding: 0; }
 .off-table thead th button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; padding: 6px 10px; font-weight: 600; cursor: pointer; }
-.off-table thead th.num button { justify-content: flex-end; }
+.off-table thead th.off-num button { justify-content: flex-end; }
 .off-table thead th button:hover { background: var(--hover); }
 .off-table thead th button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .off-table .rownum { color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; position: sticky; left: 0; background: var(--bg); }

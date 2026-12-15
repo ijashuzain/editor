@@ -61,7 +61,7 @@ export function NumberInput({ value, onChange, min = 0, step = 'any', ...rest }:
   }, [value]);
   return (
     <input
-      className="off-input num"
+      className="off-input off-num"
       type="number"
       inputMode="decimal"
       min={min}
