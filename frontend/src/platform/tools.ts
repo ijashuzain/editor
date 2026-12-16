@@ -62,6 +62,7 @@ import {
 } from 'lucide-react';
 import { ALargeSmall, Diff, Pilcrow, Replace, TextCursorInput } from 'lucide-react';
 import { CalendarRange, Cake, Calculator, Landmark, Percent, Tag } from 'lucide-react';
+import { ChartLine, Layers, PiggyBank, Repeat, Vault } from 'lucide-react';
 import { Code, LetterText, MessageSquareText } from 'lucide-react';
 import { Earth, Hourglass, LoaderPinwheel, ScreenShare, Watch } from 'lucide-react';
 
@@ -167,6 +168,11 @@ export const TOOLS: PlatformTool[] = [
   { id: 'age-calculator', category: 'calc', name: 'Age calculator', description: 'Exact age in years, months and days.', icon: Cake, href: '/age-calculator' },
   { id: 'date-difference-calculator', category: 'calc', name: 'Date difference', description: 'Days between dates, or add days to a date.', icon: CalendarRange, href: '/date-difference-calculator' },
   { id: 'discount-calculator', category: 'calc', name: 'Discount', description: 'Sale price and how much you save.', icon: Tag, href: '/discount-calculator' },
+  { id: 'sip-calculator', category: 'calc', name: 'SIP calculator', description: 'What a monthly SIP or lump sum may grow to.', icon: ChartLine, href: '/sip-calculator' },
+  { id: 'fd-calculator', category: 'calc', name: 'FD calculator', description: 'Fixed deposit maturity and interest.', icon: Vault, href: '/fd-calculator' },
+  { id: 'rd-calculator', category: 'calc', name: 'RD calculator', description: 'Recurring deposit maturity from a monthly amount.', icon: Repeat, href: '/rd-calculator' },
+  { id: 'ppf-calculator', category: 'calc', name: 'PPF calculator', description: 'PPF maturity over 15 years or more.', icon: PiggyBank, href: '/ppf-calculator' },
+  { id: 'compound-interest-calculator', category: 'calc', name: 'Compound interest', description: 'Growth with interest on interest, yearly or monthly.', icon: Layers, href: '/compound-interest-calculator' },
   { id: 'meta-tag-generator', category: 'web', name: 'Meta tags', description: 'Title, description and share tags, with Google and social previews.', icon: Code, href: '/meta-tag-generator' },
   { id: 'text-to-favicon', category: 'web', name: 'Text favicon', description: 'A favicon from letters or an emoji, in every size.', icon: LetterText, href: '/text-to-favicon' },
   { id: 'slug-generator', category: 'web', name: 'Slug generator', description: 'Turn titles into clean URL slugs.', icon: Hash, href: '/slug-generator' },

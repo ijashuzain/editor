@@ -12,6 +12,11 @@ const Percentage = lazy(() => import('./Percentage'));
 const Age = lazy(() => import('./Age'));
 const DateDiff = lazy(() => import('./DateDiff'));
 const Discount = lazy(() => import('./Discount'));
+const Sip = lazy(() => import('./Sip'));
+const Fd = lazy(() => import('./Fd'));
+const Rd = lazy(() => import('./Rd'));
+const Ppf = lazy(() => import('./Ppf'));
+const Compound = lazy(() => import('./Compound'));
 
 function pick(page: ToolPageData) {
   switch (page.calc) {
@@ -27,6 +32,16 @@ function pick(page: ToolPageData) {
       return <DateDiff />;
     case 'discount':
       return <Discount />;
+    case 'sip':
+      return <Sip />;
+    case 'fd':
+      return <Fd />;
+    case 'rd':
+      return <Rd />;
+    case 'ppf':
+      return <Ppf />;
+    case 'compound':
+      return <Compound />;
     default:
       return null;
   }
