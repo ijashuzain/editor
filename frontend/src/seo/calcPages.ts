@@ -1,11 +1,12 @@
 // Landing pages for the calculators: GST, EMI and loan, percentage, age, date
-// difference and discount. Same rules as pages.ts: titles under ~60 characters,
+// difference and discount, and the savings ones: SIP, FD, RD, PPF and compound
+// interest. Same rules as pages.ts: titles under ~60 characters,
 // descriptions under ~155, and answers that match what the calculators do.
 // Everything is worked out in the browser.
 
 import type { ToolPageData } from './pages';
 
-export type CalcToolId = 'gst' | 'emi' | 'percent' | 'age' | 'dates' | 'discount';
+export type CalcToolId = 'gst' | 'emi' | 'percent' | 'age' | 'dates' | 'discount' | 'sip' | 'fd' | 'rd' | 'ppf' | 'compound';
 
 type Page = Omit<ToolPageData, 'slug' | 'kind'> & { calc: CalcToolId };
 
@@ -232,6 +233,218 @@ const pages: Record<string, Page> = {
       { q: 'Does it include tax?', a: 'No. To add GST to the price after discount, use the GST calculator.' },
     ],
     related: ['percentage-calculator', 'gst-calculator', 'emi-calculator', 'age-calculator'],
+  },
+
+  'sip-calculator': {
+    calc: 'sip',
+    group: 'calc',
+    name: 'SIP calculator',
+    title: 'SIP Calculator — Mutual Fund SIP and Lump Sum Returns | editor',
+    description:
+      'See what a monthly SIP or a lump sum may grow to at your expected return, with an optional yearly step-up and a year-by-year table. Free, no signup.',
+    h1: 'SIP calculator',
+    howTo: 'How to calculate SIP returns',
+    intro: 'Work out what a monthly SIP in a mutual fund may be worth after some years, how much of that is your money and how much is returns. Switch to Lump sum for a one-time investment.',
+    steps: [
+      'Type how much you invest each month, the return you expect each year and for how many years.',
+      'Add a yearly step-up if you plan to raise your SIP every year.',
+      'Read the estimated value, what you invested and the returns, with the growth year by year.',
+    ],
+    benefits: [
+      'The same formula mutual fund SIP calculators use',
+      'Step-up SIP that raises the instalment every year',
+      'Lump sum returns on the same page',
+      'Year-by-year table of what you put in and what it is worth',
+    ],
+    faq: [
+      {
+        q: 'How is SIP return calculated?',
+        a: 'Each instalment grows every month at the yearly return divided by 12. The total is FV = P × ((1 + i)^n − 1) ÷ i × (1 + i), where P is the monthly amount, i is the yearly return ÷ 12 ÷ 100 and n is the number of months. ₹10,000 a month at 12% for 10 years comes to about ₹23,23,391.',
+      },
+      {
+        q: 'Are these returns guaranteed?',
+        a: 'No. Mutual fund returns go up and down with the market, so the figure is an estimate at a steady return. Real results will be different, and past returns don’t promise future ones.',
+      },
+      {
+        q: 'What is a step-up SIP?',
+        a: 'A SIP whose instalment goes up by a set percent every year, usually as your income grows. With a 10% step-up, ₹10,000 a month becomes ₹11,000 a month in the second year.',
+      },
+      {
+        q: 'Does it take tax or fund charges into account?',
+        a: 'No. Use the return you expect after the fund’s expense ratio. Capital gains tax when you sell is not taken off.',
+      },
+      {
+        q: 'How is lump sum return calculated?',
+        a: 'A one-time amount grows at the yearly return once a year: FV = P × (1 + r)^t. ₹1,00,000 at 12% for 10 years is about ₹3,10,585.',
+      },
+    ],
+    related: ['ppf-calculator', 'fd-calculator', 'compound-interest-calculator', 'emi-calculator'],
+  },
+
+  'fd-calculator': {
+    calc: 'fd',
+    group: 'calc',
+    name: 'FD calculator',
+    title: 'FD Calculator — Fixed Deposit Maturity and Interest | editor',
+    description:
+      'Find the maturity value and interest on a fixed deposit, compounded quarterly like most banks, or monthly, half-yearly or yearly. Free, no signup.',
+    h1: 'FD calculator',
+    howTo: 'How to calculate FD maturity',
+    intro: 'Work out what a fixed deposit pays back when it matures and how much interest it earns. Interest is added every quarter, as most Indian banks do, and you can change that.',
+    steps: [
+      'Type the deposit amount, the bank’s interest rate and the tenure in years or months.',
+      'Leave interest added quarterly, or pick how often your bank adds it.',
+      'Read the maturity value, the interest earned and the effective yearly rate.',
+    ],
+    benefits: [
+      'Quarterly compounding, as banks use for FDs that reinvest interest',
+      'Tenure in years or months',
+      'Effective yearly rate to compare offers',
+      'Growth year by year for longer deposits',
+    ],
+    faq: [
+      {
+        q: 'How is FD interest calculated?',
+        a: 'Maturity = P × (1 + r ÷ n)^(n × t), where P is the deposit, r is the yearly rate ÷ 100, n is how many times a year interest is added (4 for quarterly) and t is the tenure in years. ₹1,00,000 at 7% for 5 years, added quarterly, matures at about ₹1,41,478.',
+      },
+      {
+        q: 'Why is my bank’s figure slightly different?',
+        a: 'Banks count tenure in days and round interest each quarter, and some use simple interest for deposits shorter than six months. Their figure can differ by a few rupees.',
+      },
+      {
+        q: 'Is TDS taken off?',
+        a: 'No. The figure is before tax. Interest on an FD is taxable, and banks deduct TDS when the interest in a year goes past the limit, unless you give them a declaration that no tax is due.',
+      },
+      {
+        q: 'What is the effective yearly rate?',
+        a: 'The yearly rate that would give the same maturity if interest were added only once a year. 7% added quarterly works out to about 7.19% a year.',
+      },
+      { q: 'Is anything saved or sent?', a: 'No. Everything is worked out in your browser.' },
+    ],
+    related: ['rd-calculator', 'ppf-calculator', 'compound-interest-calculator', 'sip-calculator'],
+  },
+
+  'rd-calculator': {
+    calc: 'rd',
+    group: 'calc',
+    name: 'RD calculator',
+    title: 'RD Calculator — Recurring Deposit Maturity Value | editor',
+    description:
+      'Find the maturity value and interest on a bank or post office recurring deposit from your monthly deposit, rate and tenure. Quarterly compounding. Free.',
+    h1: 'RD calculator',
+    howTo: 'How to calculate RD maturity',
+    intro: 'Work out what a recurring deposit pays back when it matures, from the amount you put in every month. Interest is compounded quarterly, as banks and the post office do.',
+    steps: [
+      'Type your monthly deposit, the interest rate and the tenure in years or months.',
+      'Read the maturity value, the total you deposit and the interest earned.',
+      'For longer deposits, scroll down for the value at the end of each year.',
+    ],
+    benefits: [
+      'Quarterly compounding on each instalment, the way RDs are worked out',
+      'For bank and post office RDs',
+      'Tenure in years or months',
+      'Shows the total deposited next to the interest',
+    ],
+    faq: [
+      {
+        q: 'How is RD maturity calculated?',
+        a: 'Every monthly instalment earns interest compounded quarterly for the months it stays in. The first one grows for the full tenure and the last for one month, and the maturity is the sum. ₹5,000 a month at 7% for 1 year matures at about ₹62,311.',
+      },
+      {
+        q: 'What is the post office RD rate?',
+        a: 'The post office 5-year RD pays 6.7% a year for October to December 2026, which is why the calculator starts at 6.7%. The government sets the rate every quarter; type your bank’s rate if you have a bank RD.',
+      },
+      {
+        q: 'What if I miss an instalment?',
+        a: 'Banks and the post office charge a small penalty for a late instalment, and the maturity will be lower. The calculator assumes every instalment is paid on time.',
+      },
+      { q: 'Is tax taken off?', a: 'No. The figure is before tax. Interest on a recurring deposit is taxable and banks may deduct TDS.' },
+    ],
+    related: ['fd-calculator', 'sip-calculator', 'ppf-calculator', 'compound-interest-calculator'],
+  },
+
+  'ppf-calculator': {
+    calc: 'ppf',
+    group: 'calc',
+    name: 'PPF calculator',
+    title: 'PPF Calculator — Maturity Value at 7.1% Interest | editor',
+    description:
+      'Work out your PPF maturity value and interest from a yearly deposit of ₹500 to ₹1.5 lakh, over 15 years or extended by 5 at a time. Free, no signup.',
+    h1: 'PPF calculator',
+    howTo: 'How to calculate PPF maturity',
+    intro: 'See what your Public Provident Fund account will be worth after 15 years, or after you extend it in blocks of 5 years, from the amount you put in each year.',
+    steps: [
+      'Type how much you deposit each financial year, from ₹500 to ₹1,50,000.',
+      'Keep the current rate of 7.1% or type another rate.',
+      'Pick 15 years, or a longer period if you plan to extend, and read the maturity value.',
+    ],
+    benefits: [
+      'The current 7.1% rate filled in',
+      'Extensions of 5 years at a time, up to 40 years',
+      'Interest earned and balance at the end of every year',
+      'Checks the ₹500 to ₹1,50,000 yearly limit',
+    ],
+    faq: [
+      {
+        q: 'How is PPF interest calculated?',
+        a: 'Interest is added once a year, at the end of the financial year. The calculator assumes you deposit by 5 April so the money earns interest for the whole year. ₹1,50,000 a year at 7.1% for 15 years matures at about ₹40,68,209.',
+      },
+      {
+        q: 'What is the PPF interest rate now?',
+        a: '7.1% a year for October to December 2026. The government reviews it every quarter, so the rate can change over the life of your account.',
+      },
+      {
+        q: 'Can I extend my PPF after 15 years?',
+        a: 'Yes. You can extend the account in blocks of 5 years, with or without new deposits. Pick 20, 25 or more years to see the value if you keep depositing.',
+      },
+      {
+        q: 'Is PPF interest taxed?',
+        a: 'No. The interest and the maturity amount are tax free, and deposits can be claimed as a deduction if you file under the old tax regime.',
+      },
+    ],
+    related: ['sip-calculator', 'fd-calculator', 'rd-calculator', 'compound-interest-calculator'],
+  },
+
+  'compound-interest-calculator': {
+    calc: 'compound',
+    group: 'calc',
+    name: 'Compound interest calculator',
+    title: 'Compound Interest Calculator — Yearly or Monthly | editor',
+    description:
+      'See how money grows with compound interest added yearly, quarterly or monthly, with optional monthly additions, compared with simple interest. Free.',
+    h1: 'Compound interest calculator',
+    howTo: 'How to calculate compound interest',
+    intro: 'Find what an amount grows to when interest is added on top of interest, how much of it is interest, and how that compares with simple interest. Add a monthly saving to see it grow faster.',
+    steps: [
+      'Type the starting amount, the yearly interest rate and the number of years.',
+      'Pick how often interest is added, and a monthly addition if you have one.',
+      'Read the final amount, the interest earned and the growth year by year.',
+    ],
+    benefits: [
+      'Yearly, half-yearly, quarterly or monthly compounding',
+      'Optional amount added every month',
+      'Simple interest on the same amount for comparison',
+      'Works for any currency amount',
+    ],
+    faq: [
+      {
+        q: 'What is the compound interest formula?',
+        a: 'A = P × (1 + r ÷ n)^(n × t), where P is the starting amount, r is the yearly rate ÷ 100, n is how many times a year interest is added and t is the number of years. The interest is A − P.',
+      },
+      {
+        q: 'How is it different from simple interest?',
+        a: 'Simple interest is paid only on the starting amount. Compound interest is also paid on the interest already earned. ₹1,00,000 at 10% for 10 years earns ₹1,00,000 in simple interest but about ₹1,59,374 compounded yearly.',
+      },
+      {
+        q: 'Does adding interest more often make a difference?',
+        a: 'A little. At 10% a year, interest added monthly works out to about 10.47% a year, against 10% when it is added once a year.',
+      },
+      {
+        q: 'When is the monthly addition paid in?',
+        a: 'At the end of each month, so it starts earning interest from the next month.',
+      },
+    ],
+    related: ['sip-calculator', 'fd-calculator', 'emi-calculator', 'percentage-calculator'],
   },
 };
 

@@ -9,6 +9,11 @@ import Percentage from './Percentage';
 import Age from './Age';
 import DateDiff from './DateDiff';
 import Discount from './Discount';
+import Sip from './Sip';
+import Fd from './Fd';
+import Rd from './Rd';
+import Ppf from './Ppf';
+import Compound from './Compound';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -105,6 +110,70 @@ describe('calculator pages', () => {
     click(byText(div, 'button', 'Find the discount'));
     type(div.querySelectorAll('input')[1], '750');
     expect(value(div)).toBe('25%');
+    done();
+  });
+
+  it('estimates SIP and lump sum returns', () => {
+    const { div, done } = mount(<Sip />);
+    expect(value(div)).toBe('₹23,23,391');
+    expect(div.textContent).toContain('₹12,00,000');
+    expect(div.querySelectorAll('.cx-table tbody tr')).toHaveLength(10);
+    const [, , years] = [...div.querySelectorAll('input')];
+    type(years, '20');
+    expect(div.querySelectorAll('.cx-table tbody tr')).toHaveLength(10);
+    click(byText(div, 'button', 'Show all 20 years'));
+    expect(div.querySelectorAll('.cx-table tbody tr')).toHaveLength(20);
+    type(years, '0');
+    expect(div.textContent).toContain('Type 1 to 50 years');
+    expect(value(div)).toBeUndefined();
+    click(byText(div, 'button', 'Lump sum'));
+    type(div.querySelectorAll('input')[2], '10');
+    expect(value(div)).toBe('₹3,10,585');
+    done();
+  });
+
+  it('matures a fixed deposit', () => {
+    const { div, done } = mount(<Fd />);
+    expect(value(div)).toBe('₹1,41,478');
+    expect(div.textContent).toContain('7.19%');
+    click(byText(div, 'button', 'Yearly'));
+    expect(value(div)).toBe('₹1,40,255');
+    click(byText(div, 'button', 'Months'));
+    expect(div.querySelectorAll('input')[2].value).toBe('60');
+    done();
+  });
+
+  it('matures a recurring deposit', () => {
+    const { div, done } = mount(<Rd />);
+    const [monthly, rate, tenure] = [...div.querySelectorAll('input')];
+    type(monthly, '5000');
+    type(rate, '7');
+    type(tenure, '1');
+    expect(value(div)).toBe('₹62,311');
+    expect(div.textContent).toContain('₹60,000');
+    done();
+  });
+
+  it('matures PPF and checks the yearly limit', () => {
+    const { div, done } = mount(<Ppf />);
+    expect(value(div)).toBe('₹40,68,209');
+    expect(div.querySelectorAll('.cx-table tbody tr')).toHaveLength(10);
+    click(byText(div, 'button', '20'));
+    expect(div.textContent).toContain('Show all 20 years');
+    type(div.querySelector('input')!, '2,00,000');
+    expect(div.textContent).toContain('Type ₹500 to ₹1,50,000 a year');
+    expect(value(div)).toBeUndefined();
+    done();
+  });
+
+  it('compounds interest and compares simple interest', () => {
+    const { div, done } = mount(<Compound />);
+    expect(value(div)).toBe('₹2,59,374');
+    expect(div.textContent).toContain('Simple interest instead');
+    click(byText(div, 'button', 'Monthly'));
+    expect(value(div)).toBe('₹2,70,704');
+    type(div.querySelectorAll('input')[3], '1000');
+    expect(div.textContent).not.toContain('Simple interest instead');
     done();
   });
 });
