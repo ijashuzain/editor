@@ -4,7 +4,8 @@ import { pickFile, useTheme } from '../actions';
 import { useEditor } from '../store';
 import { Toasts } from './Toasts';
 import { ToolCards } from './Tools';
-import { applyHead, footerHtml, pdfHomeHead } from '../seo/render';
+import { applyHead, contentHtml, footerHtml, pdfHomeHead } from '../seo/render';
+import { PDF_HOME } from '../seo/pages';
 
 export function Logo({ size = 22 }: { size?: number }) {
   return (
@@ -196,6 +197,8 @@ export function PdfHome() {
           <ShieldCheck size={15} strokeWidth={1.5} />
           Your file is edited in this browser. When you change existing text, the file is sent to our server once to replace it, then deleted. Nothing is stored.
         </p>
+
+        <section className="seo" dangerouslySetInnerHTML={{ __html: contentHtml(PDF_HOME) }} />
       </main>
       <div dangerouslySetInnerHTML={{ __html: footerHtml() }} />
       <Toasts />

@@ -5,6 +5,8 @@
 export const SITE_URL = ((import.meta.env?.VITE_SITE_URL as string | undefined) ?? 'https://editor.is-live.dev').replace(/\/$/, '');
 export const BRAND = 'editor';
 
+import { FREE, LOCKED, PHONE, SIZE_EDITOR } from './pdfFaq';
+import type { PageContent } from './content';
 import { imageToolPages } from './imagePages';
 import { drawToolPages } from './drawPages';
 import { mediaToolPages } from './mediaPages';
@@ -80,9 +82,39 @@ export const HOME = {
 };
 
 /** The PDF editor's own home page, at /pdf (it used to be the site root). */
-export const PDF_HOME = {
+export const PDF_HOME: PageContent & { slug: string; name: string; title: string; description: string } = {
   slug: 'pdf',
   name: 'PDF editor',
+  h1: 'Edit any PDF',
+  howTo: 'How to edit a PDF',
+  intro: 'Change text, sign, highlight and rearrange pages of a PDF in your browser, then download it.',
+  steps: [
+    'Drop your PDF here or choose a file. You can also start with a blank page.',
+    'Pick a tool in the toolbar: Edit text, Add text, Signature, Draw, Image or White-out, then click on the page.',
+    'Use the page list to drag, rotate or delete pages.',
+    'Select Download to save your PDF.',
+  ],
+  benefits: [
+    'Change the PDF’s own text, not just type on top of it',
+    'Sign, highlight, draw and add images in one place',
+    'Your work is kept in this browser, so you can come back to it',
+    'No account, no email, no watermark',
+  ],
+  faq: [
+    {
+      q: 'Are my files uploaded?',
+      a: 'Your PDF is opened and edited in your browser. Only when you change text that was already in the PDF is the file sent to our server once to replace it, then deleted. Nothing is stored.',
+    },
+    FREE,
+    PHONE,
+    SIZE_EDITOR,
+    { q: 'Can I edit a password-protected PDF?', a: 'Not yet. Remove the password first, then open the PDF in editor.' },
+    {
+      q: 'What if I close the tab before downloading?',
+      a: 'Your last edits are kept in this browser. Open the PDF editor again and choose Continue editing, or Discard to start over.',
+    },
+  ],
+  related: ['merge-pdf', 'compress-pdf', 'split-pdf', 'image-to-pdf'],
   title: 'Edit PDF Online Free — Edit Text, Sign, Merge, Compress | editor',
   description:
     'Free online PDF editor. Change existing text, sign, add images, draw, merge and compress PDFs. No signup, no watermark, works on phone and desktop.',
@@ -126,6 +158,7 @@ export const toolPages: Record<string, ToolPageData> = {
         q: 'Will editing change my PDF’s quality?',
         a: 'No. Your pages are kept as they are. Only the lines you change are redrawn, and anything you add is saved into the same file.',
       },
+      SIZE_EDITOR,
       { q: 'Can I edit a password-protected PDF?', a: 'Not yet. Remove the password first, then open the PDF in editor.' },
     ],
     related: ['add-text-to-pdf', 'sign-pdf', 'add-image-to-pdf', 'draw-on-pdf', 'merge-pdf', 'compress-pdf'],
@@ -159,8 +192,8 @@ export const toolPages: Record<string, ToolPageData> = {
         a: 'Open the PDF in editor in your mobile browser, draw your signature with your finger, and place it on the page.',
       },
       {
-        q: 'Is my signature saved on your servers?',
-        a: 'No. Your signature is created and placed in your browser. If you choose to save it for next time, it is kept only in this browser on this device.',
+        q: 'Are my PDF and signature uploaded?',
+        a: 'No. Your signature is created and placed on the PDF in your browser. If you choose to save it for next time, it is kept only in this browser on this device.',
       },
       { q: 'Can I use a photo of my signature?', a: 'Yes. Choose Upload and pick a photo or scan. editor removes the light paper background so only the ink is placed.' },
       { q: 'Can I add the date next to my signature?', a: 'Yes. Use Add text to type the date or your name anywhere near the signature.' },
@@ -168,6 +201,8 @@ export const toolPages: Record<string, ToolPageData> = {
         q: 'Is this a legally binding e-signature?',
         a: 'A drawn or typed signature is accepted for many everyday documents, but some contracts need a certified digital signature. Check what the recipient requires.',
       },
+      FREE,
+      LOCKED,
     ],
     related: ['edit-pdf', 'add-text-to-pdf', 'add-image-to-pdf', 'merge-pdf'],
   },
@@ -199,12 +234,17 @@ export const toolPages: Record<string, ToolPageData> = {
         q: 'Can I change the font and colour?',
         a: 'Yes. Select your text to choose a font (standard PDF fonts or any Google Font, with its weights), size, colour, bold, italic and alignment.',
       },
-      { q: 'Can I move text after I’ve added it?', a: 'Yes. Drag it to a new place, or drag a corner to make it bigger or smaller, before you download.' },
+      {
+        q: 'Are my files uploaded?',
+        a: 'Text you add is drawn in your browser, so your PDF stays on your device. The exception is text in scripts such as Malayalam, Hindi or Arabic, which is sent to our server on download so the letters join correctly, then deleted.',
+      },
       {
         q: 'Can I type in Malayalam, Hindi or Arabic?',
         a: 'Yes. Text in scripts like these is sent to our server on download so the letters are joined correctly, then the file is deleted.',
       },
       { q: 'Does adding text leave a watermark?', a: 'No. Downloads are clean, with no watermark.' },
+      PHONE,
+      LOCKED,
     ],
     related: ['edit-pdf', 'sign-pdf', 'draw-on-pdf', 'add-image-to-pdf'],
   },
@@ -241,6 +281,9 @@ export const toolPages: Record<string, ToolPageData> = {
         a: 'Yes. Add it once, copy it with Ctrl+C (Cmd+C on a Mac), then go to each page and paste with Ctrl+V. It lands in the same position.',
       },
       { q: 'Are my images uploaded?', a: 'No. Images and the PDF are combined in your browser.' },
+      FREE,
+      PHONE,
+      LOCKED,
     ],
     related: ['edit-pdf', 'sign-pdf', 'add-text-to-pdf', 'compress-pdf', 'resize-image'],
   },
@@ -274,8 +317,10 @@ export const toolPages: Record<string, ToolPageData> = {
         q: 'Can I cover or hide text with a shape?',
         a: 'You can place White-out or a filled shape over content to hide it visually. This does not remove the text underneath, so don’t use it for sensitive data that must be deleted.',
       },
-      { q: 'Can I change the colour of shapes?', a: 'Yes. Select a shape to change its colour, fill, line thickness and opacity.' },
+      { q: 'Are my files uploaded?', a: 'No. Everything is drawn in your browser, and your PDF never leaves your device.' },
       { q: 'Does it work on mobile?', a: 'Yes. Draw with your finger in any mobile browser.' },
+      FREE,
+      LOCKED,
     ],
     related: ['edit-pdf', 'add-text-to-pdf', 'sign-pdf', 'add-image-to-pdf'],
   },
@@ -295,7 +340,13 @@ export const toolPages: Record<string, ToolPageData> = {
       { q: 'Are my files uploaded when I merge?', a: 'No. Merging happens entirely in your browser.' },
       { q: 'Is there a limit on files or size?', a: 'No fixed limit. Very large files depend on your device’s memory.' },
       { q: 'Can I change the order of pages too?', a: 'Yes. Choose Merge and edit to open the combined file in the editor, where you can drag, rotate and delete individual pages.' },
+      {
+        q: 'Are bookmarks and links kept?',
+        a: 'Web links on the pages keep working. Bookmarks (the outline in a PDF reader’s side panel) are not copied into the merged file, and links that jump to another page of the same PDF may stop working.',
+      },
       { q: 'Can I merge password-protected PDFs?', a: 'Not yet. Remove the password first.' },
+      FREE,
+      PHONE,
     ],
     related: ['compress-pdf', 'edit-pdf', 'sign-pdf', 'image-to-pdf'],
   },
@@ -320,12 +371,18 @@ export const toolPages: Record<string, ToolPageData> = {
         q: 'How much smaller will my PDF get?',
         a: 'It depends on what is inside. PDFs with photos or scans shrink the most: Recommended (150 dpi images) often saves around half, Strong (96 dpi) more. PDFs that are mostly text are usually small already.',
       },
-      { q: 'Will my text still be selectable?', a: 'Yes. editor shrinks images and fonts but keeps the text, so you can still select and search it.' },
       {
-        q: 'Are my files stored?',
-        a: 'No. The PDF is sent to our server to be compressed, returned to you, and deleted. Nothing is kept.',
+        q: 'Are my files uploaded or stored?',
+        a: 'Compressing happens on our server, so the PDF is uploaded, compressed, returned to you and deleted. Nothing is kept.',
+      },
+      {
+        q: 'Does compressing lower the quality?',
+        a: 'Light changes nothing you can see: it only removes unused data and shrinks fonts. Recommended and Strong save large photos and scans at 150 or 96 dpi, which looks the same on screen but can look softer when zoomed in or printed. Text and links are kept, so you can still select and search the text.',
       },
       { q: 'Is there a size limit?', a: 'Yes. Compression works on PDFs up to 30 MB and 100 pages.' },
+      { q: 'Can I compress a password-protected PDF?', a: 'Not yet. Remove the password first, then compress it.' },
+      { q: 'Is it free?', a: 'Yes. No signup and no watermark.' },
+      PHONE,
     ],
     related: ['merge-pdf', 'edit-pdf', 'add-image-to-pdf', 'compress-image'],
   },
