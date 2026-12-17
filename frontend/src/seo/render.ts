@@ -5,6 +5,7 @@
 import { BRAND, HOME, PDF_HOME, SITE_URL, pageList, toolPages } from './pages';
 import { OG_IMAGES } from './og';
 import type { ToolPageData } from './pages';
+import type { PageContent } from './content';
 import type { LegalPage } from './legal';
 import type { FeedbackKind } from '../feedback/catalog';
 
@@ -12,7 +13,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 export const pageUrl = (page: ToolPageData | null) => (page ? `${SITE_URL}/${page.slug}` : `${SITE_URL}/`);
 
-export const howToTitle = (page: ToolPageData) => page.howTo ?? `How to ${page.h1.charAt(0).toLowerCase()}${page.h1.slice(1)}`;
+export const howToTitle = (page: Pick<PageContent, 'h1' | 'howTo'>) => page.howTo ?? `How to ${page.h1.charAt(0).toLowerCase()}${page.h1.slice(1)}`;
 
 /** Who runs the site, for the Organization structured data. */
 export const PUBLISHER = { name: 'Vexel Lab', logo: `${SITE_URL}/icons/logo-512.png` };
@@ -88,20 +89,28 @@ function jsonLd(page: ToolPageData | null): object[] {
   }
   const url = pageUrl(page);
   const group = page.group ?? 'pdf';
-  const faq = {
+  const trail = group === 'pdf' ? [HOME_CRUMB, PDF_CRUMB, { name: page.name, url }] : [HOME_CRUMB, { name: page.name, url }];
+  return [webApp(`${BRAND} ${page.name}`, url, page.description, ogImage(page.slug), CATEGORY[group]), faqLd(page), howToLd(page), breadcrumbs(trail)];
+}
+
+/** FAQPage structured data for a page's questions. */
+export function faqLd(c: PageContent): object {
+  return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: page.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    mainEntity: c.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   };
-  const howTo = {
+}
+
+/** HowTo structured data for a page's steps. */
+export function howToLd(c: PageContent): object {
+  return {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
-    name: howToTitle(page),
-    description: page.intro,
-    step: page.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
+    name: howToTitle(c),
+    description: c.intro,
+    step: c.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
   };
-  const trail = group === 'pdf' ? [HOME_CRUMB, PDF_CRUMB, { name: page.name, url }] : [HOME_CRUMB, { name: page.name, url }];
-  return [webApp(`${BRAND} ${page.name}`, url, page.description, ogImage(page.slug), CATEGORY[group]), faq, howTo, breadcrumbs(trail)];
 }
 
 export interface Head {
@@ -136,7 +145,12 @@ export function pdfHomeHead(): Head {
     canonical: url,
     image: ogImage(PDF_HOME.slug),
     imageAlt: `Edit any PDF: ${BRAND}`,
-    jsonLd: [webApp(`${BRAND} ${PDF_HOME.name}`, url, PDF_HOME.description, ogImage(PDF_HOME.slug), CATEGORY.pdf), breadcrumbs([HOME_CRUMB, PDF_CRUMB])],
+    jsonLd: [
+      webApp(`${BRAND} ${PDF_HOME.name}`, url, PDF_HOME.description, ogImage(PDF_HOME.slug), CATEGORY.pdf),
+      faqLd(PDF_HOME),
+      howToLd(PDF_HOME),
+      breadcrumbs([HOME_CRUMB, PDF_CRUMB]),
+    ],
   };
 }
 
@@ -176,7 +190,7 @@ export function headExtraHtml(h: Head): string {
 }
 
 /** The readable part of a tool page: how-to, benefits, FAQ and links to the other tools. */
-export function contentHtml(page: ToolPageData): string {
+export function contentHtml(page: PageContent): string {
   return `
 <h2>${esc(howToTitle(page))}</h2>
 <ol class="seo-steps">${page.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>

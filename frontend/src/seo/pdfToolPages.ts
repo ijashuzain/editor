@@ -3,15 +3,15 @@
 // descriptions under ~155, and answers that match what the tool really does.
 
 import type { ToolPageData } from './pages';
+import { FREE, LOCKED, PHONE, PRIVATE } from './pdfFaq';
 
 export type PdfToolId = 'split' | 'rotate' | 'reorder' | 'to-image' | 'page-numbers' | 'watermark';
 
-const PRIVATE = {
-  q: 'Are my files uploaded?',
-  a: 'No. Your PDF is opened and changed in your browser and never leaves your device, so it works with private documents too.',
+/** PDF to image keeps each picture under MAX_PIXELS (ui/pdftools/tools.tsx). */
+const IMAGE_SIZE = {
+  q: 'Is there a size limit?',
+  a: 'Very large pages are made smaller so that browsers, especially on phones, can draw them; the image is at most about 16 megapixels.',
 };
-const FREE = { q: 'Is it free?', a: 'Yes. No signup, no watermark of ours, and no limit on how often you use it.' };
-const LOCKED = { q: 'Can I use a password-protected PDF?', a: 'Not yet. Remove the password first, then open the PDF here.' };
 
 type Page = Omit<ToolPageData, 'slug' | 'kind' | 'group'>;
 
@@ -44,6 +44,8 @@ const pages: Record<string, Page> = {
       { q: 'Does splitting lower the quality?', a: 'No. Pages are copied into the new files exactly as they are; nothing is redrawn or compressed.' },
       PRIVATE,
       LOCKED,
+      FREE,
+      PHONE,
     ],
     related: ['merge-pdf', 'reorder-pdf', 'rotate-pdf', 'pdf-to-image', 'compress-pdf', 'edit-pdf'],
   },
@@ -67,6 +69,8 @@ const pages: Record<string, Page> = {
       { q: 'Does rotating lower the quality?', a: 'No. Text and pictures are kept exactly as they are; only the direction of the page changes.' },
       PRIVATE,
       LOCKED,
+      FREE,
+      PHONE,
     ],
     related: ['reorder-pdf', 'split-pdf', 'merge-pdf', 'add-page-numbers', 'edit-pdf', 'rotate-image'],
   },
@@ -94,6 +98,7 @@ const pages: Record<string, Page> = {
       },
       PRIVATE,
       LOCKED,
+      FREE,
     ],
     related: ['split-pdf', 'rotate-pdf', 'merge-pdf', 'add-page-numbers', 'edit-pdf', 'compress-pdf'],
   },
@@ -114,12 +119,11 @@ const pages: Record<string, Page> = {
         a: 'Medium (150 dpi) is sharp on screens and fine to print. Pick High (300 dpi) for printing posters or reading small text, and Low (72 dpi) for the smallest files.',
       },
       { q: 'JPG or PNG?', a: 'JPG files are smaller and suit pages with photos. PNG keeps text and lines perfectly sharp, but the files are bigger.' },
-      {
-        q: 'Is there a size limit?',
-        a: 'Very large pages are made smaller so that browsers, especially on phones, can draw them; the image is at most about 16 megapixels.',
-      },
+      IMAGE_SIZE,
       PRIVATE,
       LOCKED,
+      FREE,
+      PHONE,
     ],
     related: ['pdf-to-jpg', 'pdf-to-png', 'image-to-pdf', 'split-pdf', 'compress-image', 'edit-pdf'],
   },
@@ -139,6 +143,9 @@ const pages: Record<string, Page> = {
       { q: 'Can I get PNG instead?', a: 'Yes. Pick PNG as the format; PNG keeps text sharper but the files are bigger.' },
       PRIVATE,
       FREE,
+      LOCKED,
+      PHONE,
+      IMAGE_SIZE,
     ],
     related: ['pdf-to-png', 'pdf-to-image', 'image-to-pdf', 'compress-image', 'split-pdf'],
   },
@@ -158,6 +165,8 @@ const pages: Record<string, Page> = {
       { q: 'Why are PNG files bigger than JPG?', a: 'PNG keeps every pixel exactly, which is why text stays sharp. Pick JPG for smaller files.' },
       PRIVATE,
       FREE,
+      LOCKED,
+      PHONE,
     ],
     related: ['pdf-to-jpg', 'pdf-to-image', 'image-to-pdf', 'compress-image', 'split-pdf'],
   },
@@ -188,6 +197,8 @@ const pages: Record<string, Page> = {
       { q: 'Which font is used?', a: 'Helvetica, a clean standard font that every PDF reader shows the same way. You can make it bold and pick any colour.' },
       PRIVATE,
       LOCKED,
+      FREE,
+      PHONE,
     ],
     related: ['watermark-pdf', 'reorder-pdf', 'split-pdf', 'add-text-to-pdf', 'merge-pdf', 'edit-pdf'],
   },
@@ -221,6 +232,8 @@ const pages: Record<string, Page> = {
       },
       PRIVATE,
       LOCKED,
+      FREE,
+      PHONE,
     ],
     related: ['add-page-numbers', 'sign-pdf', 'add-text-to-pdf', 'watermark-image', 'compress-pdf', 'edit-pdf'],
   },

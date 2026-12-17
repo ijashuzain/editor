@@ -293,6 +293,8 @@ const pages: Record<string, Page> = {
       { q: 'Can I add more pages later?', a: 'Yes. Open the PDF in the PDF editor to add pages, text or a signature, or use Merge PDF to join it with other PDFs.' },
       { q: 'Which images can I use?', a: FORMATS_A },
       PRIVATE,
+      FREE,
+      { q: 'Does it work on my phone?', a: 'Yes. Choose photos on your phone in the browser on iPhone and Android, with no app to install.' },
     ],
     extra: ['merge-pdf', 'compress-pdf'],
   },
