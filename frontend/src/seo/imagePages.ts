@@ -3,6 +3,7 @@
 // that match what the tools really do. Everything runs in the browser.
 
 import type { ToolPageData } from './pages';
+import { FORMATS_A, FREE, NO_METADATA, PHONE, PRIVATE, SIZE_BATCH } from './imageFaq';
 
 export type ImageToolId =
   | 'resize'
@@ -22,13 +23,6 @@ export type ImageToolId =
   | 'meme'
   | 'collage'
   | 'split';
-
-const PRIVATE = {
-  q: 'Are my images uploaded anywhere?',
-  a: 'No. Your images are opened and changed in your browser and never sent to a server. Closing the page clears them.',
-};
-const FREE = { q: 'Is it free?', a: 'Yes. No signup, no watermark and no limit on how many images you use.' };
-const FORMATS_A = 'JPG, PNG, WebP, GIF, AVIF, BMP, SVG, TIFF and iPhone HEIC photos.';
 
 const ALL = [
   'resize-image', 'crop-image', 'compress-image', 'convert-image', 'remove-background', 'rotate-image', 'watermark-image', 'blur-image',
@@ -56,8 +50,11 @@ const pages: Record<string, Page> = {
     benefits: ['Resize many images at once and download them as a ZIP', 'Keeps the shape so nothing looks stretched', 'Sharp results, even when shrinking a lot', 'Nothing is uploaded'],
     faq: [
       { q: 'Will resizing stretch my photo?', a: 'Not when “Keep the shape” is on. The image is fitted inside the width and height you choose. Turn it off to set an exact size.' },
+      { q: 'Does resizing lower the quality?', a: 'Shrinking removes pixels, but it is done in steps so edges stay smooth. JPG and WebP are saved at quality 92, which looks the same to the eye, and PNG stays lossless.' },
       { q: 'Which formats can I resize?', a: FORMATS_A },
       PRIVATE,
+      NO_METADATA,
+      PHONE,
       FREE,
     ],
   },
@@ -74,6 +71,8 @@ const pages: Record<string, Page> = {
       { q: 'How do I crop to a square?', a: 'Choose 1:1 under Shape. The box keeps a square shape while you move and resize it.' },
       { q: 'Does cropping lower the quality?', a: 'The pixels you keep are not resized. JPGs are saved again at high quality, PNGs stay lossless.' },
       PRIVATE,
+      NO_METADATA,
+      PHONE,
       FREE,
     ],
   },
@@ -89,8 +88,11 @@ const pages: Record<string, Page> = {
     extra: ['compress-pdf'],
     faq: [
       { q: 'How much smaller will my images get?', a: 'Phone photos usually shrink by 60 to 90 percent at quality 75, especially when you also limit the largest side to 1920 or 2560 pixels.' },
+      { q: 'Does compressing lower the quality?', a: 'JPG and WebP compression is lossy: it drops detail the eye barely notices. At the default quality of 75 photos look the same at normal size, while low numbers show blur and blocks. If a copy would come out bigger, the original is kept instead.' },
       { q: 'Can I compress PNG files?', a: 'Yes. With “Best for each”, PNGs without transparency become JPGs and PNGs with transparency become WebP, which are much smaller. PNG itself is lossless, so keeping PNG only helps when you also make the image smaller in size.' },
+      { q: 'Is the location and camera data kept?', a: 'Compressed copies are saved fresh, so EXIF data such as GPS location and camera model is left out. An image that is already well compressed is kept exactly as it was, data included; use Remove metadata for those.' },
       PRIVATE,
+      PHONE,
       FREE,
     ],
   },
@@ -105,10 +107,13 @@ const pages: Record<string, Page> = {
     steps: ['Drop your images here or choose files.', 'Pick the format to convert to.', 'Select Convert to download them.'],
     benefits: ['Batch convert and download as a ZIP', 'Opens HEIC, SVG, TIFF, GIF, AVIF and more', 'Choose the background for formats without transparency', 'Nothing is uploaded'],
     faq: [
-      { q: 'Which formats can I convert from?', a: FORMATS_A },
+      { q: 'Which formats can I convert from?', a: `${FORMATS_A} Animated GIFs keep only their first frame.` },
       { q: 'Which formats can I convert to?', a: 'JPG, PNG, WebP, BMP and ICO in every browser, and AVIF in browsers that can save it, such as Chrome.' },
+      { q: 'Does converting lower the quality?', a: 'PNG, BMP and ICO are lossless. JPG, WebP and AVIF are lossy and follow the quality slider, 90 by default, which keeps photos looking the same.' },
       { q: 'What happens to transparent areas when I convert to JPG?', a: 'JPG has no transparency, so see-through areas get the background color you choose, white by default.' },
       PRIVATE,
+      PHONE,
+      FREE,
     ],
     extra: ['heic-to-jpg', 'png-to-jpg', 'jpg-to-png', 'webp-to-jpg', 'svg-to-png'],
   },
@@ -125,7 +130,10 @@ const pages: Record<string, Page> = {
     faq: [
       { q: 'Why can’t I open HEIC files?', a: 'HEIC is Apple’s photo format. Windows and many websites don’t support it, while JPG works everywhere.' },
       { q: 'Is the first HEIC slow to open?', a: 'Browsers other than Safari need a HEIC decoder, which loads the first time you open one. After that it is quick.' },
+      { q: 'Is the photo quality kept?', a: 'Yes. The JPG has the full resolution and is saved at quality 90, so it looks the same. HEIC packs photos tightly, so the JPG is usually bigger than the HEIC.' },
+      { q: 'Are the date and location kept?', a: 'No. The JPG holds only the picture, so the date, camera and GPS location stored in the HEIC are left out.' },
       PRIVATE,
+      PHONE,
       FREE,
     ],
   },
@@ -141,7 +149,10 @@ const pages: Record<string, Page> = {
     benefits: ['Much smaller files for photos', 'Pick the color behind transparent areas', 'Batch convert to a ZIP', 'Nothing is uploaded'],
     faq: [
       { q: 'What happens to the transparent background?', a: 'JPG can’t be see-through, so transparent areas get the background color you pick, white by default.' },
+      { q: 'Does converting to JPG lower the quality?', a: 'JPG is lossy, so a little detail is lost. At the default quality of 90 photos look the same; for screenshots with small text, use a higher quality or keep the PNG.' },
       PRIVATE,
+      SIZE_BATCH,
+      PHONE,
       FREE,
     ],
   },
@@ -157,8 +168,11 @@ const pages: Record<string, Page> = {
     benefits: ['Lossless PNG output', 'Batch convert to a ZIP', 'Full resolution', 'Nothing is uploaded'],
     faq: [
       { q: 'Will converting to PNG make my JPG sharper?', a: 'No. PNG keeps the image exactly as it is now, without losing more quality, but it can’t restore detail the JPG already lost.' },
+      { q: 'Why is the PNG bigger than my JPG?', a: 'PNG is lossless, so it stores every pixel exactly. For photos that usually makes it several times bigger than the JPG.' },
       { q: 'Can I make the background transparent?', a: 'Use Remove background, which cuts out the subject and saves a see-through PNG.' },
       PRIVATE,
+      PHONE,
+      FREE,
     ],
   },
   'webp-to-jpg': {
@@ -171,7 +185,14 @@ const pages: Record<string, Page> = {
     intro: 'Images saved from websites are often WebP, which some apps can’t open. Turn them into JPGs or PNGs in a few seconds.',
     steps: ['Drop your WebP files here or choose files.', 'Keep JPG selected, or pick PNG.', 'Select Convert to download them.'],
     benefits: ['Works with images saved from any website', 'Batch convert to a ZIP', 'Choose the background for transparent WebPs', 'Nothing is uploaded'],
-    faq: [{ q: 'Can I keep transparency?', a: 'Choose PNG instead of JPG. PNG keeps see-through areas.' }, PRIVATE, FREE],
+    faq: [
+      { q: 'Can I keep transparency?', a: 'Choose PNG instead of JPG. PNG keeps see-through areas.' },
+      { q: 'Does converting lower the quality?', a: 'JPG is saved at quality 90 by default, which looks the same to the eye. PNG is lossless, so nothing more is lost.' },
+      PRIVATE,
+      SIZE_BATCH,
+      PHONE,
+      FREE,
+    ],
   },
   'svg-to-png': {
     image: 'convert',
@@ -185,8 +206,11 @@ const pages: Record<string, Page> = {
     benefits: ['Sharp at any size', 'Keeps transparent backgrounds', 'Batch convert to a ZIP', 'Nothing is uploaded'],
     faq: [
       { q: 'What size will the PNG be?', a: 'The size set in the SVG, times the scale you pick. SVGs without a size are drawn 1024 pixels wide.' },
+      { q: 'Is the background kept transparent?', a: 'Yes. PNG keeps the see-through parts of your SVG. If you choose JPG instead, they get the background color you pick.' },
       { q: 'Why does my SVG look different?', a: 'SVGs that load fonts or images from other websites can’t use them here, so text may fall back to a standard font.' },
       PRIVATE,
+      PHONE,
+      FREE,
     ],
   },
   'rotate-image': {
@@ -200,7 +224,10 @@ const pages: Record<string, Page> = {
     benefits: ['90° turns, mirror flips and any angle', 'Preview before you save', 'Batch rotate to a ZIP', 'Nothing is uploaded'],
     faq: [
       { q: 'What happens to the corners when I rotate by a small angle?', a: 'The image is made bigger to fit, and the new corners are see-through (saved as PNG), white or black, as you choose.' },
+      { q: 'Does rotating lower the quality?', a: 'PNGs stay lossless. JPG and WebP are saved again at quality 95, which looks the same to the eye.' },
       PRIVATE,
+      NO_METADATA,
+      PHONE,
       FREE,
     ],
   },
@@ -216,7 +243,9 @@ const pages: Record<string, Page> = {
     faq: [
       { q: 'Why does the first image take longer?', a: 'The background remover (about 44 MB) downloads the first time you use it, then stays saved in your browser so later images are faster.' },
       { q: 'Which photos work best?', a: 'Photos with a clear subject, such as a person, a product or a pet, against a background that stands apart from it. Fine hair and see-through objects may need touching up.' },
+      { q: 'What format is the result?', a: 'A transparent background is saved as PNG. With white or a color behind the subject, PNGs stay PNG and other images are saved as JPG.' },
       PRIVATE,
+      { q: 'Does it work on my phone?', a: 'It runs in phone browsers on iPhone and Android too. The first use downloads the background remover, so Wi-Fi helps, and older phones take longer.' },
       FREE,
     ],
   },
@@ -232,7 +261,10 @@ const pages: Record<string, Page> = {
     faq: [
       { q: 'Can I use my logo?', a: 'Yes. Choose Logo image and pick a PNG with a see-through background for the cleanest result.' },
       { q: 'Will the watermark look the same on every photo?', a: 'Yes. Size and margins scale with each photo, so a batch of different sizes gets the same look.' },
+      { q: 'Does adding a watermark lower the quality?', a: 'Photos keep their full size. JPG and WebP are saved again at quality 93, which looks the same to the eye, and PNGs stay lossless.' },
       PRIVATE,
+      PHONE,
+      FREE,
     ],
   },
   'blur-image': {
@@ -246,7 +278,10 @@ const pages: Record<string, Page> = {
     benefits: ['Blur or pixelate as many areas as you need', 'Strength you can set', 'Live preview while you work', 'Nothing is uploaded, so private details stay private'],
     faq: [
       { q: 'Is blurred text really hidden?', a: 'At high strength, yes for most uses. For passwords and ID numbers, pixelate at full strength, or crop that part out completely.' },
+      { q: 'Can the blur be undone from the downloaded image?', a: 'No. The blurred pixels are saved in the new file, so the hidden part can’t be brought back from it. Your original file is not changed.' },
       PRIVATE,
+      NO_METADATA,
+      PHONE,
       FREE,
     ],
   },
@@ -261,7 +296,10 @@ const pages: Record<string, Page> = {
     benefits: ['Brightness, contrast, saturation, warmth, hue and more', 'Black and white, vintage, vivid and other looks', 'Apply the same edit to many photos', 'Nothing is uploaded'],
     faq: [
       { q: 'Can I edit many photos the same way?', a: 'Yes. Drop several photos, set the sliders once, and every photo gets the same edit.' },
+      { q: 'Is my original photo changed?', a: 'No. You download an edited copy, and the file on your device stays as it was.' },
+      { q: 'Does editing lower the quality?', a: 'Photos keep their full size. JPG and WebP are saved again at quality 93, which looks the same to the eye, and PNGs stay lossless.' },
       PRIVATE,
+      PHONE,
       FREE,
     ],
   },
@@ -277,7 +315,11 @@ const pages: Record<string, Page> = {
     faq: [
       { q: 'What is removed?', a: 'EXIF (camera, date, GPS location), XMP, IPTC, comments and text fields. The color profile and the rotation flag are kept so the photo looks the same.' },
       { q: 'Does removing metadata lower the quality?', a: 'No for JPG, PNG and WebP: only the hidden data is cut out of the file. Other formats are saved again as a fresh PNG or AVIF.' },
+      { q: 'Can I see the location before I remove it?', a: 'Yes. After you drop a photo, the camera, date and GPS position found in it are listed before anything is removed.' },
       PRIVATE,
+      SIZE_BATCH,
+      PHONE,
+      FREE,
     ],
   },
   'image-to-pdf': {
@@ -292,6 +334,7 @@ const pages: Record<string, Page> = {
     faq: [
       { q: 'Can I add more pages later?', a: 'Yes. Open the PDF in the PDF editor to add pages, text or a signature, or use Merge PDF to join it with other PDFs.' },
       { q: 'Which images can I use?', a: FORMATS_A },
+      { q: 'Does it lower the image quality?', a: 'No. JPGs go into the PDF exactly as they are, and other images go in as lossless PNG.' },
       PRIVATE,
       FREE,
       { q: 'Does it work on my phone?', a: 'Yes. Choose photos on your phone in the browser on iPhone and Android, with no app to install.' },
@@ -307,7 +350,14 @@ const pages: Record<string, Page> = {
     intro: 'Make rounded screenshots, circle profile photos and framed pictures, with a border and space around if you like.',
     steps: ['Drop your images here or choose files.', 'Set the corner radius, border and background.', 'Select Save to download them.'],
     benefits: ['Rounded corners or a perfect circle', 'Border and padding in any color', 'See-through corners (PNG)', 'Nothing is uploaded'],
-    faq: [{ q: 'Why is my image saved as PNG?', a: 'PNG keeps the rounded corners see-through. Choose a background color to save in the original format instead.' }, PRIVATE, FREE],
+    faq: [
+      { q: 'How do I make a circle?', a: 'Choose Circle as the shape. The image is cut to a circle on its shorter side, which suits profile photos.' },
+      { q: 'Why is my image saved as PNG?', a: 'PNG keeps the rounded corners see-through. Choose a background color to save in the original format instead.' },
+      PRIVATE,
+      SIZE_BATCH,
+      PHONE,
+      FREE,
+    ],
   },
   'color-picker': {
     image: 'color-picker',
@@ -318,7 +368,14 @@ const pages: Record<string, Page> = {
     intro: 'Find the exact color of a logo, a photo or a screenshot. Click to pick, copy the code, and see the image’s main colors.',
     steps: ['Drop your image here or choose a file.', 'Point at the image and click to pick a color.', 'Click a code to copy it.'],
     benefits: ['HEX, RGB and HSL codes', 'Main colors of the image as a palette', 'Pick from anywhere on screen in Chrome and Edge', 'Nothing is uploaded'],
-    faq: [{ q: 'Can I pick a color outside the image?', a: 'In Chrome and Edge, use “Pick from anywhere on screen” to pick any color you can see.' }, PRIVATE, FREE],
+    faq: [
+      { q: 'Which color codes can I copy?', a: 'HEX, RGB and HSL. Click a code to copy it.' },
+      { q: 'Can I pick a color outside the image?', a: 'In Chrome and Edge, use “Pick from anywhere on screen” to pick any color you can see.' },
+      { q: 'How is the palette made?', a: 'The image is shrunk, its pixels are grouped by color, and up to 8 main colors are shown, most common first.' },
+      PRIVATE,
+      { q: 'Does it work on my phone?', a: 'Yes. Tap the image to pick a color. Picking from anywhere on screen needs Chrome or Edge on a computer.' },
+      FREE,
+    ],
   },
   'favicon-generator': {
     image: 'favicon',
@@ -331,8 +388,11 @@ const pages: Record<string, Page> = {
     benefits: ['favicon.ico with 16, 32 and 48 pixel sizes', 'Apple touch icon and Android icons', 'site.webmanifest and copy-ready HTML', 'Nothing is uploaded'],
     faq: [
       { q: 'What image works best?', a: 'A square logo or symbol, ideally SVG or a large PNG. Simple shapes stay clear at 16 pixels.' },
+      { q: 'Which files do I get?', a: 'A ZIP with 8 files: favicon.ico (16, 32 and 48 pixels), PNG icons, an Apple touch icon, Android icons, site.webmanifest and how-to-use.html.' },
       { q: 'Where do the files go?', a: 'Put them in the top folder of your website, next to your home page, and paste the HTML into the head of your pages.' },
       PRIVATE,
+      PHONE,
+      FREE,
     ],
   },
   'meme-generator': {
@@ -344,7 +404,14 @@ const pages: Record<string, Page> = {
     intro: 'Add the classic bold top and bottom text to any picture. No watermark and no signup.',
     steps: ['Drop your image here or choose a file.', 'Type your top and bottom text.', 'Select Download meme.'],
     benefits: ['Classic bold outlined meme text', 'Long lines wrap automatically', 'No watermark', 'Nothing is uploaded'],
-    faq: [{ q: 'Is there a watermark?', a: 'No. Your meme is downloaded exactly as you see it.' }, PRIVATE, FREE],
+    faq: [
+      { q: 'Is there a watermark?', a: 'No. Your meme is downloaded exactly as you see it.' },
+      { q: 'Can I change the text?', a: 'Yes. Set the text size and color, and choose capital letters or normal case. Long lines wrap onto more lines by themselves.' },
+      { q: 'What format is the meme saved in?', a: 'JPG at high quality, which is small enough to share anywhere.' },
+      PRIVATE,
+      PHONE,
+      FREE,
+    ],
   },
   'collage-maker': {
     image: 'collage',
@@ -355,7 +422,14 @@ const pages: Record<string, Page> = {
     intro: 'Combine photos into one picture for social media, comparisons or a quick photo board. Pick a layout and download a high-resolution JPG.',
     steps: ['Drop two or more photos here.', 'Pick a layout, spacing and background, and put photos in order.', 'Select Download collage.'],
     benefits: ['Grid, side by side and stacked layouts', 'Spacing, rounded tiles and any background color', 'Up to 4000 pixels wide', 'Nothing is uploaded'],
-    faq: [{ q: 'How many photos can I use?', a: 'As many as you like. Grids look best with up to about 25 photos.' }, PRIVATE, FREE],
+    faq: [
+      { q: 'How many photos can I use?', a: 'As many as you like. Grids look best with up to about 25 photos.' },
+      { q: 'Can I change the order of the photos?', a: 'Yes. Use the arrows next to each photo to move it up or down in the list.' },
+      { q: 'What size and format is the collage?', a: 'A JPG at high quality, 1080, 2000, 3000 or 4000 pixels wide, as you choose.' },
+      PRIVATE,
+      PHONE,
+      FREE,
+    ],
     extra: ['whiteboard'],
   },
   'split-image': {
@@ -367,7 +441,14 @@ const pages: Record<string, Page> = {
     intro: 'Cut a wide photo into slides for a seamless Instagram carousel, or a picture into a 3×3 profile grid.',
     steps: ['Drop your image here or choose a file.', 'Pick the number of rows and columns.', 'Select Split to download the pieces as a ZIP.'],
     benefits: ['Any grid up to 10 × 10', 'Pieces named in order, row by row', 'Full quality, original format', 'Nothing is uploaded'],
-    faq: [{ q: 'In what order are the pieces?', a: 'Row by row, left to right: name-1-1, name-1-2 and so on. Post them in that order.' }, PRIVATE, FREE],
+    faq: [
+      { q: 'In what order are the pieces?', a: 'Row by row, left to right: name-1-1, name-1-2 and so on. Post them in that order.' },
+      { q: 'Does splitting lower the quality?', a: 'Each piece keeps the full resolution of its part of the image. PNGs stay lossless and JPGs are saved again at quality 95.' },
+      PRIVATE,
+      NO_METADATA,
+      PHONE,
+      FREE,
+    ],
   },
 };
 

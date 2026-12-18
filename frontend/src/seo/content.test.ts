@@ -81,3 +81,33 @@ describe('PDF pages', () => {
     expect(home.body.match(/<h1[ >]/g)?.length).toBe(1);
   });
 });
+
+describe('image pages', () => {
+  const pages = groupPages('image');
+
+  it('include every image tool and the converter pages', () => {
+    const slugs = pages.map(([s]) => s);
+    expect(pages.length).toBeGreaterThanOrEqual(22);
+    for (const s of ['resize-image', 'compress-image', 'remove-background', 'remove-exif', 'heic-to-jpg', 'svg-to-png', 'image-to-pdf', 'split-image']) expect(slugs).toContain(s);
+  });
+
+  it('answer the questions people ask before using an image tool', () => {
+    const asks = (c: PageContent, re: RegExp) => c.faq.some((f) => re.test(f.q));
+    for (const [slug, c] of pages) {
+      expect(asks(c, /upload/i), `${slug}: uploads`).toBe(true);
+      expect(asks(c, /free|watermark/i), `${slug}: free`).toBe(true);
+      expect(asks(c, /phone|mobile|tablet/i), `${slug}: phone`).toBe(true);
+    }
+  });
+
+  it('tell the truth about quality, metadata and limits', () => {
+    const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
+    // Compress keeps a file as it was when the new copy would be bigger, metadata and all.
+    expect(answer('compress-image', /location/i)).toMatch(/kept exactly as it was/);
+    expect(answer('compress-image', /quality/i)).toMatch(/lossy/);
+    expect(answer('resize-image', /quality/i)).toMatch(/PNG stays lossless/);
+    expect(answer('convert-image', /convert from/i)).toMatch(/first frame/);
+    expect(answer('image-to-pdf', /quality/i)).toMatch(/exactly as they are/);
+    expect(answer('remove-exif', /lower the quality/i)).toMatch(/only the hidden data is cut out/);
+  });
+});
