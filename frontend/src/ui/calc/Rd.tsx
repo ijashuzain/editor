@@ -7,9 +7,12 @@ import { num, parseNum } from '../../calc/num';
 import { Choice, Empty, Field } from './parts';
 import { GrowthResult, toMonths } from './growth';
 
+/** The post office 5-year RD rate for October to December 2026, the page's starting rate. */
+export const RD_RATE = '6.7';
+
 export default function RdCalculator() {
   const [monthly, setMonthly] = useState('5,000');
-  const [rate, setRate] = useState('6.7');
+  const [rate, setRate] = useState(RD_RATE);
   const [tenure, setTenure] = useState('5');
   const [unit, setUnit] = useState<'years' | 'months'>('years');
 

@@ -5,6 +5,11 @@ import { PDF_HOME, pageList, toolPages } from './pages';
 import { head, headExtraHtml, pdfHomeHead } from './render';
 import { routes } from './ssr';
 import { TOOLS } from '../platform/tools';
+import { emi } from '../calc/emi';
+import { fd, lumpSum, ppf, PPF_MAX, PPF_MIN, rd, sip } from '../calc/invest';
+import { inr } from '../calc/num';
+import { PPF_RATE } from '../ui/calc/Ppf';
+import { RD_RATE } from '../ui/calc/Rd';
 
 const exists = (slug: string) => !!toolPages[slug] || slug === PDF_HOME.slug;
 
@@ -109,5 +114,55 @@ describe('image pages', () => {
     expect(answer('convert-image', /convert from/i)).toMatch(/first frame/);
     expect(answer('image-to-pdf', /quality/i)).toMatch(/exactly as they are/);
     expect(answer('remove-exif', /lower the quality/i)).toMatch(/only the hidden data is cut out/);
+  });
+});
+
+describe('calculator pages', () => {
+  const pages = groupPages('calc');
+  const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
+  const rupees = (n: number) => `₹${inr(n, 0)}`;
+
+  it('include all eleven calculators', () => {
+    const slugs = pages.map(([s]) => s);
+    expect(pages.length).toBe(11);
+    for (const s of ['gst-calculator', 'emi-calculator', 'percentage-calculator', 'age-calculator', 'date-difference-calculator', 'discount-calculator', 'sip-calculator', 'fd-calculator', 'rd-calculator', 'ppf-calculator', 'compound-interest-calculator'])
+      expect(slugs).toContain(s);
+  });
+
+  it('say whether what you type is kept, or that the page is free', () => {
+    for (const [slug, c] of pages) expect(c.faq.some((f) => /saved|sent|free/i.test(f.q)), slug).toBe(true);
+  });
+
+  it('cover the questions people compare before choosing', () => {
+    expect(answer('gst-calculator', /CGST/)).toMatch(/IGST/);
+    expect(answer('gst-calculator', /remove GST/i)).toMatch(/1\.18/);
+    expect(answer('emi-calculator', /rate and tenure/i)).toMatch(/total interest/);
+    expect(answer('sip-calculator', /lump sum better/i)).toBeTruthy();
+    expect(answer('sip-calculator', /guaranteed/i)).toMatch(/estimate/);
+    expect(answer('fd-calculator', /FD or an RD/)).toBeTruthy();
+    expect(answer('rd-calculator', /RD or an FD/)).toBeTruthy();
+    expect(answer('ppf-calculator', /locked in/i)).toMatch(/15 full financial years/);
+    expect(answer('compound-interest-calculator', /simple interest/i)).toBeTruthy();
+    expect(answer('compound-interest-calculator', /exact/i)).toMatch(/estimate/);
+  });
+
+  it('quote the figures the calculators give', () => {
+    expect(answer('emi-calculator', /How is EMI calculated/)).toContain(`₹${inr(emi(1e6, 10, 240))}`);
+    expect(answer('emi-calculator', /rate and tenure/i)).toContain(`₹${inr(emi(1e6, 10, 120))}`);
+    expect(answer('sip-calculator', /How is SIP/)).toContain(rupees(sip(10000, 12, 10).value));
+    expect(answer('sip-calculator', /lump sum better/i)).toContain(rupees(lumpSum(1200000, 12, 10).value));
+    expect(answer('sip-calculator', /How is lump sum/)).toContain(rupees(lumpSum(100000, 12, 10).value));
+    expect(answer('fd-calculator', /How is FD/)).toContain(rupees(fd(100000, 7, 60).value));
+    expect(answer('fd-calculator', /FD or an RD/)).toContain(rupees(fd(60000, 7, 12).gain));
+    expect(answer('rd-calculator', /RD or an FD/)).toContain(rupees(rd(5000, 7, 12).gain));
+    expect(answer('rd-calculator', /How is RD/)).toContain(rupees(rd(5000, 7, 12).value));
+    expect(answer('ppf-calculator', /How is PPF/)).toContain(rupees(ppf(150000, 7.1, 15).value));
+  });
+
+  it('match the starting rates and limits on the calculators', () => {
+    expect(answer('ppf-calculator', /rate now/i)).toContain(`${PPF_RATE}%`);
+    expect(answer('rd-calculator', /post office RD rate/i)).toContain(`${RD_RATE}%`);
+    expect(answer('ppf-calculator', /deposit in PPF/i)).toContain(rupees(PPF_MIN));
+    expect(answer('ppf-calculator', /deposit in PPF/i)).toContain(rupees(PPF_MAX));
   });
 });
