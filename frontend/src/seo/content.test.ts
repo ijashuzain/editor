@@ -23,6 +23,8 @@ import { MAX_FILE as CSV_MAX } from '../ui/dev/Csv';
 import { MAX_FILE as HASH_MAX } from '../ui/dev/Hash';
 import { MAX_FILE as JSON_MAX } from '../ui/dev/Json';
 import { TIMEOUT as REGEX_TIMEOUT } from '../ui/dev/Regex';
+import { CURRENCIES } from '../office/invoice';
+import { MAX_CELLS } from '../office/xlsx';
 
 const exists = (slug: string) => !!toolPages[slug] || slug === PDF_HOME.slug;
 
@@ -54,8 +56,9 @@ describe('content pass', () => {
   for (const group of CONTENT_PASS_DONE) {
     it(`is complete on every ${group} page`, () => {
       const pages = groupPages(group);
-      // Video and audio has four tools; its own test below checks all four are there.
-      expect(pages.length).toBeGreaterThan(group === 'media' ? 3 : 5);
+      // Video and audio has four tools and office five; each group's own test below checks its full list.
+      const min: Record<string, number> = { media: 4, office: 5 };
+      expect(pages.length).toBeGreaterThanOrEqual(min[group] ?? 6);
       for (const [slug, c] of pages) {
         expect(c, slug).toBeTruthy();
         expect(contentGaps(c, exists), slug).toEqual([]);
@@ -287,5 +290,45 @@ describe('developer pages', () => {
     const dbs = answer('sql-formatter', /Which databases/i);
     expect(DIALECTS.length).toBe(13);
     for (const d of DIALECTS) for (const word of d.label.replace(/[()/]/g, ' ').split(/\s+/).filter(Boolean)) expect(dbs, d.label).toContain(word);
+  });
+});
+
+describe('office pages', () => {
+  const pages = groupPages('office');
+  const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
+
+  it('include all five office tools', () => {
+    const slugs = pages.map(([s]) => s);
+    expect(pages.length).toBe(5);
+    for (const s of ['invoice-generator', 'resume-builder', 'csv-viewer', 'excel-to-csv', 'markdown-editor']) expect(slugs).toContain(s);
+  });
+
+  it('say whether anything is uploaded or saved, and that the tool is free', () => {
+    for (const [slug, c] of pages) {
+      expect(c.faq.some((f) => /upload|saved/i.test(f.q)), `${slug}: uploads`).toBe(true);
+      expect(c.faq.some((f) => /free/i.test(f.q)), `${slug}: free`).toBe(true);
+    }
+  });
+
+  it('cover GST, ATS, sizes and HTML the way the tools handle them', () => {
+    expect(answer('invoice-generator', /GST or VAT/)).toMatch(/before tax/);
+    expect(answer('invoice-generator', /CGST/)).toMatch(/^No\./);
+    expect(answer('invoice-generator', /e-invoice/)).toMatch(/^No\./);
+    expect(answer('invoice-generator', /logo/i)).toMatch(/GSTIN/);
+    expect(answer('invoice-generator', /PDF/)).toMatch(/Save as PDF/);
+    expect(answer('resume-builder', /ATS/)).toMatch(/single column/);
+    expect(answer('resume-builder', /photo/i)).toMatch(/^No\./);
+    expect(answer('excel-to-csv', /xls/)).toMatch(/^No\./);
+    expect(answer('csv-viewer', /JSON/)).toMatch(/CSV to JSON/);
+    expect(answer('markdown-editor', /HTML/)).toMatch(/Copy HTML/);
+    expect(toolPages['invoice-generator'].related).toEqual(expect.arrayContaining(['gst-calculator', 'discount-calculator']));
+    expect(toolPages['csv-viewer'].related).toContain('csv-to-json');
+  });
+
+  it('quote the figures in the code', () => {
+    expect(toolPages['invoice-generator'].benefits.join(' ')).toContain(`${CURRENCIES.length} currencies`);
+    const cells = `${MAX_CELLS / 1e6} million`;
+    expect(answer('excel-to-csv', /How big/)).toContain(cells);
+    expect(answer('csv-viewer', /How big/)).toContain(cells);
   });
 });
