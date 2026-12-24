@@ -21,7 +21,7 @@ export const pcmLength = (p: Pcm) => p.channels[0]?.length ?? 0;
 export const pcmDuration = (p: Pcm) => pcmLength(p) / p.sampleRate;
 
 /** Decoded sound is kept in memory; past this it would crash the tab on most devices. */
-const MAX_PCM_BYTES = 1_200_000_000;
+export const MAX_PCM_BYTES = 1_200_000_000;
 
 export async function decodeAudio(m: MediaInfo, job: Job = {}): Promise<Pcm> {
   if (!m.audio) throw new Error(`${m.file.name} has no sound in it.`);

@@ -27,9 +27,12 @@ export function frameTimes(range: Range, fps: number): number[] {
   return Array.from({ length: n }, (_, i) => range.start + i / fps);
 }
 
+/** Widest GIF the Original setting makes. */
+export const GIF_MAX_WIDTH = 800;
+
 /** GIF size for a chosen width, keeping the shape; never wider than the video. */
 export function gifSize(videoW: number, videoH: number, width: number | 'original') {
-  const w = width === 'original' ? Math.min(videoW, 800) : Math.min(width, videoW);
+  const w = width === 'original' ? Math.min(videoW, GIF_MAX_WIDTH) : Math.min(width, videoW);
   const k = w / videoW;
   return { w: Math.max(2, Math.round(w)), h: Math.max(2, Math.round(videoH * k)) };
 }
