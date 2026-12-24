@@ -10,6 +10,8 @@ import { fd, lumpSum, ppf, PPF_MAX, PPF_MIN, rd, sip } from '../calc/invest';
 import { inr } from '../calc/num';
 import { PPF_RATE } from '../ui/calc/Ppf';
 import { RD_RATE } from '../ui/calc/Rd';
+import { GIF_MAX_SECONDS, GIF_MAX_WIDTH } from '../media/gif';
+import { MAX_PCM_BYTES } from '../media/audio';
 
 const exists = (slug: string) => !!toolPages[slug] || slug === PDF_HOME.slug;
 
@@ -41,7 +43,8 @@ describe('content pass', () => {
   for (const group of CONTENT_PASS_DONE) {
     it(`is complete on every ${group} page`, () => {
       const pages = groupPages(group);
-      expect(pages.length).toBeGreaterThan(5);
+      // Video and audio has four tools; its own test below checks all four are there.
+      expect(pages.length).toBeGreaterThan(group === 'media' ? 3 : 5);
       for (const [slug, c] of pages) {
         expect(c, slug).toBeTruthy();
         expect(contentGaps(c, exists), slug).toEqual([]);
@@ -164,5 +167,49 @@ describe('calculator pages', () => {
     expect(answer('rd-calculator', /post office RD rate/i)).toContain(`${RD_RATE}%`);
     expect(answer('ppf-calculator', /deposit in PPF/i)).toContain(rupees(PPF_MIN));
     expect(answer('ppf-calculator', /deposit in PPF/i)).toContain(rupees(PPF_MAX));
+  });
+});
+
+describe('video and audio pages', () => {
+  const pages = groupPages('media');
+  const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
+
+  it('include all four video and audio tools', () => {
+    expect(pages.map(([s]) => s).sort()).toEqual(['compress-video', 'cut-audio', 'trim-video', 'video-to-gif']);
+  });
+
+  it('answer the questions people ask before using a video or audio tool', () => {
+    const asks = (c: PageContent, re: RegExp) => c.faq.some((f) => re.test(f.q));
+    for (const [slug, c] of pages) {
+      expect(asks(c, /uploaded/i), `${slug}: uploads`).toBe(true);
+      expect(asks(c, /free|watermark/i), `${slug}: free`).toBe(true);
+      expect(asks(c, /phone/i), `${slug}: phone`).toBe(true);
+      expect(asks(c, /large|long/i), `${slug}: size`).toBe(true);
+      expect(asks(c, /quality|colours/i), `${slug}: quality`).toBe(true);
+      expect(asks(c, /formats|files can I|videos can I/i), `${slug}: formats`).toBe(true);
+    }
+  });
+
+  it('match the limits and settings in the code', () => {
+    expect(answer('video-to-gif', /How long/)).toContain(`${GIF_MAX_SECONDS} seconds`);
+    expect(toolPages['video-to-gif'].steps.join(' ')).toContain(`${GIF_MAX_SECONDS} seconds`);
+    expect(answer('video-to-gif', /what size/)).toContain(`${GIF_MAX_WIDTH} pixels`);
+    // The tool starts at 480 px and 12 fps.
+    expect(answer('video-to-gif', /smaller/)).toMatch(/480 pixels at 12 frames/);
+    // Decoded sound is 4 bytes a sample; at 44.1 to 48 kHz stereo the cap is just under an hour.
+    for (const rate of [44100, 48000]) {
+      const minutes = MAX_PCM_BYTES / (rate * 2 * 4) / 60;
+      expect(minutes).toBeGreaterThan(45);
+      expect(minutes).toBeLessThan(60);
+    }
+    expect(answer('cut-audio', /How long/)).toMatch(/under an hour/);
+    expect(answer('cut-audio', /quality/)).toMatch(/192 kbps/);
+  });
+
+  it('tell the truth about quality after trimming and compressing', () => {
+    expect(answer('trim-video', /quality/)).toMatch(/Fast mode.*no loss/);
+    expect(answer('trim-video', /Exact and Fast/)).toMatch(/key frame/);
+    expect(answer('compress-video', /quality/)).toMatch(/^Yes/);
+    expect(answer('compress-video', /formats/)).toMatch(/WebM instead/);
   });
 });

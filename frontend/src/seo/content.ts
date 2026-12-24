@@ -19,7 +19,7 @@ export interface PageContent {
 }
 
 /** Tool groups (platform categories) whose pages have had the content pass. */
-export const CONTENT_PASS_DONE = ['pdf', 'image', 'calc'] as const;
+export const CONTENT_PASS_DONE = ['pdf', 'image', 'calc', 'media'] as const;
 
 export const CONTENT_RULES = {
   steps: { min: 3, max: 5 },
