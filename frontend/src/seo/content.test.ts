@@ -29,6 +29,9 @@ import { MAX_FILE as JSON_MAX } from '../ui/dev/Json';
 import { TIMEOUT as REGEX_TIMEOUT } from '../ui/dev/Regex';
 import { CURRENCIES } from '../office/invoice';
 import { MAX_CELLS } from '../office/xlsx';
+import { MAX_MS } from '../everyday/countdown';
+import { DEFAULTS as POMODORO } from '../everyday/pomodoro';
+import { MAX_ENTRIES } from '../everyday/wheel';
 
 const exists = (slug: string) => !!toolPages[slug] || slug === PDF_HOME.slug;
 
@@ -397,5 +400,38 @@ describe('text pages', () => {
     expect(findMatches('cat category scat cat_1 cat.', whole).total).toBe(2);
     expect(answer('find-and-replace', /Whole words/)).toMatch(/skips category and scat/);
     expect(answer('find-and-replace', /case sensitive/)).toMatch(/Match case/);
+  });
+});
+
+describe('everyday pages', () => {
+  const pages = groupPages('everyday');
+  const answer = (slug: string, q: RegExp) => toolPages[slug].faq.find((f) => q.test(f.q))?.a ?? '';
+
+  it('include every everyday tool', () => {
+    const slugs = pages.map(([s]) => s);
+    for (const s of ['qr-code-generator', 'unit-converter', 'pomodoro-timer', 'password-generator', 'countdown-timer', 'stopwatch', 'wheel-spinner', 'world-clock', 'screen-recorder'])
+      expect(slugs).toContain(s);
+  });
+
+  it('say whether anything is sent or saved', () => {
+    for (const [slug, c] of pages) expect(c.faq.some((f) => /saved|sent|stored|uploaded|anywhere|remember|free/i.test(f.q)), slug).toBe(true);
+  });
+
+  it('answer the questions people ask before using these tools', () => {
+    expect(answer('qr-code-generator', /expire/i)).toMatch(/^No/);
+    expect(answer('qr-code-generator', /print/i)).toMatch(/SVG/);
+    expect(answer('password-generator', /safe/i)).toMatch(/not sent to a server/);
+    expect(answer('password-generator', /how long/i)).toMatch(/16/);
+    expect(answer('screen-recorder', /sound/i)).toMatch(/Share tab audio/);
+    expect(answer('screen-recorder', /uploaded/i)).toMatch(/^No/);
+    expect(answer('screen-recorder', /close the tab/i)).toMatch(/lost/);
+  });
+
+  it('match the limits and defaults in the tools', () => {
+    expect(toolPages['pomodoro-timer'].steps.join(' ')).toContain(`${POMODORO.focus} minutes`);
+    expect(toolPages['pomodoro-timer'].steps.join(' ')).toContain(`${POMODORO.short} minute`);
+    expect(toolPages['pomodoro-timer'].steps.join(' ')).toContain(`${POMODORO.long} minute`);
+    expect(answer('countdown-timer', /how long can/i)).toContain(`${Math.floor(MAX_MS / 3600_000)} hours, 59 minutes and 59 seconds`);
+    expect(answer('wheel-spinner', /how many entries/i)).toContain(`Up to ${MAX_ENTRIES}`);
   });
 });
