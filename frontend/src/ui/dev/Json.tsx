@@ -6,6 +6,9 @@ import { describeJson, formatJson, minifyJson, parseJson } from '../../dev/json'
 import type { Indent } from '../../dev/json';
 import { Bar, Check, CopyButton, DownloadButton, Pane, Seg, toast } from './parts';
 
+/** Biggest file the formatter opens. */
+export const MAX_FILE = 50 * 1024 * 1024;
+
 const SAMPLE = '{"name":"editor","tools":["JSON formatter","Base64","Regex tester"],"free":true,"version":2,"owner":{"company":"Vexel Lab","city":"Kochi"}}';
 
 export function JsonFormatter() {
@@ -36,7 +39,7 @@ export function JsonFormatter() {
   const open = async () => {
     const [f] = await pickFile('.json,application/json,text/plain');
     if (!f) return;
-    if (f.size > 50 * 1024 * 1024) return toast('That file is over 50 MB, which is too big to format here.', 'error');
+    if (f.size > MAX_FILE) return toast('That file is over 50 MB, which is too big to format here.', 'error');
     setInput(await f.text());
     track('file');
   };

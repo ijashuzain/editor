@@ -3,7 +3,7 @@ import { compile, run, CHEATS, FLAGS, SAMPLES, segments } from '../../dev/regex'
 import type { RegexRun } from '../../dev/regex';
 import { Check, CopyButton, Pane } from './parts';
 
-const TIMEOUT = 2000;
+export const TIMEOUT = 2000;
 const FLAG_HELP: Record<string, string> = {
   g: 'Global: find every match',
   i: 'Ignore case',

@@ -7,7 +7,7 @@ import type { Delimiter } from '../../dev/csv';
 import { Bar, Check, CopyButton, DownloadButton, Pane, Seg, toast } from './parts';
 
 const SAMPLE = 'name,city,age,member\nAsha Menon,Kochi,31,true\n"Rahul, Jr.",Bengaluru,27,false\nFatima,"Dubai",,true\n';
-const MAX_FILE = 50 * 1024 * 1024;
+export const MAX_FILE = 50 * 1024 * 1024;
 
 export function CsvTool() {
   const [mode, setMode] = useState<'to-json' | 'to-csv'>('to-json');

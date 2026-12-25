@@ -5,7 +5,7 @@ import { track } from '../../analytics';
 import { Base64Error, bytesToBase64, cleanBase64, decodeText, encodeText, extFor, sniff } from '../../dev/base64';
 import { Bar, Check, CopyButton, DownloadButton, Pane, Seg, fmtBytes, toast } from './parts';
 
-const MAX_FILE = 25 * 1024 * 1024;
+export const MAX_FILE = 25 * 1024 * 1024;
 
 export function Base64Tool() {
   const [mode, setMode] = useState<'encode' | 'decode'>('encode');

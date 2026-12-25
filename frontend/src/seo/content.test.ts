@@ -12,6 +12,17 @@ import { PPF_RATE } from '../ui/calc/Ppf';
 import { RD_RATE } from '../ui/calc/Rd';
 import { GIF_MAX_SECONDS, GIF_MAX_WIDTH } from '../media/gif';
 import { MAX_PCM_BYTES } from '../media/audio';
+import { formatJson, parseJson } from '../dev/json';
+import { decodeUrl } from '../dev/url';
+import { decodeJwt } from '../dev/jwt';
+import { inspectUuid, uuidV4, uuidV7 } from '../dev/uuid';
+import { uniqueHeaders } from '../dev/csv';
+import { DIALECTS } from '../dev/sql';
+import { MAX_FILE as BASE64_MAX } from '../ui/dev/Base64';
+import { MAX_FILE as CSV_MAX } from '../ui/dev/Csv';
+import { MAX_FILE as HASH_MAX } from '../ui/dev/Hash';
+import { MAX_FILE as JSON_MAX } from '../ui/dev/Json';
+import { TIMEOUT as REGEX_TIMEOUT } from '../ui/dev/Regex';
 
 const exists = (slug: string) => !!toolPages[slug] || slug === PDF_HOME.slug;
 
@@ -211,5 +222,70 @@ describe('video and audio pages', () => {
     expect(answer('trim-video', /Exact and Fast/)).toMatch(/key frame/);
     expect(answer('compress-video', /quality/)).toMatch(/^Yes/);
     expect(answer('compress-video', /formats/)).toMatch(/WebM instead/);
+  });
+});
+
+describe('developer pages', () => {
+  const pages = groupPages('dev');
+  const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
+  const mb = (bytes: number) => `${bytes / 1024 / 1024} MB`;
+
+  it('include all twelve developer tools', () => {
+    const slugs = pages.map(([s]) => s);
+    expect(pages.length).toBe(12);
+    for (const s of ['json-formatter', 'base64', 'url-encode', 'uuid-generator', 'regex-tester', 'color-converter', 'jwt-decoder', 'hash-generator', 'timestamp-converter', 'cron-expression-builder', 'csv-to-json', 'sql-formatter'])
+      expect(slugs).toContain(s);
+  });
+
+  it('say whether what you paste is sent anywhere, and that the tool is free', () => {
+    for (const [slug, c] of pages) {
+      expect(c.faq.some((f) => /sent|paste/i.test(f.q)), `${slug}: privacy`).toBe(true);
+      expect(c.faq.some((f) => /free/i.test(f.q)), `${slug}: free`).toBe(true);
+    }
+  });
+
+  it('answer the questions developers ask first', () => {
+    expect(answer('base64', /encryption/i)).toMatch(/Anyone can decode it/);
+    expect(answer('jwt-decoder', /signature/i)).toMatch(/^No\./);
+    expect(answer('hash-generator', /Which hash/i)).toMatch(/SHA-256/);
+    expect(answer('timestamp-converter', /seconds or milliseconds/i)).toMatch(/13 in milliseconds/);
+    expect(answer('cron-expression-builder', /five fields/i)).toMatch(/0 is Sunday/);
+  });
+
+  it('tell the truth about what the JSON formatter changes', () => {
+    // Whole numbers past Number.MAX_SAFE_INTEGER are rounded by JSON.parse, so the page must not promise otherwise.
+    const big = '{"id":12345678901234567890}';
+    const parsed = parseJson(big);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(formatJson(parsed.value, 2)).not.toContain('12345678901234567890');
+    expect(answer('json-formatter', /change my data/i)).toContain(Number.MAX_SAFE_INTEGER.toLocaleString('en-US'));
+    expect(parseJson('{"a":1,}').ok).toBe(false);
+    expect(parseJson('{"a":1 // note\n}').ok).toBe(false);
+    expect(answer('json-formatter', /comments/i)).toMatch(/^No\./);
+  });
+
+  it('quote the file limits the tools enforce', () => {
+    expect(answer('json-formatter', /How big/i)).toContain(mb(JSON_MAX));
+    expect(answer('base64', /data URL/i)).toContain(mb(BASE64_MAX));
+    expect(toolPages['hash-generator'].benefits.join(' ')).toContain(mb(HASH_MAX));
+    expect(CSV_MAX).toBe(JSON_MAX);
+    expect(REGEX_TIMEOUT).toBe(2000);
+    expect(answer('regex-tester', /too long/i)).toMatch(/two seconds/);
+  });
+
+  it('describe errors and edge cases the way the code handles them', () => {
+    expect(() => decodeUrl('50% off', 'component')).toThrow(/not followed by two hex digits/);
+    expect(() => decodeUrl('%E9', 'component')).toThrow(/UTF-8/);
+    expect(answer('url-encode', /decoded/i)).toMatch(/two hex digits/);
+    expect(() => decodeJwt('abc.def')).toThrow(/three parts/);
+    expect(decodeJwt('Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.').header).toEqual({ alg: 'none' });
+    expect(inspectUuid(uuidV7())?.time).toBeInstanceOf(Date);
+    expect(inspectUuid(uuidV4())?.time).toBeUndefined();
+    expect(answer('uuid-generator', /when a UUID was made/i)).toMatch(/1, 6 and 7/);
+    expect(uniqueHeaders(['', 'name', 'name'])).toEqual(['column_1', 'name', 'name_2']);
+    expect(answer('csv-to-json', /column names/i)).toMatch(/column_1.*name_2/);
+    const dbs = answer('sql-formatter', /Which databases/i);
+    expect(DIALECTS.length).toBe(13);
+    for (const d of DIALECTS) for (const word of d.label.replace(/[()/]/g, ' ').split(/\s+/).filter(Boolean)) expect(dbs, d.label).toContain(word);
   });
 });
