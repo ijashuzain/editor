@@ -24,6 +24,7 @@ describe('prerendered pages', () => {
               office: () => loadingNote,
               calc: () => loadingNote,
               web: () => loadingNote,
+              design: () => loadingNote,
               feedback: (kind) => <FeedbackShell kind={kind} />,
             })}</>));
       expect(el.innerHTML, `/${r.slug}`).toBe(r.body);

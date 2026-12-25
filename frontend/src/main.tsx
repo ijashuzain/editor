@@ -46,6 +46,8 @@ const OfficeView = lazy(() => import('./ui/office'));
 const CalcView = lazy(() => import('./ui/calc'));
 /** And the web and SEO tools (meta tags, text favicon, slugs, post length). */
 const WebView = lazy(() => import('./ui/web'));
+/** And the design and color tools (palettes, picker, gradients, contrast, font pairs). */
+const DesignView = lazy(() => import('./ui/design'));
 /** And the report / support / request form. */
 const FeedbackView = lazy(() => import('./ui/Feedback').then((m) => ({ default: m.Feedback })));
 
@@ -142,6 +144,11 @@ function App() {
     office: (page) => (
       <Suspense fallback={loadingNote}>
         <OfficeView page={page} />
+      </Suspense>
+    ),
+    design: (page) => (
+      <Suspense fallback={loadingNote}>
+        <DesignView page={page} />
       </Suspense>
     ),
     // The form's page (header, heading, footer) shows at once; the form follows.

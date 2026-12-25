@@ -82,6 +82,11 @@
       "csv-viewer": "CSV viewer",
       "excel-to-csv": "Excel to CSV",
       "markdown-editor": "Markdown editor",
+      "color-palette-generator": "Color palettes",
+      "html-color-picker": "HTML color picker",
+      "css-gradient-generator": "CSS gradient",
+      "contrast-checker": "Contrast checker",
+      "font-pairing": "Font pairs",
       "other": "Something else"
     }
   },
