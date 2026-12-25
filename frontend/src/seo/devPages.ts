@@ -70,6 +70,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Encode text or files to Base64 and decode Base64 back, with full UTF-8 and URL-safe support. Runs in your browser, free and private.',
     h1: 'Base64 encode and decode',
+    howTo: 'How to encode and decode Base64',
     intro: 'Turn text or a file into Base64, or decode Base64 back to text or a file. Works with emoji and every language, and with URL-safe Base64 from JWTs.',
     steps: [
       'Choose Encode or Decode.',
@@ -113,6 +114,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Percent-encode text for URLs and query strings, or decode %20-style URLs back to text. Also splits a link into its parts and parameters. Free.',
     h1: 'URL encode and decode',
+    howTo: 'How to encode or decode a URL',
     intro: 'Make text safe to put in a web address, or turn %-codes back into readable text. Paste a full link to see its parts and query parameters.',
     steps: ['Choose Encode or Decode.', 'Pick One value for a query parameter, or Whole URL to keep / ? & = as they are.', 'Copy the result.'],
     benefits: [
@@ -151,6 +153,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Generate random v4 or time-ordered v7 UUIDs, up to 1,000 at a time, with your choice of case and format. Check any UUID’s version and time.',
     h1: 'UUID generator',
+    howTo: 'How to generate UUIDs',
     intro: 'Make unique ids for databases, tests and code. Pick a version and a format, then copy one id or a whole list.',
     steps: ['Choose version 4 (random) or version 7 (sortable by time).', 'Set how many you need and the format.', 'Copy them or download them as a text file.'],
     benefits: [
@@ -189,6 +192,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Test regular expressions live: see every match highlighted, capture groups, named groups and a replace preview. JavaScript flavour, free.',
     h1: 'Regex tester',
+    howTo: 'How to test a regular expression',
     intro: 'Write a regular expression and see what it matches as you type, with every group listed. Try a replacement before you put it in your code.',
     steps: ['Type your pattern and pick flags such as g (all matches) and i (ignore case).', 'Paste the text to test it on; matches light up as you type.', 'Open Replace to preview the result with $1 or $<name>.'],
     benefits: [
@@ -230,6 +234,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Convert colors between HEX, RGB, HSL, HWB, OKLCH, HSV and CMYK, check text contrast for accessibility, and get lighter and darker shades. Free.',
     h1: 'Color converter',
+    howTo: 'How to convert a color',
     intro: 'Type a color in any format, or pick one, and get every other format ready to copy, with its contrast on white and black and a scale of shades.',
     steps: ['Type or paste a color such as #2383e2, rgb(35 131 226) or a name like teal, or use the picker.', 'Copy the format you need.', 'Check the contrast and pick a lighter or darker shade if you need one.'],
     benefits: [
@@ -268,6 +273,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Decode a JSON Web Token to read its header, payload and claims, and see when it expires. Runs in your browser; the token is never sent anywhere.',
     h1: 'JWT decoder',
+    howTo: 'How to decode a JWT',
     intro: 'Paste a JSON Web Token to see what is inside: the algorithm, the user it belongs to, its scopes and when it expires. Decoding happens on this device.',
     steps: ['Paste the token, with or without the word Bearer.', 'Read the header and payload, and the claims explained in plain words.', 'Check the times to see whether it has expired.'],
     benefits: [
@@ -309,6 +315,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Make MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32 hashes of text or files, with HMAC, and compare a checksum. In your browser, free.',
     h1: 'Hash generator',
+    howTo: 'How to make a hash or check a checksum',
     intro: 'Get every common hash of a text or a file at once, and check a download against the checksum its site publishes. Files are read on your device, never uploaded.',
     steps: ['Type or paste text, or open a file.', 'Copy the hash you need, in hex or Base64.', 'To check a download, paste its published checksum into Compare.'],
     benefits: [
@@ -347,6 +354,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Convert Unix timestamps in seconds, milliseconds, microseconds or nanoseconds to dates in any time zone, and dates back to timestamps. Free.',
     h1: 'Unix timestamp converter',
+    howTo: 'How to convert a Unix timestamp',
     intro: 'Paste an epoch time to see the date it stands for, or type a date to get its timestamp. The unit is detected from the number of digits.',
     steps: ['Type or paste a timestamp, or a date such as 2026-12-15 10:30.', 'Pick a time zone if you need one other than yours.', 'Copy the date, ISO 8601 text or timestamp you need.'],
     benefits: [
@@ -385,6 +393,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Build and check cron schedules: see any cron expression in plain English with its next run times. Presets for common jobs. Free, in your browser.',
     h1: 'Cron expression builder',
+    howTo: 'How to build a cron expression',
     intro: 'Write a cron schedule, or start from a preset, and see in plain words when it runs and the next dates it will fire, before you put it on a server.',
     steps: ['Type a cron expression, pick a preset or edit one field at a time.', 'Read what it means and check the next run times.', 'Copy the expression into your crontab, CI file or scheduler.'],
     benefits: [
@@ -426,6 +435,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Convert CSV to JSON with headers, numbers and quoted fields handled, or turn a JSON array back into CSV for Excel. Free, private, no upload.',
     h1: 'CSV to JSON converter',
+    howTo: 'How to convert CSV to JSON',
     intro: 'Paste a spreadsheet export or open a .csv file to get clean JSON, or go the other way and turn JSON into CSV that opens in Excel and Google Sheets.',
     steps: ['Paste CSV or open a .csv file. The separator is detected.', 'Choose objects or arrays, and whether to read numbers and true/false.', 'Copy the JSON or download it. Use Swap to go back to CSV.'],
     benefits: [
@@ -471,6 +481,7 @@ export const devToolPages: Record<string, ToolPageData> = {
     description:
       'Format SQL queries for MySQL, PostgreSQL, SQL Server, Oracle, SQLite, BigQuery and more, or squeeze them onto one line. Free, in your browser.',
     h1: 'SQL formatter',
+    howTo: 'How to format SQL',
     intro: 'Turn a long one-line query into readable SQL with clear indentation and keyword case, or minify it for code and logs. Your SQL never leaves your browser.',
     steps: ['Paste your query, or open a .sql file.', 'Pick your database and the keyword case you like.', 'Copy the formatted SQL or download it.'],
     benefits: [

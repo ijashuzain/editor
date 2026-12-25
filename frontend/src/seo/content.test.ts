@@ -247,6 +247,11 @@ describe('developer pages', () => {
     }
   });
 
+  it('give every page a how-to heading that reads as a sentence', () => {
+    // Without one the heading is built from the h1, which gives "How to sQL formatter".
+    for (const [slug, c] of pages) expect(c.howTo, slug).toMatch(/^How to [a-z]/);
+  });
+
   it('answer the questions developers ask first', () => {
     expect(answer('base64', /encryption/i)).toMatch(/Anyone can decode it/);
     expect(answer('jwt-decoder', /signature/i)).toMatch(/^No\./);
