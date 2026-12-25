@@ -10,6 +10,10 @@ import { fd, lumpSum, ppf, PPF_MAX, PPF_MIN, rd, sip } from '../calc/invest';
 import { inr } from '../calc/num';
 import { PPF_RATE } from '../ui/calc/Ppf';
 import { RD_RATE } from '../ui/calc/Rd';
+import { countText, READ_WPM, SPEAK_WPM, wordsOf } from '../text/count';
+import { convertCase } from '../text/case';
+import { LOREM_MAX } from '../text/lorem';
+import { buildPattern, findMatches, replaceAll } from '../text/replace';
 import { GIF_MAX_SECONDS, GIF_MAX_WIDTH } from '../media/gif';
 import { MAX_PCM_BYTES } from '../media/audio';
 import { formatJson, parseJson } from '../dev/json';
@@ -56,8 +60,8 @@ describe('content pass', () => {
   for (const group of CONTENT_PASS_DONE) {
     it(`is complete on every ${group} page`, () => {
       const pages = groupPages(group);
-      // Video and audio has four tools and office five; each group's own test below checks its full list.
-      const min: Record<string, number> = { media: 4, office: 5 };
+      // Video and audio has four tools, office and text five; each group's own test below checks its full list.
+      const min: Record<string, number> = { media: 4, office: 5, text: 5 };
       expect(pages.length).toBeGreaterThanOrEqual(min[group] ?? 6);
       for (const [slug, c] of pages) {
         expect(c, slug).toBeTruthy();
@@ -335,5 +339,63 @@ describe('office pages', () => {
     const cells = `${MAX_CELLS / 1e6} million`;
     expect(answer('excel-to-csv', /How big/)).toContain(cells);
     expect(answer('csv-viewer', /How big/)).toContain(cells);
+  });
+});
+
+describe('text pages', () => {
+  const pages = groupPages('text');
+  const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
+
+  it('include all five text tools', () => {
+    expect(pages.map(([s]) => s).sort()).toEqual(['case-converter', 'find-and-replace', 'lorem-ipsum-generator', 'text-compare', 'word-counter']);
+  });
+
+  it('say whether text is sent anywhere, and that the page is free', () => {
+    for (const [slug, c] of pages) {
+      expect(c.faq.some((f) => /sent/i.test(f.q)), `${slug}: sent`).toBe(true);
+      expect(c.faq.some((f) => /free/i.test(f.q)), `${slug}: free`).toBe(true);
+    }
+  });
+
+  it('describe word and character counting the way the counter does it', () => {
+    expect(answer('word-counter', /reading time/i)).toContain(`${READ_WPM} words a minute`);
+    expect(answer('word-counter', /reading time/i)).toContain(`${SPEAK_WPM} words a minute`);
+    expect(answer('word-counter', /How are words counted/)).toMatch(/don’t, e-mail or 2\.5, count as one/);
+    expect(wordsOf('don’t e-mail 2.5')).toHaveLength(3);
+    expect(wordsOf('日本語')).toHaveLength(3);
+    const s = countText('é 😀\tx\ny');
+    expect(s.characters).toBe(7);
+    expect(s.charactersNoSpaces).toBe(4);
+    expect(answer('word-counter', /X \(Twitter\)/)).toMatch(/Social media character counter/);
+    expect(toolPages['word-counter'].related).toContain('social-media-character-counter');
+  });
+
+  it('show the case examples the converter really gives', () => {
+    const code = answer('case-converter', /camelCase/);
+    for (const id of ['camel', 'snake', 'kebab'] as const) expect(code).toContain(convertCase('the quick brown fox', id));
+    expect(convertCase('theQuickBrownFox', 'snake')).toBe('the_quick_brown_fox');
+    expect(answer('case-converter', /acronyms/i)).toMatch(/NASA/);
+    expect(convertCase('a trip to NASA', 'title')).toBe('A Trip to NASA');
+    expect(convertCase('A TRIP TO NASA', 'title')).toBe('A Trip to Nasa');
+    expect(convertCase('i’m here. so am i', 'sentence')).toBe('I’m here. So am I');
+    expect(convertCase('title: of mice', 'title')).toBe('Title: Of Mice');
+  });
+
+  it('give the lorem ipsum limits the generator uses', () => {
+    const a = answer('lorem-ipsum-generator', /How much/);
+    expect(a).toContain(`${LOREM_MAX.paragraphs.toLocaleString('en-US')} paragraphs`);
+    expect(a).toContain(`${LOREM_MAX.sentences.toLocaleString('en-US')} sentences`);
+    expect(a).toContain(`${LOREM_MAX.words.toLocaleString('en-US')} words`);
+    expect(a).toContain(`${LOREM_MAX.list.toLocaleString('en-US')} list items`);
+  });
+
+  it('describe match case and whole words the way find and replace works', () => {
+    const plain = { matchCase: false, wholeWord: false, regex: false };
+    const anyCase = buildPattern('apple', plain) as RegExp;
+    expect(replaceAll('Apple apple APPLE', anyCase, 'pear', plain).text).toBe('pear pear pear');
+    const whole = buildPattern('cat', { ...plain, wholeWord: true }) as RegExp;
+    expect(findMatches('cat category scat cat_1 cat.', whole).total).toBe(2);
+    expect(answer('find-and-replace', /Whole words/)).toMatch(/skips category and scat/);
+    expect(answer('find-and-replace', /case sensitive/)).toMatch(/Match case/);
   });
 });
