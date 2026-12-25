@@ -62,7 +62,7 @@ export default function GradientTool() {
         <span style={{ background: css }} data-testid="gradient-preview" />
       </div>
 
-      <div className="dz-row">
+      <div className="dz-row dz-center">
         <Seg<GradientType>
           label="Gradient type"
           value={g.type}

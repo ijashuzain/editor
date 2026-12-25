@@ -1,6 +1,7 @@
 /* Design and color tools. Loaded only on their pages, on top of styles.css and dev.css. */
 
 .dz-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.dz-row.dz-center { align-items: center; }
 .dz-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 220px; }
 .dz-scroll { overflow-x: auto; }
 .dz-hint { margin-top: -6px; }
@@ -31,8 +32,8 @@
 .dz-sv:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dz-sv-dot { position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.4); transform: translate(-50%, -50%); pointer-events: none; }
 .dz-pick-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.dz-pick-side .dz-slider { min-width: 0; flex: none; }
-.dz-big { width: 100%; height: 70px; }
+.dz-pick-side .dz-slider, .dz-pick-side .dz-field { min-width: 0; flex: none; }
+.dz-pick-side .clr-swatch.dz-big { width: 100%; height: 70px; }
 .dz-hue { -webkit-appearance: none; appearance: none; height: 14px; border-radius: 7px; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
 .dz-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 1px solid rgba(0, 0, 0, 0.35); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 .dz-hue::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 1px solid rgba(0, 0, 0, 0.35); }
