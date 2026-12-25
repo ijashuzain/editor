@@ -6,7 +6,7 @@ import { ALGOS, digest, hasHmac, hmac, sameHash, toBase64, toHex } from '../../d
 import type { HashAlgo } from '../../dev/hash';
 import { Bar, Check, CopyButton, Pane, Seg, fmtBytes, toast } from './parts';
 
-const MAX_FILE = 500 * 1024 * 1024;
+export const MAX_FILE = 500 * 1024 * 1024;
 
 type Out = 'hex' | 'HEX' | 'base64';
 interface Row {

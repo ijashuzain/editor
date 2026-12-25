@@ -10,7 +10,7 @@ const PRIVATE = {
   q: 'Is what I paste sent anywhere?',
   a: 'No. Everything runs in your browser on this device. Nothing you type, paste or open is uploaded or saved on a server.',
 };
-const FREE = { q: 'Is it free?', a: 'Yes. No signup, no limits and no watermark. It also works offline once the page has loaded.' };
+const FREE = { q: 'Is it free?', a: 'Yes. No signup, no usage limits and no watermark. It also works offline once the page has loaded.' };
 
 export const devToolPages: Record<string, ToolPageData> = {
   'json-formatter': {
@@ -45,11 +45,19 @@ export const devToolPages: Record<string, ToolPageData> = {
         q: 'What is the difference between Format and Minify?',
         a: 'Format puts each value on its own line with indentation, which is easier to read. Minify removes every space and line break, which makes the file smaller for sending or storing.',
       },
-      { q: 'Does it change my data?', a: 'No. Values stay exactly the same. Only spacing changes, and the order of keys if you turn on Sort keys.' },
+      {
+        q: 'Does it change my data?',
+        a: 'Almost never. Only spacing changes, and the order of keys if you turn on Sort keys. Like every JavaScript tool, it rounds whole numbers above 9,007,199,254,740,991, such as some 64-bit ids, writes 1.0 as 1, and keeps only the last of two keys with the same name. Store long ids as strings to be safe.',
+      },
+      {
+        q: 'Does it accept comments or trailing commas?',
+        a: 'No. It checks strict JSON, exactly what JSON.parse in browsers and Node.js accepts, so comments, a comma after the last item and single quotes are shown as errors with their line and column. Remove them before you use the file as JSON.',
+      },
+      { q: 'How big a file can it open?', a: 'Files up to 50 MB. Very large files take a few seconds to format, depending on your device.' },
       PRIVATE,
       FREE,
     ],
-    related: ['base64', 'url-encode', 'regex-tester', 'uuid-generator'],
+    related: ['base64', 'url-encode', 'regex-tester', 'uuid-generator', 'csv-to-json'],
   },
 
   base64: {
@@ -85,7 +93,12 @@ export const devToolPages: Record<string, ToolPageData> = {
         a: 'The same thing with - and _ in place of + and /, usually without the = at the end, so it can go in a web address. JWTs use it. The decoder reads both kinds.',
       },
       { q: 'Why does my decoded text look broken?', a: 'The Base64 probably holds a file, not text. The tool says when that is the case and lets you download the file instead.' },
+      {
+        q: 'How do I turn an image into a data URL?',
+        a: 'Choose Encode, open the image and tick As data: URL. The result starts with data:image/png;base64, or the type of your file, ready for an img tag or a CSS background. Files up to 25 MB can be encoded.',
+      },
       PRIVATE,
+      FREE,
     ],
     related: ['url-encode', 'json-formatter', 'image-to-pdf', 'color-converter'],
   },
@@ -118,7 +131,12 @@ export const devToolPages: Record<string, ToolPageData> = {
         a: 'Use One value for anything going inside a URL, such as a search term or a parameter value; it also encodes / ? & and =. Use Whole URL to clean up a full address while keeping its structure.',
       },
       { q: 'Should a space be %20 or +?', a: 'Both mean a space in a query string, where HTML forms use +. In the path of a URL only %20 works. Turn on + for spaces when you need form-style encoding.' },
+      {
+        q: 'Why can my URL not be decoded?',
+        a: 'Either a % is not followed by two hex digits, such as a lone % in 50% off, or the %-codes do not spell valid UTF-8 text, which happens with links made by old systems that used another encoding. The tool says which of the two it found.',
+      },
       PRIVATE,
+      FREE,
     ],
     related: ['base64', 'json-formatter', 'regex-tester'],
   },
@@ -151,7 +169,12 @@ export const devToolPages: Record<string, ToolPageData> = {
         a: 'They are made with your browser’s secure random number generator. The chance of two version 4 UUIDs ever being the same is so small it can be ignored.',
       },
       { q: 'What is the difference between a UUID and a GUID?', a: 'None in practice. GUID is Microsoft’s name for the same 128-bit id, often written in uppercase and in braces, which you can choose here.' },
+      {
+        q: 'Can I tell when a UUID was made?',
+        a: 'Only for versions 1, 6 and 7, which carry a time. Paste the UUID into the checker and it shows the date and time inside it. Version 4 is random, so it holds no time at all.',
+      },
       PRIVATE,
+      FREE,
     ],
     related: ['json-formatter', 'regex-tester', 'base64'],
   },
@@ -187,7 +210,12 @@ export const devToolPages: Record<string, ToolPageData> = {
         q: 'Why does it say my pattern took too long?',
         a: 'Some patterns, such as (a+)+ on long text, try a huge number of ways to match. The tester stops after two seconds. Make the repeated parts more specific to fix it.',
       },
+      {
+        q: 'How do I use a captured group in the replacement?',
+        a: 'Write $1 for the first group, $2 for the second and so on, or $<name> for a named group. $& puts back the whole match. The preview shows the result as you type.',
+      },
       PRIVATE,
+      FREE,
     ],
     related: ['json-formatter', 'url-encode', 'uuid-generator'],
   },
@@ -225,6 +253,7 @@ export const devToolPages: Record<string, ToolPageData> = {
       },
       { q: 'Can I get a color from an image?', a: 'Yes. Use the Color picker image tool to click any pixel of a photo or screenshot.' },
       PRIVATE,
+      FREE,
     ],
     related: ['color-picker', 'json-formatter', 'base64', 'uuid-generator'],
   },
@@ -261,6 +290,10 @@ export const devToolPages: Record<string, ToolPageData> = {
         a: 'They are times in seconds since 1 January 1970. exp is when the token expires, iat is when it was issued and nbf is the time before which it must not be accepted. The tool shows each as a date.',
       },
       { q: 'Why can I only see the header of some tokens?', a: 'Tokens with five parts are encrypted (JWE). Their payload can only be read with the decryption key.' },
+      {
+        q: 'Why does it say my token is not valid?',
+        a: 'A JWT is three parts of Base64URL joined by dots, and the first part must be JSON. Most often the token was cut short when it was copied, or it is an opaque access token that is not a JWT at all. The words Bearer and Authorization:, quotes and line breaks are removed for you.',
+      },
       FREE,
     ],
     related: ['base64', 'json-formatter', 'timestamp-converter', 'hash-generator'],
@@ -299,6 +332,7 @@ export const devToolPages: Record<string, ToolPageData> = {
       },
       { q: 'Why is my hash different from another tool’s?', a: 'Text here is hashed as UTF-8 exactly as typed. A trailing line break or space, or another text encoding, changes the hash completely.' },
       PRIVATE,
+      FREE,
     ],
     related: ['base64', 'uuid-generator', 'jwt-decoder', 'password-generator'],
   },
@@ -336,6 +370,7 @@ export const devToolPages: Record<string, ToolPageData> = {
       },
       { q: 'What happens in 2038?', a: 'Systems that store seconds in a signed 32-bit number run out on 19 January 2038. This tool uses 64-bit numbers, so it works far beyond that.' },
       PRIVATE,
+      FREE,
     ],
     related: ['cron-expression-builder', 'uuid-generator', 'jwt-decoder', 'json-formatter'],
   },
@@ -376,6 +411,7 @@ export const devToolPages: Record<string, ToolPageData> = {
         a: 'GitHub Actions and Kubernetes CronJobs use standard five-field cron, so yes, and they run in UTC. Quartz and Spring add a seconds field and symbols such as L and #, which this tool does not read.',
       },
       PRIVATE,
+      FREE,
     ],
     related: ['timestamp-converter', 'regex-tester', 'json-formatter'],
   },
@@ -415,7 +451,12 @@ export const devToolPages: Record<string, ToolPageData> = {
         q: 'How do I open the converted CSV in Excel?',
         a: 'Download it and double-click the file. It is saved as UTF-8 with a marker that tells Excel so, which keeps accents and other scripts readable.',
       },
+      {
+        q: 'What happens to empty or repeated column names?',
+        a: 'Every key comes out unique. An empty header becomes column_1, column_2 and so on by its position, and a repeated name gets a number, so two name columns become name and name_2.',
+      },
       PRIVATE,
+      FREE,
     ],
     related: ['json-formatter', 'sql-formatter', 'find-and-replace'],
   },
@@ -442,6 +483,10 @@ export const devToolPages: Record<string, ToolPageData> = {
       {
         q: 'Why does the dialect matter?',
         a: 'Databases differ in their keywords, quotes and operators. Picking yours lets the formatter read things like MySQL backticks, SQL Server square brackets or PostgreSQL dollar-quoted strings correctly.',
+      },
+      {
+        q: 'Which databases does it support?',
+        a: 'Standard SQL, PostgreSQL, MySQL, MariaDB, SQLite, SQL Server (T-SQL), Oracle (PL/SQL), BigQuery, Snowflake, Redshift, Spark SQL, Trino and Presto, and IBM Db2. Pick Standard SQL if yours is not listed.',
       },
       {
         q: 'Does formatting change what my query does?',
