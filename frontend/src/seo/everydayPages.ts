@@ -50,6 +50,10 @@ const pages: Record<string, Page> = {
         a: 'Keep strong contrast (dark code on a light background), leave the white border around it, and make the logo smaller. Very long text makes a dense code that needs to be printed larger.',
       },
       { q: 'Is it free?', a: 'Yes. No signup, no watermark, and no limit on how many codes you make.' },
+      {
+        q: 'How big should I print a QR code?',
+        a: 'At least 2 cm (about 1 inch) wide for scanning up close, and larger the further away people scan from: roughly a tenth of the scanning distance. Use the SVG, or the 2048 px PNG, for print.',
+      },
     ],
     related: ['password-generator', 'unit-converter', 'favicon-generator', 'image-to-pdf'],
   },
@@ -84,6 +88,14 @@ const pages: Record<string, Page> = {
       {
         q: 'Which gallon does it use?',
         a: 'Both. US gallons and UK (imperial) gallons are listed separately, as are US and UK pints and miles per gallon.',
+      },
+      {
+        q: 'How do I convert Celsius to Fahrenheit?',
+        a: 'Choose Temperature and type the number in Celsius. The tool uses °F = °C × 9/5 + 32, so 25 °C is 77 °F. Kelvin is listed too.',
+      },
+      {
+        q: 'Is it free, and does it work on a phone?',
+        a: 'Yes to both. There is no signup and no limit, it works in any modern browser on a phone, tablet or computer, and the numbers you type are not sent anywhere.',
       },
     ],
     related: ['pomodoro-timer', 'qr-code-generator', 'password-generator', 'resize-image'],
@@ -160,6 +172,14 @@ const pages: Record<string, Page> = {
         a: 'Yes. The timer keeps time from the clock, so it stays right in a background tab. Turn on notifications to be told when a session ends while you are in another tab or app.',
       },
       { q: 'Keyboard shortcuts?', a: 'Space starts and pauses, R resets the current session, and N skips to the next one.' },
+      {
+        q: 'Does it remember my settings and sessions?',
+        a: 'Yes. Your settings, the running timer and the number of focus sessions you finish today are kept in this browser on this device, and the count starts again each day. Nothing is sent to a server.',
+      },
+      {
+        q: 'Can I use it on my phone?',
+        a: 'Yes. The time stays right even if you leave the page, but a phone may hold back the bell and notifications while the browser is in the background, so keep the page open on screen when you need the alert.',
+      },
     ],
     related: ['mind-map', 'unit-converter', 'whiteboard', 'password-generator'],
   },
@@ -183,8 +203,8 @@ const pages: Record<string, Page> = {
     ],
     faq: [
       {
-        q: 'Is it safe to make a password on a website?',
-        a: 'Here, yes. The password is created in your browser with crypto.getRandomValues, the same secure source password managers use. It is not sent to a server, not saved and not logged.',
+        q: 'Is my password sent or saved anywhere?',
+        a: 'No. The password is created in your browser with crypto.getRandomValues, the same secure source password managers use. It is not sent to a server, not saved and not logged.',
       },
       { q: 'How long should my password be?', a: 'At least 16 characters with a mix of letters, numbers and symbols. Length matters most: every extra character makes it much harder to guess.' },
       {
@@ -194,6 +214,18 @@ const pages: Record<string, Page> = {
       {
         q: 'What are easy-to-say passwords?',
         a: 'Passwords built from random syllables, like “bako-rimu-tefa7”. They are easier to remember and type, but need to be longer than a fully random password to be as strong.',
+      },
+      {
+        q: 'What do the strength and the time to guess mean?',
+        a: 'Strength is worked out from how many random choices went into the password (its bits of entropy). The time to guess is how long an attacker would need on average at 10 billion guesses a second.',
+      },
+      {
+        q: 'Can I make several passwords at once?',
+        a: 'Yes. Set How many passwords to any number up to 50, then copy one of them or select Copy all. Each one is made separately with fresh random numbers.',
+      },
+      {
+        q: 'Does every password include each kind of character I tick?',
+        a: 'Yes. When you tick lowercase, uppercase, numbers or symbols, each password has at least one of each, placed at random, with the rest picked from all of them.',
       },
     ],
     related: ['qr-code-generator', 'unit-converter', 'pomodoro-timer', 'remove-exif'],
@@ -222,9 +254,10 @@ const pages: Record<string, Page> = {
     faq: [
       { q: 'Will the alarm ring if I switch tabs?', a: 'Yes. The timer keeps time from the clock, so it stays right in a background tab, and the alarm rings when it reaches zero. Turn on notifications to see an alert while you are in another app.' },
       { q: 'Can I count down to a date, like New Year or a launch?', a: 'Yes. Choose Until a date, then pick the date and time. It shows the days, hours, minutes and seconds left, and Copy link gives you a link that opens the same countdown.' },
-      { q: 'Does it keep running if I close the page?', a: 'The timer is saved in this browser, so if you close the tab and open the page again it carries on with the right time left. The alarm can only ring while the page is open.' },
+      { q: 'Is my timer saved if I close the page?', a: 'Yes. The timer is saved in this browser, not on a server, so if you close the tab and open the page again it carries on with the right time left. The alarm can only ring while the page is open.' },
       { q: 'How do I show it on a big screen?', a: 'Select Full screen, or press F. Press Esc to leave full screen.' },
       { q: 'Keyboard shortcuts?', a: 'Space starts and pauses, R resets and F switches full screen.' },
+      { q: 'How long can the timer run?', a: 'Up to 99 hours, 59 minutes and 59 seconds. For anything longer, choose Until a date and count down to the day itself.' },
     ],
     related: ['stopwatch', 'pomodoro-timer', 'world-clock', 'wheel-spinner'],
   },
@@ -250,6 +283,8 @@ const pages: Record<string, Page> = {
       { q: 'What happens if I close the tab?', a: 'The start time is saved in this browser. Open the page again and it shows the right time, still running, with your laps.' },
       { q: 'Can I save my lap times?', a: 'Yes. Copy laps puts them on your clipboard ready to paste into a spreadsheet, and Download CSV saves a file with each lap’s time and the running total.' },
       { q: 'Keyboard shortcuts?', a: 'Space starts and stops, L marks a lap, R resets once it is stopped, and F switches full screen.' },
+      { q: 'Does it work on a phone?', a: 'Yes. Tap Start and Lap on the screen. Because it reads the clock, the time is still right if the screen locks or you switch apps while it runs.' },
+      { q: 'Are my times sent anywhere?', a: 'No. Your times and laps are kept in this browser on this device and are never sent to a server. Reset clears them.' },
     ],
     related: ['countdown-timer', 'pomodoro-timer', 'world-clock', 'unit-converter'],
   },
@@ -277,6 +312,7 @@ const pages: Record<string, Page> = {
       { q: 'Can I use it as a yes or no wheel?', a: 'Yes. Select Yes or no under Quick wheels. There is also a 1 to 10 number wheel.' },
       { q: 'Are my entries saved?', a: 'They are kept in this browser on this device so they are still there next time. They are never sent to a server.' },
       { q: 'Is it free for classrooms and giveaways?', a: 'Yes. There is no signup and no limit on spins or wheels.' },
+      { q: 'How many entries can the wheel hold?', a: 'Up to 200, one per line. Select Shuffle to mix their order on the wheel, or Sort to put them in A to Z order.' },
     ],
     related: ['password-generator', 'countdown-timer', 'qr-code-generator', 'stopwatch'],
   },
@@ -303,6 +339,8 @@ const pages: Record<string, Page> = {
       { q: 'How do I find a good time for a meeting?', a: 'Add the cities, then drag Compare at. The green dots show cities in working hours (9 to 6), amber is early morning or evening, and grey is night.' },
       { q: 'Why does a city show Tomorrow or Yesterday?', a: 'Its calendar date is different from yours at that moment. For example, when it is evening in New York it is already the next morning in Tokyo.' },
       { q: 'Can I use 24-hour time?', a: 'Yes. Switch between 12 hour and 24 hour under the list.' },
+      { q: 'Is my list of cities saved?', a: 'Yes, in this browser on this device, so your cities are there the next time you open the page. The list is never sent to a server.' },
+      { q: 'Where do the times come from?', a: 'From your device’s clock and your browser’s built-in time zone data, not from a server. If your device’s clock is wrong, every city will be off by the same amount.' },
     ],
     related: ['countdown-timer', 'unit-converter', 'stopwatch', 'pomodoro-timer'],
   },
@@ -334,6 +372,7 @@ const pages: Record<string, Page> = {
       { q: 'Why is there no sound in my recording?', a: 'Sound has to be shared in the browser’s sharing window. In Chrome and Edge, tick Share tab audio (or Share system audio for a whole screen on Windows). Firefox and Safari don’t share screen sound, but your microphone still works.' },
       { q: 'Which format does it save?', a: 'MP4 in recent Chrome, Edge and Safari, which plays almost everywhere. Firefox records WebM, which plays in Chrome, Firefox, Edge and VLC.' },
       { q: 'Does it work on a phone?', a: 'No. Phones and tablets don’t let websites record the screen. Use your phone’s built-in screen recorder instead.' },
+      { q: 'What if I close the tab before downloading?', a: 'The recording is lost, because it is only kept in this tab. The page asks you to confirm before you leave while a recording is running or hasn’t been downloaded yet.' },
     ],
     related: ['trim-video', 'video-to-gif', 'compress-video', 'countdown-timer'],
   },
