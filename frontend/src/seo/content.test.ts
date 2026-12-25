@@ -420,7 +420,7 @@ describe('everyday pages', () => {
   it('answer the questions people ask before using these tools', () => {
     expect(answer('qr-code-generator', /expire/i)).toMatch(/^No/);
     expect(answer('qr-code-generator', /print/i)).toMatch(/SVG/);
-    expect(answer('password-generator', /safe/i)).toMatch(/not sent to a server/);
+    expect(answer('password-generator', /sent or saved/i)).toMatch(/not sent to a server/);
     expect(answer('password-generator', /how long/i)).toMatch(/16/);
     expect(answer('screen-recorder', /sound/i)).toMatch(/Share tab audio/);
     expect(answer('screen-recorder', /uploaded/i)).toMatch(/^No/);

@@ -203,8 +203,8 @@ const pages: Record<string, Page> = {
     ],
     faq: [
       {
-        q: 'Is it safe to make a password on a website?',
-        a: 'Here, yes. The password is created in your browser with crypto.getRandomValues, the same secure source password managers use. It is not sent to a server, not saved and not logged.',
+        q: 'Is my password sent or saved anywhere?',
+        a: 'No. The password is created in your browser with crypto.getRandomValues, the same secure source password managers use. It is not sent to a server, not saved and not logged.',
       },
       { q: 'How long should my password be?', a: 'At least 16 characters with a mix of letters, numbers and symbols. Length matters most: every extra character makes it much harder to guess.' },
       {
@@ -254,7 +254,7 @@ const pages: Record<string, Page> = {
     faq: [
       { q: 'Will the alarm ring if I switch tabs?', a: 'Yes. The timer keeps time from the clock, so it stays right in a background tab, and the alarm rings when it reaches zero. Turn on notifications to see an alert while you are in another app.' },
       { q: 'Can I count down to a date, like New Year or a launch?', a: 'Yes. Choose Until a date, then pick the date and time. It shows the days, hours, minutes and seconds left, and Copy link gives you a link that opens the same countdown.' },
-      { q: 'Does it keep running if I close the page?', a: 'The timer is saved in this browser, so if you close the tab and open the page again it carries on with the right time left. The alarm can only ring while the page is open.' },
+      { q: 'Is my timer saved if I close the page?', a: 'Yes. The timer is saved in this browser, not on a server, so if you close the tab and open the page again it carries on with the right time left. The alarm can only ring while the page is open.' },
       { q: 'How do I show it on a big screen?', a: 'Select Full screen, or press F. Press Esc to leave full screen.' },
       { q: 'Keyboard shortcuts?', a: 'Space starts and pauses, R resets and F switches full screen.' },
       { q: 'How long can the timer run?', a: 'Up to 99 hours, 59 minutes and 59 seconds. For anything longer, choose Until a date and count down to the day itself.' },
