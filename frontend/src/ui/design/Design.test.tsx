@@ -1,0 +1,105 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import DesignToolView from './index';
+import { pageList } from '../../seo/pages';
+import { TOOLS } from '../../platform/tools';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+function type(el: HTMLInputElement, value: string) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value);
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/** Renders a page's tool and waits for its lazily loaded code. */
+async function mount(slug: string) {
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  const root = createRoot(el);
+  await act(async () => root.render(<DesignToolView page={pageList.find((p) => p.slug === slug)!} />));
+  for (let i = 0; i < 20 && !el.querySelector('.design'); i++) await act(() => new Promise((r) => setTimeout(r, 20)));
+  return { el, unmount: () => act(() => root.unmount()) };
+}
+
+const button = (el: Element, text: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
+const click = (b: Element) => act(async () => (b as HTMLElement).click());
+
+describe('design and color tools', () => {
+  it('have five pages, each on the home page and opening its tool', async () => {
+    const design = pageList.filter((p) => p.kind === 'design');
+    expect(design.map((p) => p.slug).sort()).toEqual(['color-palette-generator', 'contrast-checker', 'css-gradient-generator', 'font-pairing', 'html-color-picker']);
+    const listed = TOOLS.filter((t) => t.category === 'design').map((t) => t.href!.slice(1));
+    expect(listed.sort()).toEqual(design.map((p) => p.slug).sort());
+    for (const p of design) {
+      expect(p.group).toBe('design');
+      const { el, unmount } = await mount(p.slug);
+      expect(el.querySelector('.design'), p.slug).toBeTruthy();
+      unmount();
+    }
+  });
+
+  it('palette generator follows the base color and keeps locked colors', async () => {
+    const { el, unmount } = await mount('color-palette-generator');
+    const hexes = () => [...el.querySelectorAll('.dz-hex')].map((b) => b.textContent);
+    expect(hexes()).toHaveLength(5);
+    expect(hexes()).toContain('#2383e2');
+    await click(el.querySelector('.dz-lock')!);
+    const first = hexes()[0];
+    await act(async () => type(el.querySelector<HTMLInputElement>('.dz-field input.dev-field')!, '#e03e3e'));
+    expect(hexes()[0]).toBe(first);
+    expect(hexes()).toContain('#e03e3e');
+    await click(button(el, 'CSS variables'));
+    expect(el.querySelector('textarea')!.value).toMatch(/^:root \{\n {2}--color-1: /);
+    unmount();
+  });
+
+  it('color picker shows the codes of a typed color', async () => {
+    const { el, unmount } = await mount('html-color-picker');
+    await act(async () => type(el.querySelector<HTMLInputElement>('.dz-field input.dev-field')!, 'rgb(255 0 0)'));
+    const codes = [...el.querySelectorAll('.clr-formats code')].map((c) => c.textContent);
+    expect(codes).toContain('#ff0000');
+    expect(codes).toContain('hsl(0 100% 50%)');
+    expect(codes.some((c) => c?.startsWith('oklch('))).toBe(true);
+    expect(el.querySelectorAll('.clr-shade')).toHaveLength(18);
+    unmount();
+  });
+
+  it('gradient generator writes CSS and changes type', async () => {
+    const { el, unmount } = await mount('css-gradient-generator');
+    const css = () => el.querySelector('textarea')!.value;
+    expect(css()).toContain('linear-gradient(90deg, #2383e2 0%, #9b51e0 100%)');
+    await click(button(el, 'Conic'));
+    expect(css()).toContain('conic-gradient(from 90deg at 50% 50%');
+    expect(el.querySelectorAll('.dz-handle')).toHaveLength(2);
+    await act(async () => el.querySelector('.dz-handle')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+    expect(css()).toContain('#2383e2 1%');
+    unmount();
+  });
+
+  it('contrast checker scores a pair and offers a passing fix', async () => {
+    const { el, unmount } = await mount('contrast-checker');
+    expect(el.querySelector('.dz-ratio output')!.textContent).toBe('4.47:1');
+    expect(el.querySelector('.dz-levels li')!.textContent).toContain('Fail');
+    await click(button(el, 'Use this text color'));
+    const ratio = parseFloat(el.querySelector('.dz-ratio output')!.textContent!);
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+    expect(ratio).toBeLessThan(5);
+    unmount();
+  });
+
+  it('font pair finder previews pairs and gives the code to paste', async () => {
+    const { el, unmount } = await mount('font-pairing');
+    expect(el.querySelectorAll('.dz-pair-card').length).toBe(24);
+    await click(button(el, 'Tech'));
+    const cards = el.querySelectorAll('.dz-pair-card');
+    expect(cards.length).toBe(4);
+    await click(cards[0]);
+    const code = el.querySelector('textarea')!.value;
+    expect(code).toContain('Space+Grotesk');
+    expect(code).toContain("font-family: 'IBM Plex Sans', sans-serif;");
+    expect(document.head.querySelector('link[data-font-pair="space-grotesk-ibm-plex-sans"]')).toBeTruthy();
+    unmount();
+  });
+});

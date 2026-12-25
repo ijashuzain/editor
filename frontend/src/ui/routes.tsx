@@ -39,6 +39,8 @@ export interface LazyViews {
   calc: (page: ToolPageData) => ReactNode;
   /** Meta tags, text favicon, slugs, post length. */
   web: (page: ToolPageData) => ReactNode;
+  /** Palettes, color picker, gradients, contrast, font pairs. */
+  design: (page: ToolPageData) => ReactNode;
   /** Report a problem, get help, request a feature, other feedback. */
   feedback: (kind: FeedbackKind) => ReactNode;
 }
@@ -67,6 +69,7 @@ export function routeElement(slug: string, views: LazyViews): ReactNode {
   if (page?.kind === 'office') return <ToolShell page={page}>{views.office(page)}</ToolShell>;
   if (page?.kind === 'calc') return <ToolShell page={page}>{views.calc(page)}</ToolShell>;
   if (page?.kind === 'web') return <ToolShell page={page}>{views.web(page)}</ToolShell>;
+  if (page?.kind === 'design') return <ToolShell page={page}>{views.design(page)}</ToolShell>;
   if (page) return <EditorTool page={page} />;
   if (slug === PDF_HOME.slug) return <PdfHome />;
   if (slug) return <NotFound />;

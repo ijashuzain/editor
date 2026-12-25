@@ -26,13 +26,15 @@ import { webToolPages } from './webPages';
 import type { WebToolId } from './webPages';
 import { officeToolPages } from './officePages';
 import type { OfficeToolId } from './officePages';
+import { designToolPages } from './designPages';
+import type { DesignToolId } from './designPages';
 
 export type StartTool = 'edit-text' | 'text' | 'signature' | 'image' | 'ink';
 
 export interface ToolPageData {
   slug: string;
   /** What the page hosts: the editor (opened in a given tool), or one of the file tools. */
-  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard' | 'pdftool' | 'text' | 'dev' | 'media' | 'everyday' | 'calc' | 'web' | 'office';
+  kind: 'editor' | 'merge' | 'compress' | 'image' | 'whiteboard' | 'pdftool' | 'text' | 'dev' | 'media' | 'everyday' | 'calc' | 'web' | 'office' | 'design';
   tool?: StartTool;
   /** For image pages: which image tool the page opens. */
   image?: ImageToolId;
@@ -54,10 +56,12 @@ export interface ToolPageData {
   web?: WebToolId;
   /** For the office tool pages: which tool the page opens. */
   office?: OfficeToolId;
+  /** For the design and color tool pages: which tool the page opens. */
+  design?: DesignToolId;
   /** For the converter pages: the format chosen when the page opens. */
   convertTo?: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'ico';
   /** Which family the page belongs to, for its "More … tools" links. Defaults to pdf. */
-  group?: 'pdf' | 'image' | 'draw' | 'text' | 'dev' | 'media' | 'everyday' | 'calc' | 'web' | 'office';
+  group?: 'pdf' | 'image' | 'draw' | 'text' | 'dev' | 'media' | 'everyday' | 'calc' | 'web' | 'office' | 'design';
   /** Short name for links and navigation. */
   name: string;
   title: string;
@@ -392,5 +396,6 @@ Object.assign(toolPages, imageToolPages, drawToolPages, pdfToolPages, textToolPa
 Object.assign(toolPages, calcToolPages);
 Object.assign(toolPages, webToolPages);
 Object.assign(toolPages, officeToolPages);
+Object.assign(toolPages, designToolPages);
 
 export const pageList = Object.values(toolPages);

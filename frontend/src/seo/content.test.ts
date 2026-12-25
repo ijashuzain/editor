@@ -63,8 +63,8 @@ describe('content pass', () => {
   for (const group of CONTENT_PASS_DONE) {
     it(`is complete on every ${group} page`, () => {
       const pages = groupPages(group);
-      // Video and audio has four tools, office and text five; each group's own test below checks its full list.
-      const min: Record<string, number> = { media: 4, office: 5, text: 5 };
+      // Video and audio has four tools, office, text and design five; each group's own test below checks its full list.
+      const min: Record<string, number> = { media: 4, office: 5, text: 5, design: 5 };
       expect(pages.length).toBeGreaterThanOrEqual(min[group] ?? 6);
       for (const [slug, c] of pages) {
         expect(c, slug).toBeTruthy();
@@ -433,5 +433,27 @@ describe('everyday pages', () => {
     expect(toolPages['pomodoro-timer'].steps.join(' ')).toContain(`${POMODORO.long} minute`);
     expect(answer('countdown-timer', /how long can/i)).toContain(`${Math.floor(MAX_MS / 3600_000)} hours, 59 minutes and 59 seconds`);
     expect(answer('wheel-spinner', /how many entries/i)).toContain(`Up to ${MAX_ENTRIES}`);
+  });
+});
+
+describe('design and color pages', () => {
+  const pages = groupPages('design');
+  const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
+
+  it('include all five design tools', () => {
+    expect(pages.map(([s]) => s).sort()).toEqual(['color-palette-generator', 'contrast-checker', 'css-gradient-generator', 'font-pairing', 'html-color-picker']);
+  });
+
+  it('say whether anything is sent, or that the page is free', () => {
+    for (const [slug, c] of pages) expect(c.faq.some((f) => /sent|saved|free/i.test(f.q)), slug).toBe(true);
+  });
+
+  it('match the rules and the tools', () => {
+    expect(answer('contrast-checker', /ratio do I need/)).toMatch(/4\.5:1.*3:1.*7:1/);
+    expect(answer('contrast-checker', /worked out/)).toMatch(/rounded down/);
+    expect(answer('font-pairing', /commercial/)).toMatch(/SIL Open Font License/);
+    expect(answer('font-pairing', /come from/)).toMatch(/Google Fonts/);
+    expect(toolPages['font-pairing'].benefits[0]).toMatch(/^24 /);
+    expect(answer('html-color-picker', /from my screen/)).toMatch(/Chrome, Edge and Opera/);
   });
 });

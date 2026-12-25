@@ -35,6 +35,7 @@ const CATEGORY: Record<NonNullable<ToolPageData['group']>, string> = {
   calc: 'FinanceApplication',
   web: 'DeveloperApplication',
   office: 'BusinessApplication',
+  design: 'DesignApplication',
 };
 
 function webApp(name: string, url: string, description: string, image: string, category: string): object {
@@ -218,12 +219,14 @@ export function footerHtml(): string {
   const office = pageList.filter((p) => p.group === 'office').map(link).join('');
   const calc = pageList.filter((p) => p.group === 'calc').map(link).join('');
   const web = pageList.filter((p) => p.group === 'web').map(link).join('');
+  const design = pageList.filter((p) => p.group === 'design').map(link).join('');
   return `<footer class="seo-footer-wrap"><nav class="seo-footer" aria-label="PDF tools">${pdf}</nav>${
     image ? `<nav class="seo-footer" aria-label="Image tools">${image}</nav>` : ''
   }${media ? `<nav class="seo-footer" aria-label="Video and audio tools">${media}</nav>` : ''}${draw ? `<nav class="seo-footer" aria-label="Drawing tools">${draw}</nav>` : ''}${
     text ? `<nav class="seo-footer" aria-label="Text tools">${text}</nav>` : ''
   }${office ? `<nav class="seo-footer" aria-label="Office tools">${office}</nav>` : ''}${dev ? `<nav class="seo-footer" aria-label="Developer tools">${dev}</nav>` : ''
   }${web ? `<nav class="seo-footer" aria-label="Web and SEO tools">${web}</nav>` : ''
+  }${design ? `<nav class="seo-footer" aria-label="Design and color tools">${design}</nav>` : ''
   }${
     everyday ? `<nav class="seo-footer" aria-label="Everyday tools">${everyday}</nav>` : ''
   }${calc ? `<nav class="seo-footer" aria-label="Calculators">${calc}</nav>` : ''}<nav class="seo-footer legal" aria-label="Help and legal"><a href="/support">Help</a><a href="/report">Report a problem</a><a href="/request">Request a feature</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>© ${new Date().getFullYear()} Vexel Lab</span></nav></footer>`;

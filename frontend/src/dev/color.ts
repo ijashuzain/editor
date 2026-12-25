@@ -248,6 +248,18 @@ export function grade(ratio: number): string {
   return 'Fail';
 }
 
+/** A color from HSL: hue in degrees, saturation and lightness 0–1. */
+export function fromHsl(h: number, s: number, l: number, a = 1): Rgba {
+  const [r, g, b] = hslToRgb(h, clamp(s, 0, 1), clamp(l, 0, 1)).map((v) => clamp(Math.round(v), 0, 255));
+  return { r, g, b, a };
+}
+
+/** A color from HSV: hue in degrees, saturation and value 0–1. */
+export function fromHsv(h: number, s: number, v: number, a = 1): Rgba {
+  const [r, g, b] = hsvToRgb(h, clamp(s, 0, 1), clamp(v, 0, 1)).map((x) => clamp(Math.round(x), 0, 255));
+  return { r, g, b, a };
+}
+
 /** Lighter and darker steps of the same hue, for building a palette. */
 export function scale(c: Rgba, steps = 9): Rgba[] {
   const { h, s } = toHsl(c);
