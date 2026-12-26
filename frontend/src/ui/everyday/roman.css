@@ -6,6 +6,7 @@
 .rn-part { display: inline-flex; flex-direction: column; align-items: center; min-width: 40px; padding: 6px 8px; border-radius: 6px; background: var(--hover); }
 .rn-part b { font-size: 15px; font-weight: 600; }
 .rn-part small { font-size: 11.5px; color: var(--muted); }
-.rn-chart th, .rn-chart td { text-align: center; width: auto; }
-.rn-chart tbody th { color: var(--text); font-weight: 600; width: auto; }
+.dev-table.rn-chart { table-layout: fixed; }
+.dev-table.rn-chart th, .dev-table.rn-chart td { text-align: center; width: auto; word-break: normal; white-space: nowrap; padding: 5px 2px; }
+.dev-table.rn-chart tbody th { color: var(--text); font-weight: 600; width: auto; }
 .rn-note { font-size: 13px; margin: 0; }
