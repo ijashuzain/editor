@@ -1,0 +1,11 @@
+/* Roman numeral converter. Shares the developer tools' fields and cards. */
+
+.rn-input { font-size: 17px; padding: 10px 12px; text-transform: none; }
+.rn-answer { font-size: 22px; letter-spacing: 0.02em; }
+.rn-sum { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.rn-part { display: inline-flex; flex-direction: column; align-items: center; min-width: 40px; padding: 6px 8px; border-radius: 6px; background: var(--hover); }
+.rn-part b { font-size: 15px; font-weight: 600; }
+.rn-part small { font-size: 11.5px; color: var(--muted); }
+.rn-chart th, .rn-chart td { text-align: center; width: auto; }
+.rn-chart tbody th { color: var(--text); font-weight: 600; width: auto; }
+.rn-note { font-size: 13px; margin: 0; }

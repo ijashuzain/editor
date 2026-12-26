@@ -66,6 +66,7 @@ import { ChartLine, Layers, PiggyBank, Repeat, Vault } from 'lucide-react';
 import { Code, LetterText, MessageSquareText } from 'lucide-react';
 import { Earth, Hourglass, LoaderPinwheel, ScreenShare, Watch } from 'lucide-react';
 import { Blend, CaseSensitive, Contrast, Paintbrush, SwatchBook } from 'lucide-react';
+import { FileCode, FileDigit, ScrollText, Sigma } from 'lucide-react';
 
 export interface Category {
   id: string;
@@ -159,6 +160,9 @@ export const TOOLS: PlatformTool[] = [
   { id: 'cron-expression-builder', category: 'dev', name: 'Cron builder', description: 'Explain cron schedules and see next runs.', icon: CalendarClock, href: '/cron-expression-builder' },
   { id: 'csv-to-json', category: 'dev', name: 'CSV to JSON', description: 'Convert CSV to JSON and back.', icon: Sheet, href: '/csv-to-json' },
   { id: 'sql-formatter', category: 'dev', name: 'SQL formatter', description: 'Format or minify SQL for any database.', icon: Database, href: '/sql-formatter' },
+  { id: 'yaml-to-json', category: 'dev', name: 'YAML to JSON', description: 'Convert YAML to JSON and back, with error lines.', icon: FileCode, href: '/yaml-to-json' },
+  { id: 'number-base-converter', category: 'dev', name: 'Number base', description: 'Binary, octal, decimal, hex and any base to 36.', icon: Sigma, href: '/number-base-converter' },
+  { id: 'text-to-binary', category: 'dev', name: 'Text to binary', description: 'Text to binary, hex or octal bytes and back.', icon: FileDigit, href: '/text-to-binary' },
   { id: 'mind-map', category: 'draw', name: 'Mind map', description: 'Map out ideas from one central topic, with the keyboard.', icon: Network, href: '/mind-map' },
   { id: 'qr-code-generator', category: 'everyday', name: 'QR code', description: 'QR codes for links, Wi-Fi and contacts, with your logo.', icon: QrCode, href: '/qr-code-generator' },
   { id: 'unit-converter', category: 'everyday', name: 'Unit converter', description: 'Length, weight, temperature, data and more.', icon: ArrowLeftRight, href: '/unit-converter' },
@@ -188,6 +192,7 @@ export const TOOLS: PlatformTool[] = [
   { id: 'stopwatch', category: 'everyday', name: 'Stopwatch', description: 'Time anything to the hundredth, with laps.', icon: Watch, href: '/stopwatch' },
   { id: 'wheel-spinner', category: 'everyday', name: 'Wheel spinner', description: 'Spin a wheel to pick a name or a winner at random.', icon: LoaderPinwheel, href: '/wheel-spinner' },
   { id: 'world-clock', category: 'everyday', name: 'World clock', description: 'The time in cities around the world, side by side.', icon: Earth, href: '/world-clock' },
+  { id: 'roman-numeral-converter', category: 'everyday', name: 'Roman numerals', description: 'Numbers to Roman numerals and back.', icon: ScrollText, href: '/roman-numeral-converter' },
   { id: 'screen-recorder', category: 'everyday', name: 'Screen recorder', description: 'Record your screen, a window or a tab, with sound.', icon: ScreenShare, href: '/screen-recorder' },
 ];
 

@@ -151,3 +151,14 @@ textarea.dev-text { white-space: pre; }
 @media (max-width: 560px) {
   .cron-fields { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* number base */
+.nb-rows { gap: 12px; }
+.nb-row { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 10px; }
+.nb-label { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+.nb-label .muted { font-size: 12px; }
+.nb-label .dev-select { align-self: flex-start; }
+@media (max-width: 560px) {
+  .nb-row { grid-template-columns: 1fr auto; }
+  .nb-label { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
+}

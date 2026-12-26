@@ -19,13 +19,15 @@ async function mount(slug: string) {
   document.body.appendChild(el);
   const root = createRoot(el);
   await act(async () => root.render(<DevToolView page={pageList.find((p) => p.slug === slug)!} />));
+  // Some tools (the YAML converter) load their code on first use.
+  for (let i = 0; i < 40 && !el.querySelector('.dev'); i++) await act(() => new Promise((r) => setTimeout(r, 25)));
   return { el, unmount: () => act(() => root.unmount()) };
 }
 
 describe('developer tools', () => {
   it('every page opens its tool', async () => {
     const dev = pageList.filter((p) => p.kind === 'dev');
-    expect(dev.length).toBe(12);
+    expect(dev.length).toBe(15);
     for (const p of dev) {
       const { el, unmount } = await mount(p.slug);
       expect(el.querySelector('.dev'), p.slug).toBeTruthy();
