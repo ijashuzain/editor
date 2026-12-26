@@ -1,12 +1,12 @@
 // Landing pages for the everyday tools: QR code maker, unit converter, mind map,
 // pomodoro timer, password generator, countdown timer, stopwatch, wheel spinner,
-// world clock and screen recorder. Same rules as pages.ts: titles under ~60
+// world clock, screen recorder and Roman numerals. Same rules as pages.ts: titles under ~60
 // characters, descriptions under ~155, and answers that match what the tools do.
 // Everything runs in the browser.
 
 import type { ToolPageData } from './pages';
 
-export type EverydayToolId = 'qr' | 'units' | 'mindmap' | 'pomodoro' | 'password' | 'countdown' | 'stopwatch' | 'wheel' | 'worldclock' | 'recorder';
+export type EverydayToolId = 'qr' | 'units' | 'mindmap' | 'pomodoro' | 'password' | 'countdown' | 'stopwatch' | 'wheel' | 'worldclock' | 'recorder' | 'roman';
 
 type Page = Omit<ToolPageData, 'slug' | 'kind'> & { everyday: EverydayToolId };
 
@@ -343,6 +343,53 @@ const pages: Record<string, Page> = {
       { q: 'Where do the times come from?', a: 'From your device’s clock and your browser’s built-in time zone data, not from a server. If your device’s clock is wrong, every city will be off by the same amount.' },
     ],
     related: ['countdown-timer', 'unit-converter', 'stopwatch', 'pomodoro-timer'],
+  },
+
+  'roman-numeral-converter': {
+    everyday: 'roman',
+    group: 'everyday',
+    name: 'Roman numeral converter',
+    title: 'Roman Numeral Converter — Numbers to Roman and Back | editor',
+    description:
+      'Convert numbers to Roman numerals and Roman numerals to numbers, from 1 to 3,999. Shows how each numeral adds up and explains numerals that are written wrong.',
+    h1: 'Roman numeral converter',
+    howTo: 'How to convert Roman numerals',
+    intro: 'Type a number to get its Roman numeral, or type a numeral like MMXXVI to get the number. One box works both ways and shows how the numeral adds up.',
+    steps: [
+      'Type a number such as 2026, or a Roman numeral such as MMXXVI.',
+      'Read the answer below the box, and how each symbol adds up.',
+      'Select Copy to use it in a date, a list or a tattoo design.',
+    ],
+    benefits: [
+      'One box for both ways, it knows which you typed',
+      'Shows each part of the numeral and its value',
+      'Explains a numeral that is not written the standard way, and gives the right one',
+      'Small letters work too, so mmxxvi is fine',
+    ],
+    faq: [
+      {
+        q: 'What is 2026 in Roman numerals?',
+        a: '2026 is MMXXVI: MM is 2,000, XX is 20 and VI is 6.',
+      },
+      {
+        q: 'Why is 4 written IV and not IIII?',
+        a: 'A symbol is not repeated more than three times in a row. Instead a smaller symbol goes before a bigger one and is taken away, so 4 is IV (5 − 1) and 9 is IX. Only IV, IX, XL, XC, CD and CM are used this way. Some clock faces show IIII, but IV is the standard form.',
+      },
+      {
+        q: 'What is the biggest Roman numeral it converts?',
+        a: '3,999, written MMMCMXCIX. Bigger numbers used a line over a symbol to multiply it by 1,000, which cannot be typed as plain letters, so this converter stops at 3,999.',
+      },
+      {
+        q: 'Is there a Roman numeral for zero?',
+        a: 'No. The Romans had no symbol for zero, so the converter starts at 1 and does not take negative numbers or decimals.',
+      },
+      {
+        q: 'It says my numeral is not standard. What is wrong?',
+        a: 'It may repeat a symbol four times, repeat V, L or D, or use a subtraction that is not allowed, like IC for 99. The message says which, and gives the standard form when the meaning is clear, so IC is XCIX.',
+      },
+      { q: 'Is anything I type sent anywhere?', a: 'No. The conversion runs in your browser, and nothing you type is sent or saved. It is free, with no signup.' },
+    ],
+    related: ['number-base-converter', 'unit-converter', 'date-difference-calculator', 'age-calculator'],
   },
 
   'screen-recorder': {

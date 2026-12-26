@@ -16,6 +16,7 @@ const Stopwatch = lazy(() => import('./Stopwatch'));
 const Wheel = lazy(() => import('./Wheel'));
 const WorldClock = lazy(() => import('./WorldClock'));
 const ScreenRecorder = lazy(() => import('./ScreenRecorder'));
+const RomanTool = lazy(() => import('./Roman'));
 
 function pick(page: ToolPageData) {
   switch (page.everyday) {
@@ -39,6 +40,8 @@ function pick(page: ToolPageData) {
       return <WorldClock />;
     case 'recorder':
       return <ScreenRecorder />;
+    case 'roman':
+      return <RomanTool />;
     default:
       return null;
   }

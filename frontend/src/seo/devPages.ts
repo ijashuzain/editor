@@ -4,7 +4,7 @@
 
 import type { ToolPageData } from './pages';
 
-export type DevToolId = 'json' | 'base64' | 'url' | 'uuid' | 'regex' | 'color' | 'jwt' | 'hash' | 'timestamp' | 'cron' | 'csv' | 'sql';
+export type DevToolId = 'json' | 'base64' | 'url' | 'uuid' | 'regex' | 'color' | 'jwt' | 'hash' | 'timestamp' | 'cron' | 'csv' | 'sql' | 'yaml' | 'base' | 'bytes';
 
 const PRIVATE = {
   q: 'Is what I paste sent anywhere?',
@@ -57,7 +57,7 @@ export const devToolPages: Record<string, ToolPageData> = {
       PRIVATE,
       FREE,
     ],
-    related: ['base64', 'url-encode', 'regex-tester', 'uuid-generator', 'csv-to-json'],
+    related: ['base64', 'url-encode', 'regex-tester', 'uuid-generator', 'csv-to-json', 'yaml-to-json'],
   },
 
   base64: {
@@ -468,7 +468,7 @@ export const devToolPages: Record<string, ToolPageData> = {
       PRIVATE,
       FREE,
     ],
-    related: ['json-formatter', 'sql-formatter', 'find-and-replace'],
+    related: ['json-formatter', 'sql-formatter', 'find-and-replace', 'yaml-to-json'],
   },
 
   'sql-formatter': {
@@ -511,5 +511,158 @@ export const devToolPages: Record<string, ToolPageData> = {
       FREE,
     ],
     related: ['json-formatter', 'csv-to-json', 'regex-tester'],
+  },
+
+  'yaml-to-json': {
+    slug: 'yaml-to-json',
+    kind: 'dev',
+    dev: 'yaml',
+    group: 'dev',
+    name: 'YAML to JSON',
+    title: 'YAML to JSON Converter — And JSON to YAML, Free | editor',
+    description:
+      'Convert YAML to JSON or JSON to YAML in your browser. Shows the line and column of any error, fills in anchors and merge keys, and copies or downloads it.',
+    h1: 'YAML to JSON converter',
+    howTo: 'How to convert YAML to JSON',
+    intro: 'Paste YAML from a config file, a Kubernetes manifest or a CI pipeline and get clean JSON, or go the other way. Errors point to the exact line.',
+    steps: [
+      'Choose YAML to JSON or JSON to YAML.',
+      'Paste your YAML or JSON in the left box, or select Try a sample.',
+      'Pick 2 or 4 spaces for the indent.',
+      'Copy or download the result, or select Swap to turn it back.',
+    ],
+    benefits: [
+      'Both ways: YAML to JSON and JSON to YAML',
+      'Line and column for every error, with Go to error',
+      'Anchors, aliases and << merge keys are filled in',
+      'Several YAML documents become one JSON array',
+    ],
+    faq: [
+      {
+        q: 'Why did my comments disappear?',
+        a: 'JSON has no comments, so YAML comments are left out of the JSON. Going from JSON to YAML there are no comments to keep.',
+      },
+      {
+        q: 'Are dates and words like yes changed?',
+        a: 'No. YAML is read with the YAML 1.2 core rules, so 2024-01-01 and yes stay as text. When writing YAML, text that another reader could take for a date, number or true/false is put in quotes.',
+      },
+      {
+        q: 'What happens to anchors and merge keys?',
+        a: 'They are filled in. An alias like *defaults is replaced by a copy of what it points to, and <<: *defaults copies those keys into the object, so the JSON shows every value in full.',
+      },
+      {
+        q: 'What if my file has several documents?',
+        a: 'Documents split by --- become one JSON array, with one item for each document in order. The status line says how many there were.',
+      },
+      {
+        q: 'Are very large numbers kept exactly?',
+        a: `Not always. Whole numbers above ${Number.MAX_SAFE_INTEGER.toLocaleString('en-US')} are rounded, as in JavaScript. Put long IDs in quotes in your YAML to keep every digit.`,
+      },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['json-formatter', 'csv-to-json', 'number-base-converter', 'text-to-binary'],
+  },
+
+  'number-base-converter': {
+    slug: 'number-base-converter',
+    kind: 'dev',
+    dev: 'base',
+    group: 'dev',
+    name: 'Number base converter',
+    title: 'Number Base Converter — Binary, Hex, Octal, Decimal | editor',
+    description:
+      'Convert numbers between binary, octal, decimal, hexadecimal and any base from 2 to 36 as you type. Works with very large numbers and negative numbers. Free.',
+    h1: 'Number base converter',
+    howTo: 'How to convert a number to another base',
+    intro: 'Type a number in any row, binary, octal, decimal, hex or a base you choose, and every other row updates as you type. Big numbers keep every digit.',
+    steps: [
+      'Type your number in the row for the base it is written in, for example 255 in Decimal or ff in Hexadecimal.',
+      'Read the same number in every other base, or pick any base from 2 to 36 in the Custom row.',
+      'Turn on Group digits to make long numbers easier to read.',
+      'Select Copy next to the value you need.',
+    ],
+    benefits: [
+      'Binary, octal, decimal and hex side by side, plus any base from 2 to 36',
+      'Updates as you type in any row',
+      'Exact for numbers of any length, with no rounding',
+      'Accepts 0x, 0b and 0o prefixes, minus signs and digit spacing',
+    ],
+    faq: [
+      {
+        q: 'How do I convert decimal to binary?',
+        a: 'Type the number in the Decimal row and read the Binary row. For example, 10 is 1010 in binary, because it is 8 + 2.',
+      },
+      {
+        q: 'How do I convert hex to decimal?',
+        a: 'Type the hex value in the Hexadecimal row, with or without 0x, and read the Decimal row. Each hex digit is worth 16 times the one to its right, so ff is 15 × 16 + 15 = 255.',
+      },
+      {
+        q: 'Which digits does a base above 10 use?',
+        a: 'After 0 to 9 come the letters a to z, so a is 10, f is 15 and z is 35. That is why the highest base is 36. Capital and small letters both work.',
+      },
+      {
+        q: 'Can it convert very large numbers?',
+        a: 'Yes. Numbers of any length are converted exactly, with no rounding, so 64-bit and 128-bit values work. The status line shows how many bits the number needs.',
+      },
+      {
+        q: 'Does it handle negative numbers or decimals?',
+        a: 'Negative numbers are shown with a minus sign in every base, not as two’s complement. Numbers with a decimal point are not converted; only whole numbers work.',
+      },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['text-to-binary', 'color-converter', 'unit-converter', 'roman-numeral-converter'],
+  },
+
+  'text-to-binary': {
+    slug: 'text-to-binary',
+    kind: 'dev',
+    dev: 'bytes',
+    group: 'dev',
+    name: 'Text to binary',
+    title: 'Text to Binary Converter — And Binary to Text, Free | editor',
+    description:
+      'Turn text into binary, hex, octal or decimal bytes, and turn them back into text. Uses UTF-8, so emoji and every language work. Free and private.',
+    h1: 'Text to binary converter',
+    howTo: 'How to convert text to binary',
+    intro: 'Type any text to see its bytes in binary, hex, octal or decimal, or paste bytes to read the text they hold. Emoji and every language are supported.',
+    steps: [
+      'Choose Text to code, or Code to text to read bytes back.',
+      'Pick Binary, Hex, Octal or Decimal.',
+      'Type or paste in the top box.',
+      'Copy the result, or select Swap to turn it back the other way.',
+    ],
+    benefits: [
+      'Binary, hex, octal and decimal, both ways',
+      'UTF-8, so accents, Indian scripts and emoji work',
+      'Reads bytes split by spaces, commas or new lines, or one unbroken run',
+      'Clear messages for a wrong digit or a missing byte',
+    ],
+    faq: [
+      {
+        q: 'What is “Hi” in binary?',
+        a: 'In UTF-8 it is 01001000 01101001. H is 72 and i is 105, and each is one byte of eight bits.',
+      },
+      {
+        q: 'Why does one letter turn into several bytes?',
+        a: 'Text is stored as UTF-8. Plain English letters take one byte each, but é takes two, most Indian scripts take three, and an emoji like 😀 takes four.',
+      },
+      {
+        q: 'Can I paste binary without spaces?',
+        a: 'Yes. Binary with no spaces is read eight digits at a time, and hex two digits at a time. The number of digits has to divide evenly.',
+      },
+      {
+        q: 'Why does it say the bytes are not valid UTF-8?',
+        a: 'Some bytes only make sense together, like the two bytes of é. If one is missing, extra or in the wrong order, the text cannot be read. Check that nothing was cut off when you copied it.',
+      },
+      {
+        q: 'Is binary a way to hide or encrypt text?',
+        a: 'No. Anyone can turn the binary back into text in a second. Use it for learning, puzzles and debugging, not to keep anything secret.',
+      },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['number-base-converter', 'base64', 'url-encode', 'hash-generator'],
   },
 };

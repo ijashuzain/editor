@@ -240,10 +240,10 @@ describe('developer pages', () => {
   const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
   const mb = (bytes: number) => `${bytes / 1024 / 1024} MB`;
 
-  it('include all twelve developer tools', () => {
+  it('include all fifteen developer tools', () => {
     const slugs = pages.map(([s]) => s);
-    expect(pages.length).toBe(12);
-    for (const s of ['json-formatter', 'base64', 'url-encode', 'uuid-generator', 'regex-tester', 'color-converter', 'jwt-decoder', 'hash-generator', 'timestamp-converter', 'cron-expression-builder', 'csv-to-json', 'sql-formatter'])
+    expect(pages.length).toBe(15);
+    for (const s of ['json-formatter', 'base64', 'url-encode', 'uuid-generator', 'regex-tester', 'color-converter', 'jwt-decoder', 'hash-generator', 'timestamp-converter', 'cron-expression-builder', 'csv-to-json', 'sql-formatter', 'yaml-to-json', 'number-base-converter', 'text-to-binary'])
       expect(slugs).toContain(s);
   });
 
@@ -409,7 +409,7 @@ describe('everyday pages', () => {
 
   it('include every everyday tool', () => {
     const slugs = pages.map(([s]) => s);
-    for (const s of ['qr-code-generator', 'unit-converter', 'pomodoro-timer', 'password-generator', 'countdown-timer', 'stopwatch', 'wheel-spinner', 'world-clock', 'screen-recorder'])
+    for (const s of ['qr-code-generator', 'unit-converter', 'pomodoro-timer', 'password-generator', 'countdown-timer', 'stopwatch', 'wheel-spinner', 'world-clock', 'screen-recorder', 'roman-numeral-converter'])
       expect(slugs).toContain(s);
   });
 
