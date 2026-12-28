@@ -34,6 +34,9 @@ import { MAX_CELLS } from '../office/xlsx';
 import { MAX_MS } from '../everyday/countdown';
 import { DEFAULTS as POMODORO } from '../everyday/pomodoro';
 import { MAX_ENTRIES } from '../everyday/wheel';
+import { FORMATS as BARCODE_FORMATS, gs1CheckDigit } from '../everyday/barcode';
+import { DURATIONS as TYPING_DURATIONS, score as typingScore } from '../everyday/typing';
+import { MAX_CHARS as TTS_MAX } from '../everyday/speech';
 
 const exists = (slug: string) => !!toolPages[slug] || slug === PDF_HOME.slug;
 
@@ -440,7 +443,7 @@ describe('everyday pages', () => {
 
   it('include every everyday tool', () => {
     const slugs = pages.map(([s]) => s);
-    for (const s of ['qr-code-generator', 'unit-converter', 'pomodoro-timer', 'password-generator', 'countdown-timer', 'stopwatch', 'wheel-spinner', 'world-clock', 'screen-recorder', 'roman-numeral-converter'])
+    for (const s of ['qr-code-generator', 'unit-converter', 'pomodoro-timer', 'password-generator', 'countdown-timer', 'stopwatch', 'wheel-spinner', 'world-clock', 'screen-recorder', 'roman-numeral-converter', 'barcode-generator', 'qr-code-scanner', 'signature-maker', 'typing-speed-test', 'text-to-speech'])
       expect(slugs).toContain(s);
   });
 
@@ -464,6 +467,25 @@ describe('everyday pages', () => {
     expect(toolPages['pomodoro-timer'].steps.join(' ')).toContain(`${POMODORO.long} minute`);
     expect(answer('countdown-timer', /how long can/i)).toContain(`${Math.floor(MAX_MS / 3600_000)} hours, 59 minutes and 59 seconds`);
     expect(answer('wheel-spinner', /how many entries/i)).toContain(`Up to ${MAX_ENTRIES}`);
+  });
+
+  it('match the barcode, scanner, signature, typing and speech tools', () => {
+    const desc = toolPages['barcode-generator'].description;
+    for (const f of BARCODE_FORMATS) expect(desc).toContain(f.label);
+    expect(toolPages['barcode-generator'].benefits[0]).toMatch(/^Seven /);
+    expect(BARCODE_FORMATS).toHaveLength(7);
+    expect(gs1CheckDigit('590123412345')).toBe(7);
+    expect(answer('qr-code-scanner', /uploaded/)).toMatch(/^No/);
+    expect(answer('qr-code-scanner', /camera/)).toMatch(/^Not on this page/);
+    expect(answer('signature-maker', /PNG and SVG/)).toMatch(/typed ones download as PNG/);
+    const lengths = TYPING_DURATIONS.map((d) => (d < 60 ? `${d} seconds` : `${d / 60} minute`));
+    for (const l of lengths) expect(toolPages['typing-speed-test'].steps[0]).toContain(l);
+    expect(typingScore('x'.repeat(100), 'x'.repeat(50), 60_000, 50, 0).wpm).toBe(10);
+    expect(answer('typing-speed-test', /words per minute worked out/)).toMatch(/five characters/);
+    const max = TTS_MAX.toLocaleString('en-US');
+    expect(toolPages['text-to-speech'].steps[0]).toContain(max);
+    expect(answer('text-to-speech', /How much text/)).toContain(max);
+    expect(answer('text-to-speech', /MP3/)).toMatch(/^No/);
   });
 });
 

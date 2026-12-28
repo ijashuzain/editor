@@ -208,7 +208,7 @@ export const toolPages: Record<string, ToolPageData> = {
       FREE,
       LOCKED,
     ],
-    related: ['edit-pdf', 'add-text-to-pdf', 'add-image-to-pdf', 'merge-pdf'],
+    related: ['edit-pdf', 'add-text-to-pdf', 'signature-maker', 'merge-pdf'],
   },
 
   'add-text-to-pdf': {

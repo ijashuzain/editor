@@ -1,12 +1,13 @@
 // Landing pages for the everyday tools: QR code maker, unit converter, mind map,
 // pomodoro timer, password generator, countdown timer, stopwatch, wheel spinner,
-// world clock, screen recorder and Roman numerals. Same rules as pages.ts: titles under ~60
+// world clock, screen recorder, Roman numerals, barcode generator, QR code scanner,
+// signature maker, typing speed test and text to speech. Same rules as pages.ts: titles under ~60
 // characters, descriptions under ~155, and answers that match what the tools do.
 // Everything runs in the browser.
 
 import type { ToolPageData } from './pages';
 
-export type EverydayToolId = 'qr' | 'units' | 'mindmap' | 'pomodoro' | 'password' | 'countdown' | 'stopwatch' | 'wheel' | 'worldclock' | 'recorder' | 'roman';
+export type EverydayToolId = 'qr' | 'units' | 'mindmap' | 'pomodoro' | 'password' | 'countdown' | 'stopwatch' | 'wheel' | 'worldclock' | 'recorder' | 'roman' | 'barcode' | 'qrscan' | 'signature' | 'typing' | 'tts';
 
 type Page = Omit<ToolPageData, 'slug' | 'kind'> & { everyday: EverydayToolId };
 
@@ -390,6 +391,253 @@ const pages: Record<string, Page> = {
       { q: 'Is anything I type sent anywhere?', a: 'No. The conversion runs in your browser, and nothing you type is sent or saved. It is free, with no signup.' },
     ],
     related: ['number-base-converter', 'unit-converter', 'date-difference-calculator', 'age-calculator'],
+  },
+
+  'barcode-generator': {
+    everyday: 'barcode',
+    group: 'everyday',
+    name: 'Barcode generator',
+    title: 'Free Barcode Generator — EAN-13, UPC, Code 128 | editor',
+    description:
+      'Make barcodes in Code 128, EAN-13, UPC-A, EAN-8, Code 39, ITF-14 and Codabar. Check digits added for you. Download PNG or SVG, free and with no signup.',
+    h1: 'Free barcode generator',
+    howTo: 'How to make a barcode',
+    intro: 'Pick a barcode type, type the number or text, and download the barcode as a PNG or SVG. Check digits are worked out for you, and mistakes are explained.',
+    steps: [
+      'Choose the barcode type: Code 128 for any text, EAN-13 or UPC-A for retail products.',
+      'Type the value. For EAN-13 and UPC-A you can leave out the last digit and it is added for you.',
+      'Set the bar height, width and colours if you like, then select Download PNG or Download SVG.',
+    ],
+    benefits: [
+      'Seven barcode types, from Code 128 to EAN-13, UPC-A and ITF-14',
+      'Adds the check digit, and tells you if the one you typed is wrong',
+      'SVG stays sharp at any print size; PNG up to five times bigger',
+      'Transparent background for labels and packaging designs',
+    ],
+    faq: [
+      {
+        q: 'Which barcode type should I use?',
+        a: 'Code 128 for your own labels, stock or asset tags, because it holds any letters and numbers. EAN-13 (or UPC-A in the US and Canada) for products sold in shops. ITF-14 for outer shipping cartons. Code 39 and Codabar are for older systems that ask for them.',
+      },
+      {
+        q: 'Can I make a real EAN or UPC number for my product here?',
+        a: 'This page draws the barcode for a number you already have. To sell in shops, the number itself has to be registered to your company, usually through GS1 in your country. A made-up number may clash with another product.',
+      },
+      {
+        q: 'What is the check digit?',
+        a: 'The last digit of EAN, UPC and ITF-14 codes, worked out from the others so scanners can catch a misread. Type 12 digits for EAN-13 (11 for UPC-A, 7 for EAN-8, 13 for ITF-14) and it is added for you. If you type the full number and the last digit is wrong, the page tells you the right one.',
+      },
+      {
+        q: 'Should I download PNG or SVG?',
+        a: 'SVG for printing and design apps, because it stays sharp at any size. PNG for documents, spreadsheets and websites; choose 3× or 5× for a sharper picture.',
+      },
+      {
+        q: 'Why won’t my barcode scan?',
+        a: 'Scanners need dark bars on a light background, a clear space on each side and bars that are not too thin. Try the Wide bar width, keep the default colours and print a test before printing many.',
+      },
+      { q: 'Is it free, and is anything sent anywhere?', a: 'It is free, with no signup and no watermark. The barcode is made in your browser and nothing you type is sent anywhere.' },
+    ],
+    related: ['qr-code-generator', 'qr-code-scanner', 'invoice-generator', 'unit-converter'],
+  },
+
+  'qr-code-scanner': {
+    everyday: 'qrscan',
+    group: 'everyday',
+    name: 'QR code scanner',
+    title: 'QR Code Scanner From Image — Read QR Online | editor',
+    description:
+      'Read a QR code from a picture or screenshot. See the link, Wi-Fi password, contact or text it holds before opening anything. Free, nothing uploaded.',
+    h1: 'QR code scanner from an image',
+    howTo: 'How to scan a QR code from a picture',
+    intro: 'Got a QR code in a screenshot, an email or a photo? Drop the picture here to see what the code holds: a link, Wi-Fi details, a contact or plain text.',
+    steps: [
+      'Drop a picture with a QR code on the page, click to choose one, or paste a screenshot with Ctrl+V.',
+      'Read what the code holds. Links, Wi-Fi details, contacts, emails and phone numbers are shown in parts.',
+      'Copy the text or the Wi-Fi password, or open the link once you have checked the address.',
+    ],
+    benefits: [
+      'Reads QR codes in screenshots, photos and saved images',
+      'Shows Wi-Fi names and passwords, contacts, emails and phone numbers clearly',
+      'Shows a link before opening it, so you can spot fake sites',
+      'Paste a screenshot straight from the clipboard',
+    ],
+    faq: [
+      {
+        q: 'Is my picture uploaded?',
+        a: 'No. The picture is read in your browser and never leaves your device. Nothing in the code is opened unless you choose to.',
+      },
+      {
+        q: 'Which pictures can it read?',
+        a: 'PNG, JPG, WebP, GIF, BMP and AVIF pictures and screenshots. For an iPhone HEIC photo, convert it to JPG first with the HEIC to JPG tool.',
+      },
+      {
+        q: 'Why does it say no QR code was found?',
+        a: 'The whole code, with its light border, has to be in the picture and in focus. Crop closer to the code, or take a straighter, sharper photo. Light codes on a dark background are read too.',
+      },
+      {
+        q: 'Can I scan with my camera?',
+        a: 'Not on this page yet; it reads pictures. Most phone camera apps scan QR codes directly: point the camera at the code and tap the link that appears.',
+      },
+      {
+        q: 'Is it safe to open the link in a QR code?',
+        a: 'Not always. QR codes on posters, parking meters and parcels are sometimes swapped for ones that lead to fake sites. Check the address shown here before you open it, and don’t enter passwords or card details on a site you reached from a code you weren’t expecting.',
+      },
+      {
+        q: 'Can it read barcodes too?',
+        a: 'No, only QR codes. Product barcodes such as EAN-13 and UPC need a barcode scanner app.',
+      },
+    ],
+    related: ['qr-code-generator', 'barcode-generator', 'heic-to-jpg', 'crop-image'],
+  },
+
+  'signature-maker': {
+    everyday: 'signature',
+    group: 'everyday',
+    name: 'Signature maker',
+    title: 'Signature Maker — Draw or Type, Transparent PNG | editor',
+    description:
+      'Draw your signature with a mouse, finger or pen, or type it in a handwriting font. Download a transparent PNG or SVG cropped to the ink. Free, nothing uploaded.',
+    h1: 'Online signature maker',
+    howTo: 'How to make your signature',
+    intro: 'Draw your signature or type your name in a handwriting style, then download it as a transparent PNG to place on documents, forms and emails.',
+    steps: [
+      'Choose Draw and sign in the box with your mouse, finger or pen, or choose Type and type your name.',
+      'Pick black or blue ink, and a handwriting style if you typed it. Use Undo to remove the last stroke.',
+      'Select Download PNG (or SVG for a drawn signature). The file is cropped to your signature with a transparent background.',
+    ],
+    benefits: [
+      'Transparent background, so it sits cleanly on any document',
+      'Cropped to the ink, with no blank space to trim',
+      'Smooth, pen-like lines that change width with your speed',
+      'Four handwriting styles for a typed signature',
+    ],
+    faq: [
+      {
+        q: 'Is my signature uploaded or saved?',
+        a: 'No. It is made in your browser and is not uploaded or saved by this site. Once you close the page it is gone, unless you downloaded it.',
+      },
+      {
+        q: 'Why is the background transparent?',
+        a: 'So the signature can sit on top of a document, a form or a letterhead without a white box around it. Most document, email and design apps keep the transparency of a PNG.',
+      },
+      {
+        q: 'How do I put it on a PDF?',
+        a: 'Use the Sign PDF tool on this site: open your PDF, add your signature and place it where it belongs. Or insert the downloaded PNG into Word, Google Docs or any PDF editor.',
+      },
+      {
+        q: 'What is the difference between PNG and SVG?',
+        a: 'PNG works almost everywhere, from Word to email. SVG is a drawing that stays sharp at any size, for design apps and websites. SVG is offered for drawn signatures; typed ones download as PNG.',
+      },
+      {
+        q: 'Is an electronic signature legally valid?',
+        a: 'In many countries a signature image is accepted for everyday documents such as forms and agreements, but some documents need a certified digital signature or a signature on paper. If you are unsure, ask whoever asked you to sign.',
+      },
+      {
+        q: 'Can I sign on my phone?',
+        a: 'Yes. Draw with your finger in the box. Turning the phone sideways gives you more room.',
+      },
+    ],
+    related: ['sign-pdf', 'edit-pdf', 'remove-background', 'invoice-generator'],
+  },
+
+  'typing-speed-test': {
+    everyday: 'typing',
+    group: 'everyday',
+    name: 'Typing speed test',
+    title: 'Typing Speed Test — Check Your WPM and Accuracy | editor',
+    description:
+      'Test how fast you type in words per minute, with accuracy. Choose 15 seconds, 30 seconds, 1 or 2 minutes. Free, no signup, results stay on your device.',
+    h1: 'Typing speed test',
+    howTo: 'How to take the typing test',
+    intro: 'Type the text as quickly and accurately as you can. The clock starts with your first key, and you get your speed in words per minute and your accuracy.',
+    steps: [
+      'Choose how long the test runs: 15 seconds, 30 seconds, 1 minute or 2 minutes.',
+      'Start typing the text shown. Mistakes turn red; fix them with Backspace or carry on.',
+      'When time is up, read your words per minute and accuracy, then select Try again or New text.',
+    ],
+    benefits: [
+      'Speed in words per minute, counted the standard way',
+      'Accuracy that counts mistakes even if you fixed them',
+      'Four test lengths, and fresh text every time',
+      'Your best score for each length is kept in this browser',
+    ],
+    faq: [
+      {
+        q: 'How is words per minute worked out?',
+        a: 'Like most typing tests, a word is counted as five characters, spaces included. Your speed is the correctly typed characters divided by five, per minute. Raw WPM counts everything you typed, mistakes included.',
+      },
+      {
+        q: 'How is accuracy worked out?',
+        a: 'It is the share of keys you typed right the first time. A mistake you fixed with Backspace still counts against accuracy, but not against your speed once it is fixed.',
+      },
+      {
+        q: 'What is a good typing speed?',
+        a: 'Around 40 words per minute is typical for adults. 60 or more is fast, and many professional typists reach 80 to 100. Accuracy matters as much as speed: aim for 95% or higher.',
+      },
+      {
+        q: 'Which test length should I pick?',
+        a: 'One minute is the usual standard and the one to compare with other tests. 15 and 30 seconds are quick warm-ups. Two minutes shows whether you can keep your speed up.',
+      },
+      {
+        q: 'Are my results saved?',
+        a: 'Only your best score for each length, and only in this browser on this device. Nothing you type is sent anywhere. It is free, with no signup.',
+      },
+      {
+        q: 'Can I paste the text?',
+        a: 'No. Pasting is turned off so the result shows your real typing speed.',
+      },
+    ],
+    related: ['word-counter', 'stopwatch', 'countdown-timer', 'text-to-speech'],
+  },
+
+  'text-to-speech': {
+    everyday: 'tts',
+    group: 'everyday',
+    name: 'Text to speech',
+    title: 'Text to Speech Online — Read Text Aloud Free | editor',
+    description:
+      'Hear any text read aloud with the voices on your device. Pick a voice and language, change speed and pitch, and follow along. Free, no signup.',
+    h1: 'Text to speech',
+    howTo: 'How to have text read aloud',
+    intro: 'Paste an article, an email or your notes and press Play to hear it read aloud. Choose from the voices on your device, in many languages, and set the speed.',
+    steps: [
+      'Type or paste your text into the box, up to 20,000 characters.',
+      'Pick a voice and set the speed and pitch.',
+      'Press Play. The sentence being read is highlighted; use Pause, Resume and Stop as you need.',
+    ],
+    benefits: [
+      'Uses the voices already on your phone or computer, in many languages',
+      'Highlights each sentence as it is read, so you can follow along',
+      'Speed from half to double, and pitch you can change',
+      'Reads long text in pieces, so it doesn’t stop halfway',
+    ],
+    faq: [
+      {
+        q: 'Is my text sent anywhere?',
+        a: 'This site doesn’t send or save your text. Voices are provided by your browser and device. Most run on your device; voices marked “online” in the list are run by your browser’s maker (such as Google or Microsoft), so the text goes to them.',
+      },
+      {
+        q: 'Can I download the speech as an MP3?',
+        a: 'No. Browsers play these voices but don’t let a page record them. To keep the audio, use your computer’s own screen or sound recorder while it plays.',
+      },
+      {
+        q: 'Why are the voices different on my phone and computer?',
+        a: 'The voices come from your device and browser, so each one has its own set. Chrome and Edge add online voices; Safari, iPhone and Mac use Apple’s voices. You can add more voices in your device’s language or speech settings.',
+      },
+      {
+        q: 'Which languages does it read?',
+        a: 'Any language your device has a voice for. The list groups voices by language, with your own language first. Pick a voice in the same language as your text for the right accent.',
+      },
+      {
+        q: 'How much text can it read?',
+        a: 'Up to 20,000 characters at a time, about 3,000 words. It reads the text in short pieces, which keeps long text going in browsers that would otherwise stop after a few seconds.',
+      },
+      {
+        q: 'Is it free?',
+        a: 'Yes. It is free, with no signup and no limit on how often you use it.',
+      },
+    ],
+    related: ['typing-speed-test', 'word-counter', 'case-converter', 'markdown-editor'],
   },
 
   'screen-recorder': {
