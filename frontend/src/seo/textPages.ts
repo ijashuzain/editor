@@ -5,7 +5,7 @@
 
 import type { ToolPageData } from './pages';
 
-export type TextToolId = 'count' | 'case' | 'compare' | 'lorem' | 'replace';
+export type TextToolId = 'count' | 'case' | 'compare' | 'lorem' | 'replace' | 'dedupe' | 'sort' | 'breaks' | 'md2html' | 'html2md';
 
 const PRIVATE = {
   q: 'Is my text sent anywhere?',
@@ -238,5 +238,247 @@ export const textToolPages: Record<string, ToolPageData> = {
       FREE,
     ],
     related: ['word-counter', 'case-converter', 'regex-tester', 'text-compare'],
+  },
+
+  'remove-duplicate-lines': {
+    slug: 'remove-duplicate-lines',
+    kind: 'text',
+    text: 'dedupe',
+    group: 'text',
+    name: 'Remove duplicate lines',
+    title: 'Remove Duplicate Lines Online — Keep Unique Lines | editor',
+    description:
+      'Delete repeated lines from a list and keep the first of each, in the original order. Ignore capitals or spaces if you like. Free, private, no signup.',
+    h1: 'Remove duplicate lines',
+    intro: 'Clean up a list of emails, names, keywords or links. Paste it and every repeated line is taken out at once, keeping the first time each one appears.',
+    steps: [
+      'Paste your list, one item per line, or open a text file.',
+      'Turn on Ignore capitals if Apple and apple should count as the same line.',
+      'Read the result below; it shows how many lines were removed.',
+      'Select Copy result, or Download to save a text file.',
+    ],
+    benefits: [
+      'Keeps the first of each line, in the order you pasted them',
+      'Can ignore capitals and spaces at the ends of lines',
+      'Can remove empty lines too',
+      'Handles lists of many thousands of lines in the browser',
+    ],
+    faq: [
+      {
+        q: 'Which copy of a repeated line is kept?',
+        a: 'The first one. Every later copy is taken out and the remaining lines stay in the order you pasted them. To put them in order as well, use Sort lines.',
+      },
+      {
+        q: 'Are Apple and apple the same line?',
+        a: 'Not unless you turn on Ignore capitals. With it on, the first way the line was written is kept, so Apple stays and apple is removed.',
+      },
+      {
+        q: 'What does Ignore spaces at the ends do?',
+        a: 'It is on at the start. Spaces and tabs before or after a line are ignored when comparing, and taken off the lines in the result, so “red” and “red ” count as one line. Spaces inside a line still count.',
+      },
+      {
+        q: 'What happens to empty lines?',
+        a: 'Empty lines are never counted as duplicates, so paragraphs stay apart. Turn on Remove empty lines to take all of them out.',
+      },
+      { q: 'Can I remove duplicates from a CSV or Excel column?', a: 'Copy the column and paste it here, one value per line. Whole CSV rows work too: a row is removed only when all of it matches an earlier row.' },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['sort-lines', 'remove-line-breaks', 'find-and-replace', 'text-compare'],
+  },
+
+  'sort-lines': {
+    slug: 'sort-lines',
+    kind: 'text',
+    text: 'sort',
+    group: 'text',
+    name: 'Sort lines',
+    title: 'Sort Lines Online — Alphabetical, Numeric, Shuffle | editor',
+    description:
+      'Sort a list A to Z or Z to A, by number or by length, reverse it or shuffle it. Remove empty and repeated lines at the same time. Free and private.',
+    h1: 'Sort lines',
+    howTo: 'How to sort lines of text',
+    intro: 'Put any list in order: names, words, numbers or file names. Paste it, pick an order and copy the sorted list.',
+    steps: [
+      'Paste your list, one item per line, or open a text file.',
+      'Pick an order, such as A to Z, By number or Shuffle.',
+      'Turn Ignore capitals, Remove empty lines or Remove duplicates on or off.',
+      'Select Copy result, or Download to save a text file.',
+    ],
+    benefits: [
+      'A to Z, Z to A, by number, shortest or longest first',
+      'Natural order, so Item 2 comes before Item 10',
+      'Reverse the order, or shuffle it at random',
+      'Remove empty and repeated lines at the same time',
+    ],
+    faq: [
+      {
+        q: 'Does Item 10 come after Item 9?',
+        a: 'Yes. A to Z sorts numbers inside lines by their value, so Item 2 comes before Item 10, the way a person would order them. Accented letters are sorted with their plain letters.',
+      },
+      {
+        q: 'How does By number work?',
+        a: 'Each line is sorted by the first number in it, such as 12 in “Item 12” or -3.5 in “x = -3.5”. Commas between thousands are understood, so 1,200 comes after 950. Lines with no number go at the end, A to Z.',
+      },
+      {
+        q: 'What does Ignore capitals do?',
+        a: 'It is on at the start, so apple, Banana and cherry sort as words. Turn it off to put every line that starts with a capital before the lines that start with a small letter.',
+      },
+      {
+        q: 'How random is Shuffle?',
+        a: 'Every order is equally likely: it uses your browser’s secure random numbers. Select Shuffle again for a new order, for example to pick a random winner or a random order of turns.',
+      },
+      { q: 'Can I sort by a column of a CSV?', a: 'Not here; lines are sorted as whole lines. Open the file in the CSV viewer and select a column heading to sort by it.' },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['remove-duplicate-lines', 'remove-line-breaks', 'csv-viewer', 'case-converter'],
+  },
+
+  'remove-line-breaks': {
+    slug: 'remove-line-breaks',
+    kind: 'text',
+    text: 'breaks',
+    group: 'text',
+    name: 'Remove line breaks',
+    title: 'Remove Line Breaks and Extra Spaces Online | editor',
+    description:
+      'Fix text copied from a PDF or an email: join broken lines, keep paragraphs, and remove extra spaces, tabs and empty lines. Free, private, no signup.',
+    h1: 'Remove line breaks',
+    howTo: 'How to remove line breaks',
+    intro: 'Text copied from a PDF, an email or a subtitle file often breaks in the middle of sentences. Paste it here to join the lines back up and tidy the spacing.',
+    steps: [
+      'Paste your text, or open a text file.',
+      'Pick Keep paragraphs to join lines but keep the gaps between paragraphs, or Remove all line breaks for one long line.',
+      'Leave Remove extra spaces and tabs on to turn double spaces into one.',
+      'Select Copy result, or Download to save a text file.',
+    ],
+    benefits: [
+      'Joins lines broken in the middle of sentences',
+      'Keeps paragraphs apart, or makes everything one line',
+      'Removes double spaces, tabs and spaces at the ends of lines',
+      'Can remove only the empty lines and keep the rest',
+    ],
+    faq: [
+      {
+        q: 'What is the difference between the options?',
+        a: 'Remove all line breaks makes the whole text one line. Keep paragraphs joins the lines of each paragraph and keeps one empty line between paragraphs. Remove empty lines only keeps every line but takes out the empty ones. Keep line breaks changes only the spacing.',
+      },
+      {
+        q: 'Why does text copied from a PDF have line breaks everywhere?',
+        a: 'A PDF stores each line of a page separately, so copying gives you a line break at the end of every line. Keep paragraphs puts the sentences back together, as long as the paragraphs were separated by an empty line.',
+      },
+      {
+        q: 'What counts as extra spaces?',
+        a: 'Two or more spaces or tabs in a row, which become one space, and spaces at the start and end of each line, which are removed. Line breaks are handled by the option you pick.',
+      },
+      {
+        q: 'Are lines joined with a space?',
+        a: 'Yes, with one space, so the last word of one line and the first word of the next don’t run together. Empty lines are dropped whenever lines are joined.',
+      },
+      {
+        q: 'Does it work with Windows line breaks?',
+        a: 'Yes. Windows (CR LF), Mac and Linux line breaks are all understood, and the result uses plain line breaks that work everywhere.',
+      },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['remove-duplicate-lines', 'sort-lines', 'find-and-replace', 'word-counter'],
+  },
+
+  'markdown-to-html': {
+    slug: 'markdown-to-html',
+    kind: 'text',
+    text: 'md2html',
+    group: 'text',
+    name: 'Markdown to HTML',
+    title: 'Markdown to HTML Converter — With Preview | editor',
+    description:
+      'Convert Markdown to clean HTML in your browser, with tables and task lists. See a preview, copy the code or download a full HTML page. Free, no signup.',
+    h1: 'Markdown to HTML converter',
+    howTo: 'How to convert Markdown to HTML',
+    intro: 'Paste Markdown from a README, a note or a chat and get the HTML for a web page, a blog or an email. Check how it looks in the preview first.',
+    steps: [
+      'Paste or type Markdown, or open a .md file.',
+      'Turn on Line breaks as <br> if single line breaks should stay as new lines.',
+      'Switch to Preview to check how it looks.',
+      'Select Copy HTML, or Download to save it; turn on Full HTML page for a page you can open in any browser.',
+    ],
+    benefits: [
+      'Headings, lists, links, images, code blocks and quotes',
+      'GitHub-style tables, strikethrough and task lists',
+      'HTML code and a live preview',
+      'Just the HTML to paste, or a full page with simple styles',
+    ],
+    faq: [
+      {
+        q: 'Which Markdown does it understand?',
+        a: 'CommonMark, the standard Markdown, plus GitHub-style tables, ~~strikethrough~~, task lists written as - [ ] and - [x], and web addresses turned into links. It uses markdown-it, the same converter as the Markdown editor.',
+      },
+      {
+        q: 'What happens to HTML tags in my Markdown?',
+        a: 'They are shown as text, not passed through, so the HTML you get can’t contain scripts or other tags pasted in by mistake. Links starting with javascript: are left as plain text too.',
+      },
+      {
+        q: 'Why are my lines joined together?',
+        a: 'In standard Markdown, a single line break inside a paragraph is only a space; an empty line starts a new paragraph. Turn on Line breaks as <br> to keep each line break, as GitHub comments do.',
+      },
+      {
+        q: 'What does Full HTML page add?',
+        a: 'A complete page with a doctype, a title taken from your first heading, and simple readable styles, so you can save it as an .html file and open it in any browser. Without it you get only the HTML for the content, to paste into a page or a CMS.',
+      },
+      { q: 'Can I write and edit Markdown here?', a: 'This page is for converting. To write a longer document with a toolbar and a side by side preview, use the Markdown editor.' },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['html-to-markdown', 'markdown-editor', 'lorem-ipsum-generator', 'word-counter'],
+  },
+
+  'html-to-markdown': {
+    slug: 'html-to-markdown',
+    kind: 'text',
+    text: 'html2md',
+    group: 'text',
+    name: 'HTML to Markdown',
+    title: 'HTML to Markdown Converter Online | editor',
+    description:
+      'Convert HTML or a whole web page to clean Markdown, with tables, links, lists and code blocks. Choose heading and link styles. Free, private, no signup.',
+    h1: 'HTML to Markdown converter',
+    howTo: 'How to convert HTML to Markdown',
+    intro: 'Turn HTML into Markdown for a README, a wiki, notes or a static site. Paste a snippet or a whole page and copy the Markdown.',
+    steps: [
+      'Paste HTML, or open an .html file.',
+      'Pick the heading, bullet, code block and link styles you want.',
+      'Check the Markdown below; it updates as you type.',
+      'Select Copy Markdown, or Download to save an .md file.',
+    ],
+    benefits: [
+      'Headings, lists, links, images, bold, italic and code',
+      'Tables, strikethrough and task lists in GitHub style',
+      'Scripts, styles and forms are left out',
+      'Choose # or underlined headings, - or * bullets, and inline or listed links',
+    ],
+    faq: [
+      {
+        q: 'Can I paste a whole web page?',
+        a: 'Yes. Only the content of the page is converted; the head, scripts, styles, forms and embedded frames are left out. To convert a live page, open it, view its source or copy its HTML, and paste it here.',
+      },
+      {
+        q: 'Are tables converted?',
+        a: 'Yes, to GitHub-style Markdown tables, when the table has a heading row. A table without one is kept as HTML, which most Markdown readers still show as a table.',
+      },
+      {
+        q: 'Does it run the scripts in my HTML?',
+        a: 'No. The HTML is read by your browser into a hidden copy that is never shown, so scripts in it don’t run, and they are left out of the Markdown. Links starting with javascript: keep only their text.',
+      },
+      {
+        q: 'What do the style options change?',
+        a: 'Headings can be written as # Title or underlined with === and ---. Bullets can start with - or *. Code blocks can be fenced with ``` or indented by four spaces. Links can be inline [text](address), or numbered with the addresses listed at the end.',
+      },
+      { q: 'Which converter does it use?', a: 'Turndown, a widely used open source HTML to Markdown library, with its plugin for GitHub Flavored Markdown.' },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['markdown-to-html', 'markdown-editor', 'find-and-replace', 'remove-line-breaks'],
   },
 };

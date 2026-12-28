@@ -106,3 +106,25 @@
 .txt-hits .ln { background: none; padding: 0; }
 .txt-hits code { font: inherit; white-space: pre-wrap; word-break: break-word; }
 .txt-hits mark { background: color-mix(in srgb, var(--accent) 25%, transparent); color: inherit; border-radius: 2px; }
+
+/* line tools and Markdown converters */
+.txt-error { color: var(--danger); }
+.txt-preview { border: 1px solid var(--border); border-radius: 8px; padding: 4px 16px; min-height: 160px; max-height: 70vh; overflow: auto; }
+.txt-preview .txt-empty { color: var(--faint); }
+/* Same look as the Markdown editor's preview (own class so the two never clash). */
+.txt-md { font-size: 15.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.txt-md h1, .txt-md h2, .txt-md h3 { line-height: 1.25; margin: 1.3em 0 0.5em; }
+.txt-md h1 { font-size: 1.9em; }
+.txt-md h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: 0.2em; }
+.txt-md a { color: var(--accent); }
+.txt-md img { max-width: 100%; }
+.txt-md code { font: 0.88em var(--mono); background: var(--hover); padding: 0.1em 0.3em; border-radius: 4px; }
+.txt-md pre { background: var(--hover); padding: 10px 12px; border-radius: 6px; overflow-x: auto; }
+.txt-md pre code { background: none; padding: 0; }
+.txt-md blockquote { margin: 1em 0; padding: 0 1em; color: var(--muted); border-left: 3px solid var(--border); }
+.txt-md table { border-collapse: collapse; display: block; overflow-x: auto; }
+.txt-md th, .txt-md td { border: 1px solid var(--border); padding: 5px 10px; }
+.txt-md th { background: var(--hover); }
+.txt-md hr { border: 0; border-top: 1px solid var(--border); }
+.txt-md li.task { list-style: none; }
+.txt-md li.task input { margin: 0 0.45em 0 -1.35em; }

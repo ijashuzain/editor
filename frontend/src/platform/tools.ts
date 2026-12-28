@@ -61,6 +61,7 @@ import {
   ReceiptText,
 } from 'lucide-react';
 import { ALargeSmall, Diff, Pilcrow, Replace, TextCursorInput } from 'lucide-react';
+import { ArrowDownAZ, FileType, ListX, TextWrap, Type } from 'lucide-react';
 import { CalendarRange, Cake, Calculator, Landmark, Percent, Tag } from 'lucide-react';
 import { ChartLine, Layers, PiggyBank, Repeat, Vault } from 'lucide-react';
 import { Code, LetterText, MessageSquareText } from 'lucide-react';
@@ -143,6 +144,11 @@ export const TOOLS: PlatformTool[] = [
   { id: 'text-compare', category: 'text', name: 'Compare text', description: 'See what changed between two versions.', icon: Diff, href: '/text-compare' },
   { id: 'lorem-ipsum-generator', category: 'text', name: 'Lorem ipsum', description: 'Placeholder text as plain text or HTML.', icon: Pilcrow, href: '/lorem-ipsum-generator' },
   { id: 'find-and-replace', category: 'text', name: 'Find and replace', description: 'Change words everywhere at once, with regex.', icon: Replace, href: '/find-and-replace' },
+  { id: 'remove-duplicate-lines', category: 'text', name: 'Remove duplicates', description: 'Delete repeated lines and keep the first of each.', icon: ListX, href: '/remove-duplicate-lines' },
+  { id: 'sort-lines', category: 'text', name: 'Sort lines', description: 'A to Z, by number or length, reversed or shuffled.', icon: ArrowDownAZ, href: '/sort-lines' },
+  { id: 'remove-line-breaks', category: 'text', name: 'Remove line breaks', description: 'Join broken lines and remove extra spaces.', icon: TextWrap, href: '/remove-line-breaks' },
+  { id: 'markdown-to-html', category: 'text', name: 'Markdown to HTML', description: 'Convert Markdown to clean HTML, with a preview.', icon: FileType, href: '/markdown-to-html' },
+  { id: 'html-to-markdown', category: 'text', name: 'HTML to Markdown', description: 'Turn HTML or a web page into Markdown.', icon: Type, href: '/html-to-markdown' },
   { id: 'invoice-generator', category: 'office', name: 'Invoice maker', description: 'Invoices with tax and your logo, as a PDF.', icon: ReceiptText, href: '/invoice-generator' },
   { id: 'resume-builder', category: 'office', name: 'Resume builder', description: 'A clean one-column resume, as a PDF.', icon: FileUser, href: '/resume-builder' },
   { id: 'csv-viewer', category: 'office', name: 'CSV viewer', description: 'Open, search and sort CSV files.', icon: Sheet, href: '/csv-viewer' },
