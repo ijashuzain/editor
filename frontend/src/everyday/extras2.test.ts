@@ -194,6 +194,15 @@ describe('text to speech', () => {
     expect(sp.pickVoice(voices, 'hi-IN')?.name).toBe('Hindi');
     expect(sp.pickVoice(voices, 'fr-FR')?.name).toBe('Amy');
     expect(sp.pickVoice([], 'en')).toBeUndefined();
+    // A voice on the device comes before an online one in the same language.
+    const mixed = [
+      { name: 'Google US English', lang: 'en-US', localService: false },
+      { name: 'Local GB', lang: 'en-GB', localService: true },
+      { name: 'Local US', lang: 'en-US', localService: true },
+    ];
+    expect(sp.pickVoice(mixed, 'en-US')?.name).toBe('Local US');
+    expect(sp.pickVoice(mixed.slice(0, 2), 'en-US')?.name).toBe('Google US English');
+    expect(sp.pickVoice(mixed.slice(0, 2), 'en-IN')?.name).toBe('Local GB');
   });
 
   it('estimates reading time', () => {

@@ -10,6 +10,7 @@ import { loadJson, saveJson } from './sound';
 import './extras2.css';
 
 const BEST_KEY = 'editor-typing-best';
+const LIVE_AFTER_MS = 3000;
 type Best = Partial<Record<Duration, { wpm: number; accuracy: number; at: number }>>;
 
 export default function TypingTest() {
@@ -27,7 +28,9 @@ export default function TypingTest() {
 
   const elapsed = startedAt === null ? 0 : Math.min(now - startedAt, duration * 1000);
   const left = Math.max(0, duration - Math.floor(elapsed / 1000));
+  // Speed over the first seconds swings wildly, so it shows once a few seconds have passed.
   const live = startedAt !== null && !result ? score(target, typed, Math.max(elapsed, 1000), keys.current.keys, keys.current.misses) : null;
+  const liveWpm = live && elapsed >= LIVE_AFTER_MS ? String(live.wpm) : '–';
   const states = useMemo(() => charStates(target, typed), [target, typed]);
 
   const restart = (fresh = false) => {
@@ -54,16 +57,19 @@ export default function TypingTest() {
     setResult({ ...s, newBest });
   };
 
-  // Tick while running, and stop when time is up.
+  // Tick while running, and stop when time is up. One steady timer for the whole
+  // run; it reads the latest text from a ref, so typing doesn't restart it.
+  const latest = useRef({ typed, finish });
+  latest.current = { typed, finish };
   useEffect(() => {
     if (startedAt === null || result) return;
     const id = setInterval(() => {
       const t = Date.now();
       setNow(t);
-      if (t - startedAt >= duration * 1000) finish(t, typed);
+      if (t - startedAt >= duration * 1000) latest.current.finish(t, latest.current.typed);
     }, 100);
     return () => clearInterval(id);
-  });
+  }, [startedAt, result, duration]);
 
   // Keep the line being typed in view.
   useEffect(() => {
@@ -113,7 +119,7 @@ export default function TypingTest() {
             <b className="mono">{left}</b> s
           </span>
           <span>
-            <b className="mono">{live ? live.wpm : 0}</b> WPM
+            <b className="mono">{liveWpm}</b> WPM
           </span>
           <span>
             <b className="mono">{live ? live.accuracy : 100}</b>%
