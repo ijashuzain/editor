@@ -17,6 +17,11 @@ const Wheel = lazy(() => import('./Wheel'));
 const WorldClock = lazy(() => import('./WorldClock'));
 const ScreenRecorder = lazy(() => import('./ScreenRecorder'));
 const RomanTool = lazy(() => import('./Roman'));
+const BarcodeTool = lazy(() => import('./Barcode'));
+const QrScanner = lazy(() => import('./QrScanner'));
+const SignatureMaker = lazy(() => import('./SignatureMaker'));
+const TypingTest = lazy(() => import('./TypingTest'));
+const TextToSpeech = lazy(() => import('./TextToSpeech'));
 
 function pick(page: ToolPageData) {
   switch (page.everyday) {
@@ -42,6 +47,16 @@ function pick(page: ToolPageData) {
       return <ScreenRecorder />;
     case 'roman':
       return <RomanTool />;
+    case 'barcode':
+      return <BarcodeTool />;
+    case 'qrscan':
+      return <QrScanner />;
+    case 'signature':
+      return <SignatureMaker />;
+    case 'typing':
+      return <TypingTest />;
+    case 'tts':
+      return <TextToSpeech />;
     default:
       return null;
   }

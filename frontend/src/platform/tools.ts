@@ -68,6 +68,7 @@ import { Code, LetterText, MessageSquareText } from 'lucide-react';
 import { Earth, Hourglass, LoaderPinwheel, ScreenShare, Watch } from 'lucide-react';
 import { Blend, CaseSensitive, Contrast, Paintbrush, SwatchBook } from 'lucide-react';
 import { FileCode, FileDigit, ScrollText, Sigma } from 'lucide-react';
+import { Barcode, Keyboard, PenLine, ScanQrCode, Speech } from 'lucide-react';
 
 export interface Category {
   id: string;
@@ -199,6 +200,11 @@ export const TOOLS: PlatformTool[] = [
   { id: 'wheel-spinner', category: 'everyday', name: 'Wheel spinner', description: 'Spin a wheel to pick a name or a winner at random.', icon: LoaderPinwheel, href: '/wheel-spinner' },
   { id: 'world-clock', category: 'everyday', name: 'World clock', description: 'The time in cities around the world, side by side.', icon: Earth, href: '/world-clock' },
   { id: 'roman-numeral-converter', category: 'everyday', name: 'Roman numerals', description: 'Numbers to Roman numerals and back.', icon: ScrollText, href: '/roman-numeral-converter' },
+  { id: 'barcode-generator', category: 'everyday', name: 'Barcode', description: 'Code 128, EAN-13, UPC and more, as PNG or SVG.', icon: Barcode, href: '/barcode-generator' },
+  { id: 'qr-code-scanner', category: 'everyday', name: 'QR scanner', description: 'Read a QR code from a picture or screenshot.', icon: ScanQrCode, href: '/qr-code-scanner' },
+  { id: 'signature-maker', category: 'everyday', name: 'Signature maker', description: 'Draw or type a signature, save a transparent PNG.', icon: PenLine, href: '/signature-maker' },
+  { id: 'typing-speed-test', category: 'everyday', name: 'Typing test', description: 'Check your typing speed and accuracy in WPM.', icon: Keyboard, href: '/typing-speed-test' },
+  { id: 'text-to-speech', category: 'everyday', name: 'Text to speech', description: 'Hear any text read aloud in your browser.', icon: Speech, href: '/text-to-speech' },
   { id: 'screen-recorder', category: 'everyday', name: 'Screen recorder', description: 'Record your screen, a window or a tab, with sound.', icon: ScreenShare, href: '/screen-recorder' },
 ];
 
