@@ -14,6 +14,8 @@ import { countText, READ_WPM, SPEAK_WPM, wordsOf } from '../text/count';
 import { convertCase } from '../text/case';
 import { LOREM_MAX } from '../text/lorem';
 import { buildPattern, findMatches, replaceAll } from '../text/replace';
+import { firstNumber, removeDuplicateLines, removeLineBreaks, sortLines } from '../text/lines';
+import { renderMarkdown } from '../office/markdown';
 import { GIF_MAX_SECONDS, GIF_MAX_WIDTH } from '../media/gif';
 import { MAX_PCM_BYTES } from '../media/audio';
 import { formatJson, parseJson } from '../dev/json';
@@ -349,8 +351,19 @@ describe('text pages', () => {
   const pages = groupPages('text');
   const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
 
-  it('include all five text tools', () => {
-    expect(pages.map(([s]) => s).sort()).toEqual(['case-converter', 'find-and-replace', 'lorem-ipsum-generator', 'text-compare', 'word-counter']);
+  it('include all ten text tools', () => {
+    expect(pages.map(([s]) => s).sort()).toEqual([
+      'case-converter',
+      'find-and-replace',
+      'html-to-markdown',
+      'lorem-ipsum-generator',
+      'markdown-to-html',
+      'remove-duplicate-lines',
+      'remove-line-breaks',
+      'sort-lines',
+      'text-compare',
+      'word-counter',
+    ]);
   });
 
   it('say whether text is sent anywhere, and that the page is free', () => {
@@ -400,6 +413,24 @@ describe('text pages', () => {
     expect(findMatches('cat category scat cat_1 cat.', whole).total).toBe(2);
     expect(answer('find-and-replace', /Whole words/)).toMatch(/skips category and scat/);
     expect(answer('find-and-replace', /case sensitive/)).toMatch(/Match case/);
+  });
+
+  it('describe the line tools the way they work', () => {
+    expect(answer('remove-duplicate-lines', /Which copy/)).toMatch(/The first one/);
+    expect(removeDuplicateLines('Apple\napple', { ignoreCase: true, trim: true, removeEmpty: false }).text).toBe('Apple');
+    expect(removeDuplicateLines('red\nred ', { ignoreCase: false, trim: true, removeEmpty: false }).removed).toBe(1);
+    const sort = { order: 'az' as const, ignoreCase: true, removeEmpty: true, unique: false };
+    expect(answer('sort-lines', /Item 10/)).toMatch(/Item 2 comes before Item 10/);
+    expect(sortLines('Item 10\nItem 2', sort)).toBe('Item 2\nItem 10');
+    expect(answer('sort-lines', /By number/)).toMatch(/1,200 comes after 950/);
+    expect(sortLines('1,200\n950\nno number', { ...sort, order: 'number' })).toBe('950\n1,200\nno number');
+    expect(firstNumber('x = -3.5')).toBe(-3.5);
+    expect(answer('remove-line-breaks', /joined with a space/)).toMatch(/one space/);
+    expect(removeLineBreaks('a\nb\n\nc', { mode: 'paragraphs', extraSpaces: true, joiner: ' ' })).toBe('a b\n\nc');
+    expect(answer('markdown-to-html', /HTML tags/)).toMatch(/shown as text/);
+    expect(renderMarkdown('<i>x</i>')).toContain('&lt;i&gt;');
+    expect(toolPages['markdown-to-html'].related).toContain('html-to-markdown');
+    expect(toolPages['html-to-markdown'].related).toContain('markdown-to-html');
   });
 });
 

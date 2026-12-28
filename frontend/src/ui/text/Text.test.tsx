@@ -85,4 +85,64 @@ describe('text tools', () => {
     await click(button('Replace all'));
     expect(box.value).toBe('dog and dog and concat');
   });
+
+  it('remove duplicate lines as you type', async () => {
+    await show('remove-duplicate-lines');
+    const [input, output] = el.querySelectorAll('textarea');
+    await type(input, 'red\nblue\nRed\nred');
+    expect(output.value).toBe('red\nblue\nRed');
+    expect(el.textContent).toContain('Removed 1 line · 3 lines left');
+    await click(el.querySelectorAll<HTMLInputElement>('.txt-check input')[0]);
+    expect(output.value).toBe('red\nblue');
+  });
+
+  it('sort lines and shuffle them', async () => {
+    await show('sort-lines');
+    const [input, output] = el.querySelectorAll('textarea');
+    await type(input, 'Item 10\nitem 2\n\nItem 1');
+    expect(output.value).toBe('Item 1\nitem 2\nItem 10');
+    await click(button('Z to A'));
+    expect(output.value).toBe('Item 10\nitem 2\nItem 1');
+    await click(button('Shuffle'));
+    expect(output.value.split('\n').sort()).toEqual(['Item 1', 'Item 10', 'item 2']);
+    expect(button('Shuffle again')).toBeTruthy();
+  });
+
+  it('remove line breaks and keep paragraphs', async () => {
+    await show('remove-line-breaks');
+    const [input, output] = el.querySelectorAll('textarea');
+    await type(input, 'one\ntwo  three\n\nfour\nfive');
+    expect(output.value).toBe('one two three\n\nfour five');
+    await click(button('Remove all line breaks'));
+    expect(output.value).toBe('one two three four five');
+  });
+
+  it('convert Markdown to HTML with a preview', async () => {
+    await show('markdown-to-html');
+    await act(async () => {
+      await import('./Markdown');
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    const input = el.querySelector('textarea')!;
+    await type(input, '# Hi\n\n**bold** <b>x</b>');
+    const html = el.querySelectorAll('textarea')[1];
+    expect(html.value).toBe('<h1>Hi</h1>\n<p><strong>bold</strong> &lt;b&gt;x&lt;/b&gt;</p>\n');
+    await click(button('Preview'));
+    expect(el.querySelector('.txt-preview h1')?.textContent).toBe('Hi');
+    expect(el.querySelector('.txt-preview b')).toBeNull();
+  });
+
+  it('convert HTML to Markdown', async () => {
+    await show('html-to-markdown');
+    await act(async () => {
+      await import('./Markdown');
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    const input = el.querySelector('textarea')!;
+    await type(input, '<h2>Hi</h2><script>x()</script><ul><li>a</li></ul>');
+    const out = el.querySelectorAll('textarea')[1];
+    expect(out.value).toBe('## Hi\n\n- a\n');
+    await click(button('* item'));
+    expect(out.value).toBe('## Hi\n\n* a\n');
+  });
 });

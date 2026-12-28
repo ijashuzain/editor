@@ -4,11 +4,21 @@
 
 import MarkdownIt from 'markdown-it';
 
-let md: MarkdownIt | null = null;
+export interface RenderOptions {
+  /** Turn a single line break into <br> (GitHub comments do this; the Markdown standard doesn't). */
+  breaks?: boolean;
+  /** Links open in a new tab, with rel="noopener noreferrer nofollow". On by default, as in the editor's preview. */
+  newTab?: boolean;
+}
 
-function engine(): MarkdownIt {
-  if (md) return md;
-  md = new MarkdownIt({ html: false, linkify: true, typographer: false, breaks: false });
+const engines = new Map<string, MarkdownIt>();
+
+function engine({ breaks = false, newTab = true }: RenderOptions = {}): MarkdownIt {
+  const key = `${breaks}|${newTab}`;
+  const cached = engines.get(key);
+  if (cached) return cached;
+  const md = new MarkdownIt({ html: false, linkify: true, typographer: false, breaks });
+  engines.set(key, md);
   // Task lists: "- [ ] todo" and "- [x] done" become checkboxes.
   md.core.ruler.after('inline', 'task-lists', (state) => {
     const tokens = state.tokens;
@@ -26,6 +36,7 @@ function engine(): MarkdownIt {
     }
   });
   // Links open in a new tab and don't pass on where they came from.
+  if (!newTab) return md;
   const render = md.renderer.rules.link_open ?? ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
   md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
     const href = tokens[idx].attrGet('href') ?? '';
@@ -38,8 +49,8 @@ function engine(): MarkdownIt {
   return md;
 }
 
-export function renderMarkdown(src: string): string {
-  return engine().render(src);
+export function renderMarkdown(src: string, options?: RenderOptions): string {
+  return engine(options).render(src);
 }
 
 /** The first heading, or the first line, as a title for downloads. */
@@ -52,7 +63,7 @@ export function markdownTitle(src: string): string {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** A standalone HTML file with simple, readable styles. */
-export function htmlDocument(src: string): string {
+export function htmlDocument(src: string, options?: RenderOptions): string {
   const title = markdownTitle(src) || 'Document';
   return `<!doctype html>
 <html lang="en">
@@ -72,7 +83,7 @@ hr { border: 0; border-top: 1px solid #ddd; } li.task { list-style: none; } li.t
 </style>
 </head>
 <body>
-${renderMarkdown(src)}</body>
+${renderMarkdown(src, options)}</body>
 </html>
 `;
 }
