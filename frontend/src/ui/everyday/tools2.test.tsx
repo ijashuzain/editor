@@ -92,6 +92,23 @@ describe('everyday tool pages, part 2', () => {
     done();
   });
 
+  it('ends the test when time is up, and shows speed only after a few seconds', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const { div, done } = mount(<TypingTest />);
+    act(() => button(div, '15 s').click());
+    const chars = [...div.querySelectorAll('.ty-ch')].map((c) => c.textContent).join('');
+    type(div.querySelector<HTMLTextAreaElement>('textarea.ty-input')!, chars.slice(0, 10));
+    expect(div.querySelector('.ty-stats')?.textContent).toContain('– WPM');
+    act(() => vi.advanceTimersByTime(5000));
+    expect(div.querySelector('.ty-stats')?.textContent).toMatch(/10 s.*24 WPM/);
+    type(div.querySelector<HTMLTextAreaElement>('textarea.ty-input')!, chars.slice(0, 20));
+    act(() => vi.advanceTimersByTime(10_100));
+    expect(div.querySelector('.ty-big .mono')?.textContent).toBe('16');
+    done();
+    vi.useRealTimers();
+  });
+
   it('shows a result when the whole text is typed', () => {
     const { div, done } = mount(<TypingTest />);
     const chars = [...div.querySelectorAll('.ty-ch')].map((c) => c.textContent).join('');

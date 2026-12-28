@@ -75,13 +75,15 @@ export function groupVoices<V extends VoiceLike>(voices: V[], preferred = 'en'):
     });
 }
 
-/** The voice to start with: the browser's default in the visitor's language, then
- *  any voice in that language, then the browser's default. */
+/** The voice to start with, in the visitor's language (exact, then the same base
+ *  language), then any. Voices on the device come before online ones, so text is
+ *  not sent anywhere unless the visitor picks an online voice; the browser's
+ *  default comes first among equals. */
 export function pickVoice<V extends VoiceLike>(voices: V[], preferred = 'en'): V | undefined {
   const base = preferred.split('-')[0].toLowerCase();
-  const same = voices.filter((v) => v.lang.toLowerCase().replace('_', '-') === preferred.toLowerCase());
-  const lang = voices.filter((v) => v.lang.toLowerCase().startsWith(base));
-  return same.find((v) => v.default) ?? same[0] ?? lang.find((v) => v.default) ?? lang[0] ?? voices.find((v) => v.default) ?? voices[0];
+  const tag = (v: V) => v.lang.toLowerCase().replace('_', '-');
+  const rank = (v: V) => (tag(v) === preferred.toLowerCase() ? 0 : tag(v).startsWith(base) ? 2 : 4) + (v.localService === false ? 1 : 0);
+  return [...voices].sort((a, b) => rank(a) - rank(b) || Number(!!b.default) - Number(!!a.default))[0];
 }
 
 /** Rough reading time: about 150 words a minute at normal speed. */
