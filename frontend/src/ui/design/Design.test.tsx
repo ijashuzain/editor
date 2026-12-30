@@ -27,9 +27,9 @@ const button = (el: Element, text: string) => [...el.querySelectorAll('button')]
 const click = (b: Element) => act(async () => (b as HTMLElement).click());
 
 describe('design and color tools', () => {
-  it('have five pages, each on the home page and opening its tool', async () => {
+  it('have seven pages, each on the home page and opening its tool', async () => {
     const design = pageList.filter((p) => p.kind === 'design');
-    expect(design.map((p) => p.slug).sort()).toEqual(['color-palette-generator', 'contrast-checker', 'css-gradient-generator', 'font-pairing', 'html-color-picker']);
+    expect(design.map((p) => p.slug).sort()).toEqual(['border-radius-generator', 'box-shadow-generator', 'color-palette-generator', 'contrast-checker', 'css-gradient-generator', 'font-pairing', 'html-color-picker']);
     const listed = TOOLS.filter((t) => t.category === 'design').map((t) => t.href!.slice(1));
     expect(listed.sort()).toEqual(design.map((p) => p.slug).sort());
     for (const p of design) {
@@ -100,6 +100,50 @@ describe('design and color tools', () => {
     expect(code).toContain('Space+Grotesk');
     expect(code).toContain("font-family: 'IBM Plex Sans', sans-serif;");
     expect(document.head.querySelector('link[data-font-pair="space-grotesk-ibm-plex-sans"]')).toBeTruthy();
+    unmount();
+  });
+});
+
+describe('box shadow and border radius', () => {
+  it('box shadow generator edits layers, presets and pasted shadows', async () => {
+    const { el, unmount } = await mount('box-shadow-generator');
+    const css = () => el.querySelector('textarea')!.value;
+    expect(css()).toBe('.box {\n  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.18);\n}');
+    await act(async () => type(el.querySelector<HTMLInputElement>('input[aria-label="Blur"]')!, '10'));
+    expect(css()).toContain('0 8px 10px -4px');
+    await click(button(el, 'Add layer'));
+    expect(el.querySelectorAll('.dz-layer')).toHaveLength(2);
+    expect(css()).toContain(',\n    0 2px 6px rgba(0, 0, 0, 0.12);');
+    await click(el.querySelector('input[type="checkbox"]')!);
+    expect(css()).toContain('inset 0 2px 6px');
+    await click(button(el, 'Card'));
+    expect(el.querySelectorAll('.dz-layer')).toHaveLength(3);
+    const paste = el.querySelector<HTMLInputElement>('#shadow-paste')!;
+    await act(async () => type(paste, 'nonsense'));
+    expect(el.textContent).toContain('That isn’t a box-shadow');
+    await act(async () => type(paste, 'box-shadow: 4px 4px 0 #e03e3e;'));
+    await click(button(el, 'Load'));
+    expect(css()).toBe('.box {\n  box-shadow: 4px 4px 0 #e03e3e;\n}');
+    expect((el.querySelector('[data-testid="shadow-preview"]') as HTMLElement).style.boxShadow).toContain('4px 4px 0');
+    unmount();
+  });
+
+  it('border radius generator links, splits and stretches corners', async () => {
+    const { el, unmount } = await mount('border-radius-generator');
+    const css = () => el.querySelector('textarea')!.value;
+    expect(css()).toBe('.box {\n  border-radius: 16px;\n}');
+    await act(async () => type(el.querySelector<HTMLInputElement>('input[aria-label="All corners"]')!, '30'));
+    expect(css()).toContain('border-radius: 30px;');
+    await click(el.querySelectorAll('input[type="checkbox"]')[0]);
+    await act(async () => type(el.querySelector<HTMLInputElement>('input[aria-label="Top right"]')!, '0'));
+    expect(css()).toContain('border-radius: 30px 0 30px 30px;');
+    await click(button(el, '%'));
+    expect(css()).toMatch(/border-radius: 9% 0 9% 9%;/);
+    await click(el.querySelectorAll('input[type="checkbox"]')[1]);
+    await act(async () => type(el.querySelector<HTMLInputElement>('input[aria-label="Top left down"]')!, '40'));
+    expect(css()).toContain('border-radius: 9% 0 9% 9% / 40% 0 9% 9%;');
+    await click(button(el, 'Circle'));
+    expect(css()).toContain('border-radius: 50%;');
     unmount();
   });
 });

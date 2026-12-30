@@ -1,10 +1,10 @@
 // Landing pages for the design and color tools: palettes, color picker, CSS
-// gradients, contrast and font pairs. Same rules as pages.ts: titles under ~60
+// gradients, contrast, font pairs, box shadows and border radius. Same rules as pages.ts: titles under ~60
 // characters, descriptions under ~155, and answers that match what the tools do.
 
 import type { ToolPageData } from './pages';
 
-export type DesignToolId = 'palette' | 'picker' | 'gradient' | 'contrast' | 'fonts';
+export type DesignToolId = 'palette' | 'picker' | 'gradient' | 'contrast' | 'fonts' | 'shadow' | 'radius';
 
 type Page = Omit<ToolPageData, 'slug' | 'kind' | 'group'> & { design: DesignToolId };
 
@@ -251,6 +251,101 @@ const pages: Record<string, Page> = {
       },
     ],
     related: ['color-palette-generator', 'contrast-checker', 'meta-tag-generator', 'text-to-favicon'],
+  },
+  'box-shadow-generator': {
+    design: 'shadow',
+    name: 'Box shadow generator',
+    title: 'CSS Box Shadow Generator — Layers and Inset | editor',
+    description:
+      'Make CSS box shadows with a live preview: offsets, blur, spread, color and inset, in as many layers as you need. Paste a shadow to edit it, then copy the CSS.',
+    h1: 'CSS box shadow generator',
+    howTo: 'How to make a CSS box shadow',
+    intro: 'Slide the offsets, blur and spread, pick a color and see the shadow on a real box. Stack layers for soft, natural depth and copy the CSS.',
+    steps: [
+      'Start from a preset such as Soft, Card or Floating, or tune the layer that is there.',
+      'Move the Across, Down, Blur and Spread sliders, and set the shadow color and opacity.',
+      'Select Add layer to stack another shadow, or tick Inset to put one inside the box.',
+      'Select Copy CSS and paste the rule into your stylesheet.',
+    ],
+    benefits: [
+      'Up to eight layers, each with its own color',
+      'Inset shadows for pressed buttons and inner glows',
+      'Preview on your own box color, background and corner radius',
+      'Paste an existing box-shadow to edit it',
+    ],
+    faq: [
+      {
+        q: 'What do the four numbers in box-shadow mean?',
+        a: 'In order: how far the shadow moves across (negative goes left), how far it moves down (negative goes up), the blur, and the spread. Spread grows the shadow before blurring it, and a negative spread shrinks it, which keeps a big blur from showing on the sides.',
+      },
+      {
+        q: 'Why use more than one layer?',
+        a: 'Real shadows are sharp close to an object and soft further away. A small, tight layer under a large, faint one looks more natural than one big shadow. The Card preset uses three layers this way.',
+      },
+      {
+        q: 'What does Inset do?',
+        a: 'It draws the shadow inside the box instead of outside, as if the box were pressed in. It suits input fields, pressed buttons and inner glows.',
+      },
+      {
+        q: 'Can I edit a shadow I already have?',
+        a: 'Yes. Paste it in the box under the controls, with or without box-shadow: in front, and select Load. Lengths can be in px, rem or em; rem and em count as 16px each.',
+      },
+      {
+        q: 'Does the shadow follow rounded corners?',
+        a: 'Yes. A box shadow takes the shape of the element’s border-radius. Use the Box corners slider to see how it looks on your corners.',
+      },
+      { q: 'Is it free to use the shadows?', a: FREE },
+      { q: 'Is anything sent or saved?', a: NOTHING_SENT },
+    ],
+    related: ['border-radius-generator', 'css-gradient-generator', 'css-minifier', 'html-color-picker'],
+  },
+
+  'border-radius-generator': {
+    design: 'radius',
+    name: 'Border radius generator',
+    title: 'CSS Border Radius Generator — Corners and Shapes | editor',
+    description:
+      'Round the corners of any box with CSS border-radius: all at once, one by one, or with separate widths and heights for egg and blob shapes. In px or %. Free.',
+    h1: 'CSS border radius generator',
+    howTo: 'How to round corners with CSS',
+    intro: 'Drag the sliders and watch the corners change on the preview. You get the shortest border-radius that does the job, ready to copy.',
+    steps: [
+      'Pick px or %, or start from a preset such as Pill, Circle or Blob.',
+      'Drag the All corners slider, or untick Same for all corners to set each corner on its own.',
+      'Tick Different width and height to stretch corners into egg and blob shapes.',
+      'Select Copy CSS and paste the rule into your stylesheet.',
+    ],
+    benefits: [
+      'One value, four corners, or eight values for elliptical corners',
+      'Writes the shortest correct shorthand',
+      'Pixels or percent, converted for you when you switch',
+      'Type exact numbers or drag the sliders',
+    ],
+    faq: [
+      {
+        q: 'What order are the four values in?',
+        a: 'Top left, top right, bottom right, bottom left: clockwise from the top left. With two values the first is for top left and bottom right, the second for the other two. With three, the middle value is for top right and bottom left.',
+      },
+      {
+        q: 'What does the slash mean in border-radius?',
+        a: 'Values before the slash are how far each corner curve runs across, and values after it are how far it runs down. Different numbers give oval corners, which is how egg and blob shapes are made.',
+      },
+      {
+        q: 'Should I use px or %?',
+        a: 'Use px for a fixed curve, like 8px on every button. Use % when the curve should grow with the box: 50% turns a square into a circle and any other box into an oval. Percent is worked out from the box’s width across and its height down, so the preview uses a 320 by 200 pixel box.',
+      },
+      {
+        q: 'How do I make a pill-shaped button?',
+        a: 'Use a very large pixel value, such as the 9999px in the Pill preset. Browsers shrink it to fit, so the ends are always fully round whatever the button’s size.',
+      },
+      {
+        q: 'Do the corners clip images and backgrounds?',
+        a: 'Backgrounds and borders follow the corners. Images or other content inside can still poke out; add overflow: hidden to the same element to clip them.',
+      },
+      { q: 'Is it free to use?', a: FREE },
+      { q: 'Is anything sent or saved?', a: NOTHING_SENT },
+    ],
+    related: ['box-shadow-generator', 'css-gradient-generator', 'round-corners', 'css-minifier'],
   },
 };
 

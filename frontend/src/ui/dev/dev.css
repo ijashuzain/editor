@@ -162,3 +162,8 @@ textarea.dev-text { white-space: pre; }
   .nb-row { grid-template-columns: 1fr auto; }
   .nb-label { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
 }
+
+/* code beautifier and minifiers */
+.code-saved { font-variant-numeric: tabular-nums; }
+.code-saved .ok { color: var(--ok); }
+.code-detected { font-size: 13px; }

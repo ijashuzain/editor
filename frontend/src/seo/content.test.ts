@@ -28,6 +28,10 @@ import { MAX_FILE as BASE64_MAX } from '../ui/dev/Base64';
 import { MAX_FILE as CSV_MAX } from '../ui/dev/Csv';
 import { MAX_FILE as HASH_MAX } from '../ui/dev/Hash';
 import { MAX_FILE as JSON_MAX } from '../ui/dev/Json';
+import { MAX_CODE_FILE } from '../ui/dev/Code';
+import { minifyCss, minifyJs } from '../dev/code';
+import { PRESETS as RADIUS_PRESETS } from '../design/radius';
+import { BOX } from '../ui/design/Radius';
 import { TIMEOUT as REGEX_TIMEOUT } from '../ui/dev/Regex';
 import { CURRENCIES } from '../office/invoice';
 import { MAX_CELLS } from '../office/xlsx';
@@ -256,10 +260,10 @@ describe('developer pages', () => {
   const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
   const mb = (bytes: number) => `${bytes / 1024 / 1024} MB`;
 
-  it('include all fifteen developer tools', () => {
+  it('include all eighteen developer tools', () => {
     const slugs = pages.map(([s]) => s);
-    expect(pages.length).toBe(15);
-    for (const s of ['json-formatter', 'base64', 'url-encode', 'uuid-generator', 'regex-tester', 'color-converter', 'jwt-decoder', 'hash-generator', 'timestamp-converter', 'cron-expression-builder', 'csv-to-json', 'sql-formatter', 'yaml-to-json', 'number-base-converter', 'text-to-binary'])
+    expect(pages.length).toBe(18);
+    for (const s of ['json-formatter', 'base64', 'url-encode', 'uuid-generator', 'regex-tester', 'color-converter', 'jwt-decoder', 'hash-generator', 'timestamp-converter', 'cron-expression-builder', 'csv-to-json', 'sql-formatter', 'yaml-to-json', 'number-base-converter', 'text-to-binary', 'code-beautifier', 'css-minifier', 'javascript-minifier'])
       expect(slugs).toContain(s);
   });
 
@@ -281,6 +285,15 @@ describe('developer pages', () => {
     expect(answer('hash-generator', /Which hash/i)).toMatch(/SHA-256/);
     expect(answer('timestamp-converter', /seconds or milliseconds/i)).toMatch(/13 in milliseconds/);
     expect(answer('cron-expression-builder', /five fields/i)).toMatch(/0 is Sunday/);
+  });
+
+  it('tell the truth about the code beautifier and minifiers', async () => {
+    expect(answer('code-beautifier', /large a file/)).toContain(mb(MAX_CODE_FILE));
+    expect(answer('css-minifier', /error/)).toMatch(/Go to error/);
+    // Sass is refused rather than silently dropped, as the page says.
+    await expect(minifyCss('$x: 1px; .a { margin: $x }', { restructure: true, keepLicense: false })).rejects.toThrow(/error/);
+    expect(answer('javascript-minifier', /console\.log/)).toMatch(/^No\. Calls to console are kept/);
+    expect(await minifyJs('function f(a){console.log(a)}f(1);', { mangle: true, compress: true, keepLicense: false, module: false })).toContain('console.log');
   });
 
   it('tell the truth about what the JSON formatter changes', () => {
@@ -504,8 +517,8 @@ describe('design and color pages', () => {
   const pages = groupPages('design');
   const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
 
-  it('include all five design tools', () => {
-    expect(pages.map(([s]) => s).sort()).toEqual(['color-palette-generator', 'contrast-checker', 'css-gradient-generator', 'font-pairing', 'html-color-picker']);
+  it('include all seven design tools', () => {
+    expect(pages.map(([s]) => s).sort()).toEqual(['border-radius-generator', 'box-shadow-generator', 'color-palette-generator', 'contrast-checker', 'css-gradient-generator', 'font-pairing', 'html-color-picker']);
   });
 
   it('say whether anything is sent, or that the page is free', () => {
@@ -519,5 +532,9 @@ describe('design and color pages', () => {
     expect(answer('font-pairing', /come from/)).toMatch(/Google Fonts/);
     expect(toolPages['font-pairing'].benefits[0]).toMatch(/^24 /);
     expect(answer('html-color-picker', /from my screen/)).toMatch(/Chrome, Edge and Opera/);
+    expect(toolPages['box-shadow-generator'].benefits[0]).toMatch(/^Up to eight layers/);
+    expect(answer('box-shadow-generator', /already have/)).toMatch(/rem and em count as 16px/);
+    expect(answer('border-radius-generator', /px or %/)).toContain(`${BOX.w} by ${BOX.h}`);
+    expect(RADIUS_PRESETS.find((p) => p.name === 'Pill')!.radius.h.tl).toBe(9999);
   });
 });

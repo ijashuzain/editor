@@ -18,6 +18,7 @@ import { CsvTool } from './Csv';
 import { SqlTool } from './Sql';
 import { NumberBaseTool } from './NumberBase';
 import { BytesTool } from './Bytes';
+import { BeautifyTool, CssMinifyTool, JsMinifyTool } from './Code';
 import { loadingNote } from '../routes';
 
 // js-yaml is only downloaded on the YAML page.
@@ -59,6 +60,12 @@ export default function DevToolView({ page }: { page: ToolPageData }) {
       return <NumberBaseTool />;
     case 'bytes':
       return <BytesTool />;
+    case 'beautify':
+      return <BeautifyTool />;
+    case 'cssmin':
+      return <CssMinifyTool />;
+    case 'jsmin':
+      return <JsMinifyTool />;
     default:
       return null;
   }
