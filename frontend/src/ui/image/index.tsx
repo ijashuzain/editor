@@ -5,6 +5,7 @@ import './image.css';
 import type { ToolPageData } from '../../seo/pages';
 import { CompressImage, ConvertImage, RemoveMetadata, ResizeImage, RotateImage } from './tools/basic';
 import { AdjustImage, BlurImage, CropImage, MemeMaker, RoundImage, WatermarkImage } from './tools/edit';
+import { ImageToAscii, SvgOptimizer } from './tools/svgascii';
 import { CollageMaker, ColorPicker, FaviconGenerator, ImagesToPdf, RemoveBackground, SplitImage } from './tools/make';
 
 export default function ImageToolView({ page }: { page: ToolPageData }) {
@@ -43,6 +44,10 @@ export default function ImageToolView({ page }: { page: ToolPageData }) {
       return <CollageMaker />;
     case 'split':
       return <SplitImage />;
+    case 'svg-optimize':
+      return <SvgOptimizer />;
+    case 'ascii':
+      return <ImageToAscii />;
     default:
       return null;
   }

@@ -8,6 +8,8 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   AppWindow,
+  FileCode2,
+  TypeOutline,
   ArrowDownUp,
   AudioLines,
   Binary,
@@ -135,6 +137,8 @@ export const TOOLS: PlatformTool[] = [
   { id: 'meme-generator', category: 'image', name: 'Meme generator', description: 'Classic top and bottom text.', icon: Laugh, href: '/meme-generator' },
   { id: 'collage-maker', category: 'image', name: 'Collage maker', description: 'Put photos together in a grid.', icon: LayoutGrid, href: '/collage-maker' },
   { id: 'split-image', category: 'image', name: 'Split image', description: 'Cut into a grid or carousel slides.', icon: Grid3x3, href: '/split-image' },
+  { id: 'svg-optimizer', category: 'image', name: 'SVG optimizer', description: 'Make SVG files smaller, with before and after.', icon: FileCode2, href: '/svg-optimizer' },
+  { id: 'image-to-ascii', category: 'image', name: 'Image to ASCII', description: 'Turn a picture into ASCII art, as text, PNG or HTML.', icon: TypeOutline, href: '/image-to-ascii' },
   { id: 'trim-video', category: 'media', name: 'Trim video', description: 'Cut the start and end off a video.', icon: Scissors, href: '/trim-video' },
   { id: 'compress-video', category: 'media', name: 'Compress video', description: 'Make videos smaller for email and chat.', icon: FileVideoCamera, href: '/compress-video' },
   { id: 'video-to-gif', category: 'media', name: 'Video to GIF', description: 'Turn a clip into an animated GIF.', icon: ImagePlay, href: '/video-to-gif' },

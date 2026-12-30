@@ -37,6 +37,8 @@ import { MAX_ENTRIES } from '../everyday/wheel';
 import { FORMATS as BARCODE_FORMATS, gs1CheckDigit } from '../everyday/barcode';
 import { DURATIONS as TYPING_DURATIONS, score as typingScore } from '../everyday/typing';
 import { MAX_CHARS as TTS_MAX } from '../everyday/speech';
+import { MAX_SVG_BYTES } from '../image/svg';
+import { CHARSETS, MAX_COLS, MIN_COLS } from '../image/ascii';
 
 const exists = (slug: string) => !!toolPages[slug] || slug === PDF_HOME.slug;
 
@@ -143,6 +145,15 @@ describe('image pages', () => {
     expect(answer('convert-image', /convert from/i)).toMatch(/first frame/);
     expect(answer('image-to-pdf', /quality/i)).toMatch(/exactly as they are/);
     expect(answer('remove-exif', /lower the quality/i)).toMatch(/only the hidden data is cut out/);
+  });
+
+  it('match the SVG optimizer and ASCII art limits and options', () => {
+    const answer = (slug: string, re: RegExp) => toolPages[slug].faq.find((f) => re.test(f.q))?.a ?? '';
+    expect(answer('svg-optimizer', /size limit/i)).toContain(`${MAX_SVG_BYTES / 1024 / 1024} MB`);
+    expect(answer('svg-optimizer', /uploaded/i)).toMatch(/never leave your device/);
+    expect(toolPages['image-to-ascii'].benefits[0]).toBe(`From ${MIN_COLS} to ${MAX_COLS} characters wide`);
+    expect(Object.keys(CHARSETS)).toHaveLength(3);
+    expect(toolPages['image-to-ascii'].benefits[1]).toMatch(/simple, detailed and block/i);
   });
 });
 

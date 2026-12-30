@@ -22,12 +22,14 @@ export type ImageToolId =
   | 'favicon'
   | 'meme'
   | 'collage'
-  | 'split';
+  | 'split'
+  | 'svg-optimize'
+  | 'ascii';
 
 const ALL = [
   'resize-image', 'crop-image', 'compress-image', 'convert-image', 'remove-background', 'rotate-image', 'watermark-image', 'blur-image',
   'photo-filters', 'remove-exif', 'image-to-pdf', 'round-corners', 'color-picker', 'favicon-generator', 'meme-generator', 'collage-maker',
-  'split-image', 'heic-to-jpg', 'png-to-jpg', 'jpg-to-png', 'webp-to-jpg', 'svg-to-png',
+  'split-image', 'svg-optimizer', 'image-to-ascii', 'heic-to-jpg', 'png-to-jpg', 'jpg-to-png', 'webp-to-jpg', 'svg-to-png',
 ];
 /** Related links: the next few tools after this one in the list, so every page is linked. */
 const near = (slug: string, extra: string[] = []) => {
@@ -116,6 +118,57 @@ const pages: Record<string, Page> = {
       FREE,
     ],
     extra: ['heic-to-jpg', 'png-to-jpg', 'jpg-to-png', 'webp-to-jpg', 'svg-to-png'],
+  },
+  'svg-optimizer': {
+    image: 'svg-optimize',
+    name: 'SVG optimizer',
+    title: 'SVG Optimizer — Make SVG Files Smaller, Free | editor',
+    description: 'Shrink SVG files by removing editor data, comments and extra digits, with SVGO. Batch optimize, compare and copy the code. Free, private.',
+    h1: 'Optimize SVG files',
+    intro: 'Make SVG icons, logos and illustrations smaller for your website. Drop SVG files or paste the code, and see the size before and after.',
+    steps: [
+      'Drop one or more SVG files here, or paste SVG code into the box.',
+      'Pick how many decimals to keep and the other options.',
+      'Compare the before and after pictures.',
+      'Download the optimized files, or copy the code.',
+    ],
+    benefits: ['Uses SVGO, the optimizer most web tools are built on', 'Optimize many files at once and download them as a ZIP', 'Before and after pictures side by side', 'Nothing is uploaded'],
+    faq: [
+      { q: 'What does the SVG optimizer remove?', a: 'The XML header, comments, metadata, data left by Inkscape, Illustrator and other editors, hidden and empty parts, and digits nobody can see. Shapes become shorter paths and colors shorter codes. The viewBox, titles and descriptions you wrote are kept.' },
+      { q: 'Will my SVG look different?', a: 'It should look the same at 3 decimals, which is the default. At 0 or 1 decimal, small icons can shift slightly, so check the after picture before you download.' },
+      { q: 'Why keep IDs?', a: 'IDs are shortened or removed by default. Turn on Keep IDs when your CSS, scripts or links point at parts of the SVG by their id.' },
+      { q: 'Is there a size limit?', a: 'Each SVG can be up to 5 MB. Bigger files are refused because they would make the page stop responding.' },
+      { q: 'Are my files uploaded?', a: 'No. SVGO runs in your browser, so your SVGs never leave your device, and the previews are shown as pictures, so nothing inside the files runs.' },
+      { q: 'Does it work on my phone?', a: 'Yes. Choose SVG files from your phone’s files or paste the code, then download or copy the result.' },
+      FREE,
+    ],
+    extra: ['svg-to-png', 'favicon-generator', 'compress-image'],
+  },
+  'image-to-ascii': {
+    image: 'ascii',
+    name: 'Image to ASCII',
+    title: 'Image to ASCII Art Converter — Text, PNG, HTML | editor',
+    description: 'Turn any photo or logo into ASCII art. Choose the width, characters and colors, then copy the text or save it as a PNG or web page. Free.',
+    h1: 'Turn an image into ASCII art',
+    howTo: 'How to make ASCII art from an image',
+    intro: 'Draw any picture with letters and symbols. Paste it into code, a chat or a README, or save it as a picture.',
+    steps: [
+      'Drop your image here or choose a file.',
+      'Set the width in characters and pick a character set.',
+      'Choose a light or dark background, and colors if you like.',
+      'Copy the text, or download it as a text file, PNG or web page.',
+    ],
+    benefits: ['From 20 to 240 characters wide', 'Simple, detailed and block character sets', 'In color or plain, on light or dark', 'Nothing is uploaded'],
+    faq: [
+      { q: 'Which images work best?', a: 'Pictures with strong contrast and a plain background, like logos, faces and silhouettes. Busy photos look clearer with more characters and the detailed set. JPG, PNG, WebP, GIF, AVIF and SVG open here; change iPhone HEIC photos to JPG first.' },
+      { q: 'Why does the art look stretched when I paste it?', a: 'Letters are about twice as tall as they are wide, so each line is made for monospace text with normal line spacing. Paste it into a code block or a monospace font, like Courier or Consolas.' },
+      { q: 'Can I keep the colors?', a: 'Yes. Turn on Use the image’s colors and download the PNG or the web page. Plain text cannot carry colors, so copied text is in one color.' },
+      { q: 'What does Dark background change?', a: 'Bright parts of the picture get the dense characters instead of dark ones, so the art reads right as light text on a dark screen, like a terminal.' },
+      PRIVATE,
+      PHONE,
+      FREE,
+    ],
+    extra: ['color-picker', 'svg-optimizer', 'meme-generator'],
   },
   'heic-to-jpg': {
     image: 'convert',
@@ -455,6 +508,13 @@ const pages: Record<string, Page> = {
 export const imageToolPages: Record<string, ToolPageData> = Object.fromEntries(
   Object.entries(pages).map(([slug, { extra, ...p }]) => [slug, { ...p, slug, kind: 'image', group: 'image', related: near(slug, extra) } as ToolPageData]),
 );
+
+/**
+ * Image pages that never run the HEIC decoder, so nginx keeps the stricter script
+ * policy on them (deploy/nginx/editor-csp-map.conf lists every other image page).
+ * The SVG optimizer reads SVG code only, and image to ASCII turns HEIC photos away.
+ */
+export const NO_HEIC_DECODER = ['svg-optimizer', 'image-to-ascii'];
 
 /** The order of image pages, for the footer and sitemap. */
 export const IMAGE_SLUGS = ALL;
