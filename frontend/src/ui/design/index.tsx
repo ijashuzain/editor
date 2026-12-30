@@ -1,5 +1,5 @@
 // The design and color tool pages: palette generator, color picker, CSS gradients,
-// contrast checker and font pairs. Loaded lazily from main.tsx, and each tool loads
+// contrast checker, font pairs, box shadows and border radius. Loaded lazily from main.tsx, and each tool loads
 // its own code. They share the developer tools' controls and styles.
 
 import { Suspense, lazy } from 'react';
@@ -14,6 +14,8 @@ const PickerTool = lazy(() => import('./Picker'));
 const GradientTool = lazy(() => import('./Gradient'));
 const ContrastTool = lazy(() => import('./Contrast'));
 const FontPairTool = lazy(() => import('./FontPairs'));
+const ShadowTool = lazy(() => import('./Shadow'));
+const RadiusTool = lazy(() => import('./Radius'));
 
 function pick(page: ToolPageData) {
   switch (page.design) {
@@ -27,6 +29,10 @@ function pick(page: ToolPageData) {
       return <ContrastTool />;
     case 'fonts':
       return <FontPairTool />;
+    case 'shadow':
+      return <ShadowTool />;
+    case 'radius':
+      return <RadiusTool />;
     default:
       return null;
   }

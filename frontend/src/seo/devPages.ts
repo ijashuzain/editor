@@ -4,7 +4,7 @@
 
 import type { ToolPageData } from './pages';
 
-export type DevToolId = 'json' | 'base64' | 'url' | 'uuid' | 'regex' | 'color' | 'jwt' | 'hash' | 'timestamp' | 'cron' | 'csv' | 'sql' | 'yaml' | 'base' | 'bytes';
+export type DevToolId = 'json' | 'base64' | 'url' | 'uuid' | 'regex' | 'color' | 'jwt' | 'hash' | 'timestamp' | 'cron' | 'csv' | 'sql' | 'yaml' | 'base' | 'bytes' | 'beautify' | 'cssmin' | 'jsmin';
 
 const PRIVATE = {
   q: 'Is what I paste sent anywhere?',
@@ -664,5 +664,158 @@ export const devToolPages: Record<string, ToolPageData> = {
       FREE,
     ],
     related: ['number-base-converter', 'base64', 'url-encode', 'hash-generator'],
+  },
+
+  'code-beautifier': {
+    slug: 'code-beautifier',
+    kind: 'dev',
+    dev: 'beautify',
+    group: 'dev',
+    name: 'Code beautifier',
+    title: 'Code Beautifier — Format HTML, CSS and JavaScript | editor',
+    description:
+      'Format messy or minified HTML, CSS and JavaScript into clean, indented code. Picks the language for you, with 2 spaces, 4 spaces or tabs. Free and private.',
+    h1: 'Code beautifier for HTML, CSS and JavaScript',
+    howTo: 'How to beautify code',
+    intro: 'Paste code that is crammed onto one line or badly indented and get it back laid out neatly. HTML, CSS and JavaScript are recognised as you paste.',
+    steps: [
+      'Paste your code, or open an .html, .css or .js file.',
+      'Leave Language on Auto, or pick HTML, CSS or JavaScript yourself.',
+      'Choose the indent, how many blank lines to keep and where to wrap long lines.',
+      'Copy the formatted code or download it.',
+    ],
+    benefits: [
+      'HTML, CSS and JavaScript, with the language picked for you',
+      'Formats the <style> and <script> inside HTML too',
+      '2 spaces, 4 spaces or tabs, and optional line wrapping',
+      'Built on js-beautify, the formatter behind beautifier.io',
+    ],
+    faq: [
+      {
+        q: 'Does beautifying change what my code does?',
+        a: 'No. It changes spaces, indentation and line breaks, not names, values or logic. Text inside <pre> and <textarea> is left exactly as it is, because spacing there shows on the page.',
+      },
+      {
+        q: 'Can it un-minify code?',
+        a: 'It lays minified code out so you can read it again. Names a minifier shortened, like a or t, stay short, and comments it removed can’t be brought back.',
+      },
+      {
+        q: 'How does Auto pick the language?',
+        a: 'Code that starts with a tag is read as HTML, selectors followed by { property: value } as CSS, and anything else as JavaScript. The bar says what it chose; pick the language yourself if it guessed wrong.',
+      },
+      {
+        q: 'Does it work with JSON, SCSS or TypeScript?',
+        a: 'JSON formats as JavaScript, though the JSON formatter also checks it for errors. SCSS and Less usually format well with CSS chosen. TypeScript type annotations often come through fine, but JSX does not, so check the result for those.',
+      },
+      {
+        q: 'How large a file can I open?',
+        a: 'Up to 5 MB. Large files can take a few seconds, and the result updates as you type.',
+      },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['javascript-minifier', 'css-minifier', 'json-formatter', 'sql-formatter', 'html-to-markdown'],
+  },
+
+  'css-minifier': {
+    slug: 'css-minifier',
+    kind: 'dev',
+    dev: 'cssmin',
+    group: 'dev',
+    name: 'CSS minifier',
+    title: 'CSS Minifier — Compress CSS Online, Free | editor',
+    description:
+      'Make CSS files smaller: remove spaces and comments, shorten colors and values, and merge repeated rules. Shows the size saved. Free, in your browser.',
+    h1: 'CSS minifier',
+    howTo: 'How to minify CSS',
+    intro: 'Paste your stylesheet and get a much smaller file that works the same, so pages load faster. You see the size before and after straight away.',
+    steps: [
+      'Paste your CSS, or open a .css file.',
+      'Leave Merge rules on for the smallest file, and choose whether to keep /*! license */ comments.',
+      'Check the size saved under the result.',
+      'Copy the minified CSS or download it as style.min.css.',
+    ],
+    benefits: [
+      'Removes spaces, line breaks and comments',
+      'Shortens colors and values, like #ff0000 to red and 0px to 0',
+      'Merges repeated selectors and declarations',
+      'Points to the line and column of any error',
+    ],
+    faq: [
+      {
+        q: 'Will minified CSS look any different on my site?',
+        a: 'No. It is written by csso, which only makes changes that give the same result. If something ever looks different, untick Merge rules: the file is a little bigger, but rules stay in their original order.',
+      },
+      {
+        q: 'What does Merge rules do?',
+        a: 'It joins selectors that share the same declarations, like .a and .b both setting color: red, and drops declarations that a later one overrides. This saves the most on large stylesheets.',
+      },
+      {
+        q: 'Which comments are kept?',
+        a: 'With Keep /*! license */ comments ticked, comments that start with /*! stay, since that is how licences are marked. Every other comment is removed.',
+      },
+      {
+        q: 'Why does it say my CSS has an error?',
+        a: 'Part of it could not be read, often a missing colon, semicolon or brace. Select Go to error to jump to that spot. Sass, Less and nested CSS need compiling to plain CSS first; rather than drop what it can’t read, the minifier stops and says where.',
+      },
+      {
+        q: 'How much smaller will my CSS get?',
+        a: 'It depends on how it is written. Neatly formatted CSS with comments often shrinks by a third or more. Your server’s gzip or Brotli compression then makes it smaller still.',
+      },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['code-beautifier', 'javascript-minifier', 'box-shadow-generator', 'css-gradient-generator'],
+  },
+
+  'javascript-minifier': {
+    slug: 'javascript-minifier',
+    kind: 'dev',
+    dev: 'jsmin',
+    group: 'dev',
+    name: 'JavaScript minifier',
+    title: 'JavaScript Minifier — Minify JS Online with Terser | editor',
+    description:
+      'Minify JavaScript with Terser: shorten names, compress code and drop comments, keeping licences if you like. Modern syntax and ES modules. Free and private.',
+    h1: 'JavaScript minifier',
+    howTo: 'How to minify JavaScript',
+    intro: 'Paste a script and get a much smaller file that runs the same, for faster pages. Errors show the exact line and column.',
+    steps: [
+      'Paste your JavaScript, or open a .js file.',
+      'Leave Shorten names and Compress code on for the smallest file.',
+      'Tick ES module if the code uses import or export.',
+      'Copy the result or download it as script.min.js.',
+    ],
+    benefits: [
+      'Built on Terser, the minifier most build tools use',
+      'Shortens local names and drops code that never runs',
+      'Reads modern JavaScript: classes, async, ?. and ??',
+      'Keeps /*! and @license comments when you want',
+    ],
+    faq: [
+      {
+        q: 'Will the minified code still work?',
+        a: 'Yes, it runs the same. Names other code can see, like functions you call from HTML, keep their names unless you tick ES module. Code that reads its own function names or relies on Function.toString may behave differently, so test before you ship.',
+      },
+      {
+        q: 'What do Shorten names and Compress code do?',
+        a: 'Shorten names renames local variables and functions to one or two letters. Compress code rewrites code into shorter forms and removes code that can never run, such as an if on a value that is always false.',
+      },
+      {
+        q: 'When should I tick ES module?',
+        a: 'When the file uses import or export, or your page loads it with type=module on its script tag. Modules run in strict mode and keep their top-level names to themselves, so those names are shortened too.',
+      },
+      {
+        q: 'Are console.log calls removed?',
+        a: 'No. Calls to console are kept, unless they sit in code that can never run. Remove debug logging from your source first if you don’t want it shipped.',
+      },
+      {
+        q: 'Does it support TypeScript, JSX or source maps?',
+        a: 'No. Compile TypeScript and JSX to JavaScript first, and use your build tool if you need source maps. Code it can’t read shows an error with the line and column.',
+      },
+      PRIVATE,
+      FREE,
+    ],
+    related: ['code-beautifier', 'css-minifier', 'json-formatter', 'regex-tester'],
   },
 };

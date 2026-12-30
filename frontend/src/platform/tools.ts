@@ -71,6 +71,7 @@ import { Earth, Hourglass, LoaderPinwheel, ScreenShare, Watch } from 'lucide-rea
 import { Blend, CaseSensitive, Contrast, Paintbrush, SwatchBook } from 'lucide-react';
 import { FileCode, FileDigit, ScrollText, Sigma } from 'lucide-react';
 import { Barcode, Keyboard, PenLine, ScanQrCode, Speech } from 'lucide-react';
+import { FileMinus, FoldVertical, PanelTop, SquareDashed } from 'lucide-react';
 
 export interface Category {
   id: string;
@@ -174,6 +175,9 @@ export const TOOLS: PlatformTool[] = [
   { id: 'yaml-to-json', category: 'dev', name: 'YAML to JSON', description: 'Convert YAML to JSON and back, with error lines.', icon: FileCode, href: '/yaml-to-json' },
   { id: 'number-base-converter', category: 'dev', name: 'Number base', description: 'Binary, octal, decimal, hex and any base to 36.', icon: Sigma, href: '/number-base-converter' },
   { id: 'text-to-binary', category: 'dev', name: 'Text to binary', description: 'Text to binary, hex or octal bytes and back.', icon: FileDigit, href: '/text-to-binary' },
+  { id: 'code-beautifier', category: 'dev', name: 'Code beautifier', description: 'Format messy or minified HTML, CSS and JavaScript.', icon: FileCode2, href: '/code-beautifier' },
+  { id: 'css-minifier', category: 'dev', name: 'CSS minifier', description: 'Make CSS smaller, with the size saved.', icon: FileMinus, href: '/css-minifier' },
+  { id: 'javascript-minifier', category: 'dev', name: 'JS minifier', description: 'Minify JavaScript with Terser.', icon: FoldVertical, href: '/javascript-minifier' },
   { id: 'mind-map', category: 'draw', name: 'Mind map', description: 'Map out ideas from one central topic, with the keyboard.', icon: Network, href: '/mind-map' },
   { id: 'qr-code-generator', category: 'everyday', name: 'QR code', description: 'QR codes for links, Wi-Fi and contacts, with your logo.', icon: QrCode, href: '/qr-code-generator' },
   { id: 'unit-converter', category: 'everyday', name: 'Unit converter', description: 'Length, weight, temperature, data and more.', icon: ArrowLeftRight, href: '/unit-converter' },
@@ -199,6 +203,8 @@ export const TOOLS: PlatformTool[] = [
   { id: 'css-gradient-generator', category: 'design', name: 'CSS gradient', description: 'Linear, radial and conic gradients, with the CSS.', icon: Blend, href: '/css-gradient-generator' },
   { id: 'contrast-checker', category: 'design', name: 'Contrast checker', description: 'Check text colors against WCAG AA and AAA.', icon: Contrast, href: '/contrast-checker' },
   { id: 'font-pairing', category: 'design', name: 'Font pairs', description: 'Heading and body fonts that work together.', icon: CaseSensitive, href: '/font-pairing' },
+  { id: 'box-shadow-generator', category: 'design', name: 'Box shadow', description: 'CSS shadows in layers, with a live preview.', icon: PanelTop, href: '/box-shadow-generator' },
+  { id: 'border-radius-generator', category: 'design', name: 'Border radius', description: 'Round corners, pills and blob shapes in CSS.', icon: SquareDashed, href: '/border-radius-generator' },
   { id: 'countdown-timer', category: 'everyday', name: 'Countdown timer', description: 'A timer with an alarm, or a countdown to a date.', icon: Hourglass, href: '/countdown-timer' },
   { id: 'stopwatch', category: 'everyday', name: 'Stopwatch', description: 'Time anything to the hundredth, with laps.', icon: Watch, href: '/stopwatch' },
   { id: 'wheel-spinner', category: 'everyday', name: 'Wheel spinner', description: 'Spin a wheel to pick a name or a winner at random.', icon: LoaderPinwheel, href: '/wheel-spinner' },

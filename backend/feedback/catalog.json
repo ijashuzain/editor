@@ -62,6 +62,9 @@
       "yaml-to-json": "YAML to JSON",
       "number-base-converter": "Number base",
       "text-to-binary": "Text to binary",
+      "code-beautifier": "Code beautifier",
+      "css-minifier": "CSS minifier",
+      "javascript-minifier": "JS minifier",
       "mind-map": "Mind map",
       "meta-tag-generator": "Meta tags",
       "text-to-favicon": "Text favicon",
@@ -103,6 +106,8 @@
       "css-gradient-generator": "CSS gradient",
       "contrast-checker": "Contrast checker",
       "font-pairing": "Font pairs",
+      "box-shadow-generator": "Box shadow",
+      "border-radius-generator": "Border radius",
       "other": "Something else"
     }
   },

@@ -27,7 +27,7 @@ async function mount(slug: string) {
 describe('developer tools', () => {
   it('every page opens its tool', async () => {
     const dev = pageList.filter((p) => p.kind === 'dev');
-    expect(dev.length).toBe(15);
+    expect(dev.length).toBe(18);
     for (const p of dev) {
       const { el, unmount } = await mount(p.slug);
       expect(el.querySelector('.dev'), p.slug).toBeTruthy();
