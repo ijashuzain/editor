@@ -135,6 +135,8 @@ describe('box shadow and border radius', () => {
     await act(async () => type(el.querySelector<HTMLInputElement>('input[aria-label="All corners"]')!, '30'));
     expect(css()).toContain('border-radius: 30px;');
     await click(el.querySelectorAll('input[type="checkbox"]')[0]);
+    // Corners are laid out as they sit on the box.
+    expect([...el.querySelectorAll('.dz-corner input[type="range"]')].map((i) => i.getAttribute('aria-label'))).toEqual(['Top left', 'Top right', 'Bottom left', 'Bottom right']);
     await act(async () => type(el.querySelector<HTMLInputElement>('input[aria-label="Top right"]')!, '0'));
     expect(css()).toContain('border-radius: 30px 0 30px 30px;');
     await click(button(el, '%'));

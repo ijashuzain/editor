@@ -9,6 +9,9 @@ import { Check, CopyButton, Pane, Seg } from '../dev/parts';
 /** The preview box; % values are worked out against this size. */
 export const BOX = { w: 320, h: 200 };
 
+/** Corners in the order they sit on screen, two to a row: top left, top right, bottom left, bottom right. */
+const ON_SCREEN = ['tl', 'tr', 'bl', 'br'].map((id) => CORNERS.find((c) => c.id === id)!);
+
 export default function RadiusTool() {
   const [r, setR] = useState<Radius>(DEFAULT_RADIUS);
   const [linked, setLinked] = useState(true);
@@ -88,7 +91,7 @@ export default function RadiusTool() {
           <div className="dz-row">{slider('tl', 'h', 'All corners')}</div>
         ) : (
           <div className="dz-corners">
-            {CORNERS.map((c) => (
+            {ON_SCREEN.map((c) => (
               <div key={c.id} className="dz-corner">
                 {r.elliptical ? (
                   <>

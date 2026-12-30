@@ -107,7 +107,7 @@
 .dz-radius-preset span { background: var(--accent); border-radius: 0; width: 26px; height: 18px; }
 .dz-corners { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
 .dz-corner { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.dz-corner .dz-slider { min-width: 0; }
+.dz-corner .dz-slider { min-width: 0; flex: none; } /* flex-basis would set height in this column */
 .dz-slider-pair { display: flex; align-items: center; gap: 8px; }
 .dz-slider-pair input[type='range'] { flex: 1; width: auto; min-width: 0; }
 /* .dz-slider input sets width: 100% on every input, so the number box needs the stronger selector. */
