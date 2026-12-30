@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME, pageList, toolPages } from './pages';
+import { NO_HEIC_DECODER } from './imagePages';
 import { contentHtml, head, headExtraHtml } from './render';
 import { renderBody, routes } from './ssr';
 
@@ -86,8 +87,10 @@ describe('image pages', () => {
   it('are the pages nginx allows the HEIC decoder on', () => {
     const conf = readFileSync(join(__dirname, '../../../deploy/nginx/editor-csp-map.conf'), 'utf8');
     const listed = conf.match(/\$editor_script_eval[\s\S]*?\^\/\(([^)]+)\)/)![1].split('|').sort();
-    const image = pageList.filter((p) => p.kind === 'image').map((p) => p.slug).sort();
+    const image = pageList.filter((p) => p.kind === 'image' && !NO_HEIC_DECODER.includes(p.slug)).map((p) => p.slug).sort();
     expect(listed).toEqual(image);
+    // The pages left out really are image pages, and only these two.
+    expect(NO_HEIC_DECODER.map((s) => pageList.find((p) => p.slug === s)?.kind)).toEqual(['image', 'image']);
   });
 });
 
